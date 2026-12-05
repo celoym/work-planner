@@ -113,6 +113,12 @@ section { margin: 26px 0; }
   font-size: 14px;
 }
 
+.task-row input[type="date"] {
+  max-width: 135px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .task-row input::placeholder {
   color: #aab2b5;
 }
@@ -162,6 +168,123 @@ section { margin: 26px 0; }
   border-left: 3px solid var(--accent);
 }
 
+/* ---------- CALENDAR ---------- */
+.cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cal-nav .cal-title {
+  flex: 1;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.cal-nav button {
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 6px 11px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.cal-nav button:hover { background: var(--soft); }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal-head {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  padding: 4px 0;
+  letter-spacing: .5px;
+}
+
+.cal-cell {
+  min-height: 74px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 4px;
+  cursor: pointer;
+  overflow: hidden;
+  background: white;
+}
+
+.cal-cell:hover { background: var(--soft); }
+.cal-cell.other { background: #fafbfb; color: #b3bbbd; }
+.cal-cell.today { border-color: var(--accent); }
+.cal-cell.selected { background: var(--soft); box-shadow: inset 0 0 0 1px var(--accent); }
+
+.cal-num {
+  font-size: 12px;
+  font-weight: bold;
+  display: block;
+  margin-bottom: 3px;
+}
+
+.cal-cell.today .cal-num { color: var(--accent); }
+
+.cal-chip {
+  display: block;
+  font-size: 10px;
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: 4px;
+  padding: 1px 4px;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-chip.done {
+  text-decoration: line-through;
+  color: #9aa3a5;
+}
+
+.cal-more {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.cal-count { display: none; }
+
+.cal-day {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.cal-day h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.cal-day ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.cal-day li {
+  font-size: 14px;
+}
+
+.cal-day li.done { text-decoration: line-through; color: #9aa3a5; }
+.cal-day .where { font-size: 11px; color: var(--muted); margin-left: 6px; }
+.cal-hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -199,6 +322,20 @@ section { margin: 26px 0; }
   h1 { font-size: 20px; }
   header { align-items: flex-start; }
   .date { max-width: 110px; }
+
+  .task-row { flex-wrap: wrap; }
+  .task-row input[type="text"] { flex: 1 1 60%; }
+
+  .cal-cell { min-height: 46px; }
+  .cal-chip, .cal-more { display: none; }
+  .cal-count {
+    display: inline-block;
+    font-size: 10px;
+    background: var(--accent);
+    color: white;
+    border-radius: 8px;
+    padding: 0 6px;
+  }
 }
 </style>
 </head>
@@ -244,8 +381,24 @@ section { margin: 26px 0; }
 </section>
 
 <section class="priority">
-  <div class="section-title">⭐ TOMORROW'S TOP 3 PRIORITIES</div>
+  <div class="section-title">⭐ FOR TOMORROW</div>
   <div class="rows" id="tomorrow"></div>
+  <button class="add" onclick="addRow('tomorrow')">+ Add for tomorrow</button>
+</section>
+
+<section>
+  <div class="section-title">📅 CALENDAR</div>
+  <div class="cal-nav">
+    <button type="button" onclick="calStep(-1)" aria-label="Previous month">‹</button>
+    <div class="cal-title" id="calTitle"></div>
+    <button type="button" onclick="calToday()">Today</button>
+    <button type="button" onclick="calStep(1)" aria-label="Next month">›</button>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+  <div class="cal-day" id="calDay"></div>
+  <div class="cal-hint">
+    Add a date to any task in Finish today, Follow-up or New tasks and it appears here.
+  </div>
 </section>
 
 <div class="actions">
@@ -254,23 +407,25 @@ section { margin: 26px 0; }
 </div>
 
 <div class="status" id="status">
-  Changes save automatically in this browser. "Finish day" clears ticked items and carries everything unticked over to the next day.
+  Changes save automatically in this browser. "Finish day" clears ticked items, carries unticked ones over, and moves "For tomorrow" into Finish today.
 </div>
 
 </main>
 
 <script>
 const sections = {
-  finish: { count: 5, placeholder: "Task to complete..." },
-  waiting: { count: 4, placeholder: "What or who are you waiting for..." },
-  follow: { count: 4, placeholder: "Who needs a follow-up..." },
-  newtasks: { count: 5, placeholder: "New or unplanned task..." },
-  tomorrow: { count: 3, placeholder: "Priority..." }
+  finish:   { count: 5, placeholder: "Task to complete...", tick: true,  date: true },
+  waiting:  { count: 4, placeholder: "What or who are you waiting for...", tick: false, date: false },
+  follow:   { count: 4, placeholder: "Who needs a follow-up...", tick: true,  date: true },
+  newtasks: { count: 5, placeholder: "New or unplanned task...", tick: true,  date: true },
+  tomorrow: { count: 3, placeholder: "For tomorrow...", tick: false, date: false }
 };
 
 const storageKey = "dailyWorkTracker_v1";
 const archiveKey = "dailyWorkTracker_archive";
 let data = {};
+
+/* ---------- DATA ---------- */
 
 function blankItem() {
   return { text: "", checked: false, date: "", received: false, carried: false };
@@ -308,7 +463,10 @@ function save() {
   } catch {
     document.getElementById("saved").textContent = "⚠ Could not save";
   }
+  renderCalendar();
 }
+
+/* ---------- ROWS ---------- */
 
 function render() {
   for (const [id, config] of Object.entries(sections)) {
@@ -317,10 +475,9 @@ function render() {
 
     data[id].forEach((item, index) => {
       const row = document.createElement("div");
-      row.className = "task-row" + (id !== "waiting" && item.checked ? " done" : "");
+      row.className = "task-row" + (config.tick && item.checked ? " done" : "");
 
-      // no tickbox for "What am I waiting for?" - it uses "Received" instead
-      if (id !== "waiting") {
+      if (config.tick) {
         const check = document.createElement("input");
         check.type = "checkbox";
         check.checked = !!item.checked;
@@ -372,12 +529,13 @@ function render() {
         row.appendChild(label);
       }
 
-      if (id === "follow") {
+      if (config.date) {
         const date = document.createElement("input");
         date.type = "date";
         date.value = item.date || "";
-        date.title = "Next follow-up date";
-        date.style.maxWidth = "135px";
+        date.title = id === "follow"
+          ? "Next follow-up date (shows in calendar)"
+          : "Due date (shows in calendar)";
 
         date.addEventListener("change", () => {
           item.date = date.value;
@@ -414,6 +572,159 @@ function addRow(id) {
   save();
 }
 
+/* ---------- CALENDAR ---------- */
+
+const calSections = {
+  finish: "🎯 Finish today",
+  follow: "🔔 Follow-up",
+  newtasks: "💡 New task"
+};
+
+function pad(n) { return String(n).padStart(2, "0"); }
+
+function ymd(d) {
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+
+let calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let selectedDate = ymd(new Date());
+
+function datedItems() {
+  const map = {};
+  for (const id of Object.keys(calSections)) {
+    (data[id] || []).forEach(item => {
+      if (item.date && item.text && item.text.trim()) {
+        if (!map[item.date]) map[item.date] = [];
+        map[item.date].push({ id, text: item.text, checked: !!item.checked });
+      }
+    });
+  }
+  return map;
+}
+
+function calStep(n) {
+  calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + n, 1);
+  renderCalendar();
+}
+
+function calToday() {
+  const now = new Date();
+  calMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  selectedDate = ymd(now);
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const grid = document.getElementById("calGrid");
+  if (!grid) return;
+
+  const map = datedItems();
+  const todayKey = ymd(new Date());
+
+  document.getElementById("calTitle").textContent =
+    calMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+
+  grid.innerHTML = "";
+
+  ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach(name => {
+    const h = document.createElement("div");
+    h.className = "cal-head";
+    h.textContent = name;
+    grid.appendChild(h);
+  });
+
+  const year = calMonth.getFullYear();
+  const month = calMonth.getMonth();
+  const offset = (new Date(year, month, 1).getDay() + 6) % 7; // week starts Monday
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const weeks = Math.ceil((offset + daysInMonth) / 7);
+
+  for (let i = 0; i < weeks * 7; i++) {
+    const d = new Date(year, month, 1 - offset + i);
+    const key = ymd(d);
+    const items = map[key] || [];
+
+    const cell = document.createElement("div");
+    cell.className = "cal-cell"
+      + (d.getMonth() !== month ? " other" : "")
+      + (key === todayKey ? " today" : "")
+      + (key === selectedDate ? " selected" : "");
+
+    const num = document.createElement("span");
+    num.className = "cal-num";
+    num.textContent = d.getDate();
+    cell.appendChild(num);
+
+    items.slice(0, 2).forEach(it => {
+      const chip = document.createElement("span");
+      chip.className = "cal-chip" + (it.checked ? " done" : "");
+      chip.textContent = it.text;
+      cell.appendChild(chip);
+    });
+
+    if (items.length > 2) {
+      const more = document.createElement("span");
+      more.className = "cal-more";
+      more.textContent = "+" + (items.length - 2) + " more";
+      cell.appendChild(more);
+    }
+
+    if (items.length) {
+      const count = document.createElement("span");
+      count.className = "cal-count";
+      count.textContent = items.length;
+      cell.appendChild(count);
+    }
+
+    cell.onclick = () => {
+      selectedDate = key;
+      if (d.getMonth() !== month) {
+        calMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+      }
+      renderCalendar();
+    };
+
+    grid.appendChild(cell);
+  }
+
+  // list for the selected day
+  const panel = document.getElementById("calDay");
+  panel.innerHTML = "";
+
+  const [sy, sm, sd] = selectedDate.split("-").map(Number);
+  const heading = document.createElement("h3");
+  heading.textContent = new Date(sy, sm - 1, sd).toLocaleDateString(undefined, {
+    weekday: "long", day: "numeric", month: "long", year: "numeric"
+  });
+  panel.appendChild(heading);
+
+  const list = map[selectedDate] || [];
+
+  if (!list.length) {
+    const empty = document.createElement("div");
+    empty.style.cssText = "font-size:13px;color:var(--muted)";
+    empty.textContent = "Nothing dated for this day.";
+    panel.appendChild(empty);
+  } else {
+    const ul = document.createElement("ul");
+    list.forEach(it => {
+      const li = document.createElement("li");
+      if (it.checked) li.className = "done";
+      li.textContent = it.text;
+
+      const where = document.createElement("span");
+      where.className = "where";
+      where.textContent = calSections[it.id];
+      li.appendChild(where);
+
+      ul.appendChild(li);
+    });
+    panel.appendChild(ul);
+  }
+}
+
+/* ---------- ACTIONS ---------- */
+
 function exportBackup() {
   const backup = {
     exportedAt: new Date().toISOString(),
@@ -437,13 +748,12 @@ function exportBackup() {
 
 /* FINISH DAY
    - Ticked (completed) items are cleared
-   - Everything unticked with text is carried over
-   - Tomorrow's top 3 move to the top of Finish Today
-   - Unfinished new/unplanned tasks move into Finish Today
+   - Unticked items stay in their own section
+   - "For tomorrow" items move to the top of Finish today
 */
 function finishDay() {
   if (!confirm(
-    "Finish the day?\n\nTicked items will be cleared. Everything unticked will carry over to the next day."
+    "Finish the day?\n\nTicked items will be cleared. Unticked items carry over, and 'For tomorrow' moves into Finish today."
   )) return;
 
   // keep a copy of the day that just ended
@@ -456,24 +766,33 @@ function finishDay() {
   const hasText = (i) => i.text && i.text.trim();
   const isOpen = (i) => hasText(i) && !i.checked;
 
-  const carry = (i, extra = {}) => ({
+  const carry = (i) => ({
     ...blankItem(),
     text: i.text,
-    carried: true,
-    ...extra
+    date: i.date || "",
+    carried: true
   });
 
-  // every section keeps its own unticked items
+  // Finish today = "For tomorrow" first, then still-unfinished tasks (no duplicates)
+  const seen = new Set();
+  const finish = [];
+  [
+    ...data.tomorrow.filter(hasText),
+    ...data.finish.filter(isOpen)
+  ].forEach(i => {
+    const key = i.text.trim().toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      finish.push(carry(i));
+    }
+  });
+
   const fresh = {
-    finish: data.finish.filter(isOpen).map(i => carry(i)),
-    waiting: data.waiting
-      .filter(i => hasText(i) && !i.received)
-      .map(i => carry(i)),
-    follow: data.follow
-      .filter(isOpen)
-      .map(i => carry(i, { date: i.date || "" })),
-    newtasks: data.newtasks.filter(isOpen).map(i => carry(i)),
-    tomorrow: data.tomorrow.filter(isOpen).map(i => carry(i))
+    finish,
+    waiting: data.waiting.filter(i => hasText(i) && !i.received).map(carry),
+    follow: data.follow.filter(isOpen).map(carry),
+    newtasks: data.newtasks.filter(isOpen).map(carry),
+    tomorrow: []
   };
 
   // pad each section back up to its minimum number of rows
@@ -489,6 +808,8 @@ function finishDay() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+/* ---------- START ---------- */
+
 document.getElementById("today").textContent =
   new Date().toLocaleDateString(undefined, {
     weekday: "long",
@@ -499,6 +820,7 @@ document.getElementById("today").textContent =
 
 load();
 render();
+renderCalendar();
 </script>
 </body>
 </html>
