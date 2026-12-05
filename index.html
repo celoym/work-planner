@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>📋 Daily Work Planner</title>
 
-<!-- Nunito Sans font -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -72,7 +71,6 @@ h1 {
   letter-spacing: 1.5px;
 }
 
-/* Larger date at the top right */
 .date {
   color: var(--ink);
   font-size: 18px;
@@ -179,7 +177,7 @@ section { margin: 26px 0; }
   border-left: 3px solid var(--accent);
 }
 
-/* ---------- CALENDAR ---------- */
+/* CALENDAR */
 .cal-nav {
   display: flex;
   align-items: center;
@@ -279,7 +277,6 @@ section { margin: 26px 0; }
   font-size: 13px;
 }
 
-/* Separate summary boxes */
 .cal-summary-box {
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -330,8 +327,8 @@ section { margin: 26px 0; }
   margin-top: 8px;
 }
 
-/* who box */
-.task-row input[type="text"].who/what {
+/* WHO / WHAT FIELD */
+.task-row input[type="text"].who {
   width: 130px;
   flex-shrink: 0;
   font-size: 13px;
@@ -340,7 +337,7 @@ section { margin: 26px 0; }
   padding-right: 10px;
 }
 
-/* history */
+/* HISTORY */
 .history summary.section-title { cursor: pointer; }
 
 .hist-day {
@@ -357,13 +354,13 @@ section { margin: 26px 0; }
 .hist-body li.done { text-decoration: line-through; color: #9aa3a5; }
 .hist-empty { font-size: 13px; color: var(--muted); }
 
-/* overdue items */
+/* OVERDUE */
 .task-row.overdue { border-left: 3px solid #b34f4f; }
 .task-row.overdue input[type="date"] { color: #b34f4f; font-weight: bold; }
 .overdue-tag { font-size: 11px; color: #b34f4f; white-space: nowrap; }
 .cal-chip.overdue { background: #f7e4e4; color: #8a3a3a; }
 
-/* backup reminder */
+/* BACKUP REMINDER */
 .backup-banner {
   display: none;
   background: #fff6e5;
@@ -417,7 +414,6 @@ section { margin: 26px 0; }
   margin-top: 12px;
 }
 
-/* two-column layout */
 .layout {
   display: grid;
   grid-template-columns: 340px 1fr;
@@ -489,7 +485,6 @@ section { margin: 26px 0; }
     <h1>📋 DAILY WORK PLANNER</h1>
     <div class="tagline">CAPTURE IT. TRACK IT. CLOSE IT.</div>
   </div>
-
   <div class="date">
     <div id="today"></div>
   </div>
@@ -592,7 +587,7 @@ const backupKey = "dailyWorkTracker_lastBackup";
 const finishKey = "dailyWorkTracker_lastFinish";
 let data = {};
 
-/* ---------- DATA ---------- */
+/* DATA */
 
 function blankItem() {
   return { text: "", who: "", checked: false, date: "", received: false, carried: false };
@@ -649,7 +644,7 @@ function save() {
   updateBackupBanner();
 }
 
-/* ---------- ROWS ---------- */
+/* ROWS */
 
 function render() {
   for (const [id, config] of Object.entries(sections)) {
@@ -694,9 +689,9 @@ function render() {
         const who = document.createElement("input");
         who.type = "text";
         who.className = "who";
-        who.placeholder = "Who?";
+        who.placeholder = "Who / What?";
         who.value = item.who || "";
-        who.setAttribute("aria-label", "Who");
+        who.setAttribute("aria-label", "Who or what");
 
         who.addEventListener("input", () => {
           item.who = who.value;
@@ -783,10 +778,8 @@ function addRow(id) {
   save();
 }
 
-/* ---------- CALENDAR ---------- */
+/* CALENDAR */
 
-/* Only dated sections appear on the calendar.
-   Finish Today is intentionally excluded. */
 const calSections = {
   waiting: "⏳ WAITING FOR",
   follow: "🔔 NEEDS FOLLOW-UP",
@@ -916,7 +909,6 @@ function renderCalendar() {
     grid.appendChild(cell);
   }
 
-  /* Selected-day summary, separated into category boxes */
   const panel = document.getElementById("calDay");
   panel.innerHTML = "";
 
@@ -993,7 +985,7 @@ function renderCalendar() {
   }
 }
 
-/* ---------- HISTORY ---------- */
+/* HISTORY */
 
 function getArchive() {
   try {
@@ -1101,7 +1093,7 @@ function renderHistory() {
   });
 }
 
-/* ---------- ACTIONS ---------- */
+/* ACTIONS */
 
 function exportBackup() {
   const backup = {
@@ -1166,7 +1158,8 @@ function updateBackupBanner() {
   banner.style.display = msg ? "block" : "none";
 }
 
-/* Restore from backup */
+/* RESTORE FROM BACKUP */
+
 document.getElementById("importFile").addEventListener("change", (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -1247,11 +1240,8 @@ document.getElementById("importFile").addEventListener("change", (e) => {
   e.target.value = "";
 });
 
-/* FINISH DAY
-   - Ticked items are cleared
-   - Unticked items carry over
-   - For tomorrow moves into Finish today
-*/
+/* FINISH DAY */
+
 function finishDay() {
   if (!confirm(
     "Finish the day?\n\nTicked items will be cleared. Unticked items carry over, and 'For tomorrow' moves into Finish today."
@@ -1328,7 +1318,7 @@ function finishDay() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-/* ---------- START ---------- */
+/* START */
 
 document.getElementById("today").textContent =
   new Date().toLocaleDateString(undefined, {
