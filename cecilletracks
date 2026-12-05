@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Work Tracker</title>
+<style>
+:root {
+  --ink: #303a42;
+  --muted: #78838b;
+  --line: #e3e8e9;
+  --paper: #ffffff;
+  --bg: #f3f6f5;
+  --accent: #668b80;
+  --soft: #edf3f0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 28px 16px 50px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+}
+main {
+  max-width: 780px;
+  margin: auto;
+  background: var(--paper);
+  padding: 34px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 20px;
+  margin-bottom: 26px;
+}
+h1 { font-size: 25px; margin: 0 0 7px; letter-spacing: 1px; }
+.subtitle { color: var(--muted); font-size: 13px; }
+.date { color: var(--muted); font-size: 13px; text-align: right; }
+section { margin: 26px 0; }
+.section-title {
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: .8px;
+  margin-bottom: 12px;
+}
+.rows { display: grid; gap: 9px; }
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 43px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+.task-row input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.task-row input[type="text"],
+.task-row input[type="date"] {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.task-row input::placeholder { color: #aab2b5; }
+.task-row.done input[type="text"] {
+  text-decoration: line-through;
+  color: #9aa3a5;
+}
+.task-row .received {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.remove {
+  border: 0;
+  background: transparent;
+  color: #a1aaaa;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 0 4px;
+}
+.remove:hover { color: #b34f4f; }
+.add {
+  margin-top: 9px;
+  background: transparent;
+  border: 1px dashed #bdc9c5;
+  color: var(--accent);
+  border-radius: 7px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.add:hover { background: var(--soft); }
+.priority .task-row { border-left: 3px solid var(--accent); }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 30px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.actions button {
+  padding: 10px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 13px;
+}
+.actions button.primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.status { color: var(--muted); font-size: 12px; margin-top: 12px; }
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 1px;
+  margin-top: 30px;
+}
+@media(max-width: 560px) {
+  body { padding: 10px; }
+  main { padding: 20px 15px; }
+  h1 { font-size: 20px; }
+  header { align-items: flex-start; }
+  .date { max-width: 110px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>DAILY WORK TRACKER</h1>
+      <div class="subtitle">Work Organisation & Follow-up</div>
+    </div>
+    <div class="date">
+      <div id="today"></div>
+      <div id="saved">Your daily workspace</div>
+    </div>
+  </header>
+
+  <section>
+    <div class="section-title">01. FINISH TODAY</div>
+    <div class="rows" id="finish"></div>
+    <button class="add" onclick="addRow('finish')">+ Add task</button>
+  </section>
+
+  <section>
+    <div class="section-title">02. WHAT AM I WAITING FOR?</div>
+    <div class="rows" id="waiting"></div>
+    <button class="add" onclick="addRow('waiting')">+ Add waiting item</button>
+  </section>
+
+  <section>
+    <div class="section-title">03. WHAT NEEDS FOLLOW-UP?</div>
+    <div class="rows" id="follow"></div>
+    <button class="add" onclick="addRow('follow')">+ Add follow-up</button>
+  </section>
+
+  <section>
+    <div class="section-title">💡 NEW TASKS / UNPLANNED WORK</div>
+    <div class="rows" id="newtasks"></div>
+    <button class="add" onclick="addRow('newtasks')">+ Add new task</button>
+  </section>
+
+  <section class="priority">
+    <div class="section-title">05. TOMORROW'S TOP 3 PRIORITIES</div>
+    <div class="rows" id="tomorrow"></div>
+  </section>
+
+  <div class="actions">
+    <button class="primary" onclick="exportBackup()">↓ Export backup</button>
+    <button onclick="newDay()">Start a new day</button>
+  </div>
+  <div class="status" id="status">Changes save automatically in this browser.</div>
+  <footer>CAPTURE IT. TRACK IT. CLOSE IT.</footer>
+</main>
+
+<script>
+const sections = {
+  finish: { count: 5, placeholder: "Task to complete..." },
+  waiting: { count: 4, placeholder: "What or who are you waiting for..." },
+  follow: { count: 4, placeholder: "Who needs a follow-up..." },
+  newtasks: { count: 5, placeholder: "New or unplanned task..." },
+  tomorrow: { count: 3, placeholder: "Priority..." }
+};
+
+const storageKey = "dailyWorkTracker_v1";
+let data = {};
+
+function blankData() {
+  const result = {};
+  for (const [id, config] of Object.entries(sections)) {
+    result[id] = Array.from({length: config.count}, () => ({
+      text: "", checked: false, date: ""
+    }));
+  }
+  return result;
+}
+
+function load() {
+  try {
+    data = JSON.parse(localStorage.getItem(storageKey)) || blankData();
+  } catch {
+    data = blankData();
+  }
+  for (const [id, config] of Object.entries(sections)) {
+    if (!Array.isArray(data[id])) data[id] = [];
+    while (data[id].length < config.count) {
+      data[id].push({text:"", checked:false, date:""});
+    }
+  }
+}
+
+function save() {
+  localStorage.setItem(storageKey, JSON.stringify(data));
+  document.getElementById("saved").textContent = "Saved ✓";
+  document.getElementById("status").textContent =
+    "Last saved: " + new Date().toLocaleTimeString();
+}
+
+function render() {
+  for (const [id, config] of Object.entries(sections)) {
+    const container = document.getElementById(id);
+    container.innerHTML = "";
+    data[id].forEach((item, index) => {
+      const row = document.createElement("div");
+      row.className = "task-row" + (item.checked ? " done" : "");
+
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = !!item.checked;
+      check.setAttribute("aria-label", "Mark complete");
+      check.addEventListener("change", () => {
+        item.checked = check.checked;
+        render();
+        save();
+      });
+      row.appendChild(check);
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = config.placeholder;
+      input.value = item.text || "";
+      input.addEventListener("input", () => {
+        item.text = input.value;
+        save();
+      });
+      row.appendChild(input);
+
+      if (id === "waiting") {
+        const label = document.createElement("label");
+        label.className = "received";
+        const received = document.createElement("input");
+        received.type = "checkbox";
+        received.checked = !!item.received;
+        received.addEventListener("change", () => {
+          item.received = received.checked;
+          save();
+        });
+        label.appendChild(received);
+        label.append(" Received");
+        row.appendChild(label);
+      }
+
+      if (id === "follow") {
+        const date = document.createElement("input");
+        date.type = "date";
+        date.value = item.date || "";
+        date.title = "Next follow-up date";
+        date.style.maxWidth = "135px";
+        date.addEventListener("change", () => {
+          item.date = date.value;
+          save();
+        });
+        row.appendChild(date);
+      }
+
+      if (data[id].length > config.count) {
+        const remove = document.createElement("button");
+        remove.className = "remove";
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.title = "Remove row";
+        remove.onclick = () => {
+          data[id].splice(index, 1);
+          render();
+          save();
+        };
+        row.appendChild(remove);
+      }
+      container.appendChild(row);
+    });
+  }
+}
+
+function addRow(id) {
+  data[id].push({text:"", checked:false, date:""});
+  render();
+  save();
+}
+
+function exportBackup() {
+  const backup = {
+    exportedAt: new Date().toISOString(),
+    tracker: data
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {
+    type: "application/json"
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "daily-work-tracker-backup.json";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function newDay() {
+  if (!confirm("Start a new day? Export a backup first if you want to keep today's entries.")) return;
+  const archive = JSON.parse(localStorage.getItem("dailyWorkTracker_archive") || "[]");
+  archive.push({date: new Date().toISOString(), tracker: data});
+  localStorage.setItem("dailyWorkTracker_archive", JSON.stringify(archive));
+  data = blankData();
+  render();
+  save();
+}
+
+document.getElementById("today").textContent =
+  new Date().toLocaleDateString(undefined, {
+    weekday:"long", day:"numeric", month:"short", year:"numeric"
+  });
+
+load();
+render();
+</script>
+</body>
+</html>
