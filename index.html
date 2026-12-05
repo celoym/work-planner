@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -64,10 +65,13 @@ h1 {
   letter-spacing: 1.5px;
 }
 
+/* Larger date at the top right */
 .date {
-  color: var(--muted);
-  font-size: 13px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: bold;
   text-align: right;
+  line-height: 1.4;
 }
 
 section { margin: 26px 0; }
@@ -259,17 +263,30 @@ section { margin: 26px 0; }
 
 .cal-day {
   margin-top: 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 12px 14px;
+  display: grid;
+  gap: 9px;
 }
 
 .cal-day h3 {
-  margin: 0 0 8px;
+  margin: 0 0 2px;
   font-size: 13px;
 }
 
-.cal-day ul {
+/* Separate summary boxes */
+.cal-summary-box {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px 12px;
+  background: white;
+}
+
+.cal-summary-box h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: .3px;
+}
+
+.cal-summary-box ul {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -277,12 +294,29 @@ section { margin: 26px 0; }
   gap: 6px;
 }
 
-.cal-day li {
-  font-size: 14px;
+.cal-summary-box li {
+  font-size: 13px;
+  line-height: 1.4;
 }
 
-.cal-day li.done { text-decoration: line-through; color: #9aa3a5; }
-.cal-day .where { font-size: 11px; color: var(--muted); margin-left: 6px; }
+.cal-summary-box li.done {
+  text-decoration: line-through;
+  color: #9aa3a5;
+}
+
+.cal-summary-box .where {
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+.cal-summary-box li.overdue { color: #b34f4f; }
+
+.cal-empty {
+  font-size: 13px;
+  color: var(--muted);
+}
+
 .cal-hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
 /* who box */
@@ -315,7 +349,6 @@ section { margin: 26px 0; }
 .task-row.overdue input[type="date"] { color: #b34f4f; font-weight: bold; }
 .overdue-tag { font-size: 11px; color: #b34f4f; white-space: nowrap; }
 .cal-chip.overdue { background: #f7e4e4; color: #8a3a3a; }
-.cal-day li.overdue { color: #b34f4f; }
 
 /* backup reminder */
 .backup-banner {
@@ -371,7 +404,7 @@ section { margin: 26px 0; }
   margin-top: 12px;
 }
 
-/* two-column layout: calendar on the left, tasks on the right */
+/* two-column layout */
 .layout {
   display: grid;
   grid-template-columns: 340px 1fr;
@@ -387,7 +420,6 @@ section { margin: 26px 0; }
 .cal-side section { margin: 0; }
 .tasks section:first-child { margin-top: 0; }
 
-/* compact calendar in the sidebar: counts instead of task names */
 @media(min-width: 901px) {
   .cal-chip, .cal-more { display: none; }
   .cal-cell { min-height: 48px; }
@@ -401,7 +433,6 @@ section { margin: 26px 0; }
   }
 }
 
-/* tablet and phone: calendar sits on top, full width */
 @media(max-width: 900px) {
   .layout { grid-template-columns: 1fr; gap: 0; }
   .cal-side { position: static; }
@@ -412,7 +443,7 @@ section { margin: 26px 0; }
   main { padding: 20px 15px; }
   h1 { font-size: 20px; }
   header { align-items: flex-start; }
-  .date { max-width: 110px; }
+  .date { max-width: 150px; font-size: 16px; }
 
   .task-row { flex-wrap: wrap; }
   .task-row input[type="text"] { flex: 1 1 60%; }
@@ -494,13 +525,13 @@ section { margin: 26px 0; }
 </section>
 
 <section>
-  <div class="section-title">📍 NEW TASKS | UNPLANNED WORK:</div>
+  <div class="section-title">💡 NEW TASKS / UNPLANNED WORK:</div>
   <div class="rows" id="newtasks"></div>
   <button class="add" onclick="addRow('newtasks')">+ Add new task</button>
 </section>
 
 <section class="priority">
-  <div class="section-title">⏩ FOR TOMORROW:</div>
+  <div class="section-title">➡️ FOR TOMORROW:</div>
   <div class="rows" id="tomorrow"></div>
   <button class="add" onclick="addRow('tomorrow')">+ Add for tomorrow</button>
 </section>
@@ -519,9 +550,8 @@ section { margin: 26px 0; }
   </details>
 </section>
 
-</div><!-- /tasks -->
-
-</div><!-- /layout -->
+</div>
+</div>
 
 <div class="status" id="status">
   Changes save automatically in this browser. "Finish day" clears ticked items, carries unticked ones over, and moves "For tomorrow" into Finish today.
@@ -575,7 +605,6 @@ function load() {
   data.finish = sortByDate(data.finish);
 }
 
-// dated items first (earliest due date on top); undated items keep their order
 function sortByDate(list) {
   const dated = list
     .filter(i => i.date)
@@ -584,7 +613,6 @@ function sortByDate(list) {
   return [...dated, ...undated];
 }
 
-// has a date in the past, has text, and is not ticked
 function isOverdue(item) {
   return !!(item.date && item.text && item.text.trim() && !item.checked
     && item.date < ymd(new Date()));
@@ -593,11 +621,10 @@ function isOverdue(item) {
 function save() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(data));
-    document.getElementById("saved").textContent = "Saved ✓";
-    document.getElementById("status").textContent =
-      "Last saved: " + new Date().toLocaleTimeString();
+    const status = document.getElementById("status");
+    if (status) status.textContent = "Last saved: " + new Date().toLocaleTimeString();
   } catch {
-    document.getElementById("saved").textContent = "⚠ Could not save";
+    document.getElementById("status").textContent = "⚠ Could not save";
   }
   renderCalendar();
   updateBackupBanner();
@@ -740,9 +767,10 @@ function addRow(id) {
 /* ---------- CALENDAR ---------- */
 
 const calSections = {
-  finish: "🎯 Finish today",
-  follow: "🔔 Follow-up",
-  newtasks: "💡 New task"
+  finish: "🎯 FINISH TODAY",
+  waiting: "⏳ WAITING FOR",
+  follow: "🔔 NEEDS FOLLOW-UP",
+  newtasks: "💡 NEW TASKS / UNPLANNED WORK"
 };
 
 function pad(n) { return String(n).padStart(2, "0"); }
@@ -756,7 +784,7 @@ let selectedDate = ymd(new Date());
 
 function datedItems() {
   const map = {};
-  for (const id of Object.keys(calSections)) {
+  for (const id of ["finish", "follow", "newtasks"]) {
     (data[id] || []).forEach(item => {
       if (item.date && item.text && item.text.trim()) {
         if (!map[item.date]) map[item.date] = [];
@@ -806,7 +834,7 @@ function renderCalendar() {
 
   const year = calMonth.getFullYear();
   const month = calMonth.getMonth();
-  const offset = (new Date(year, month, 1).getDay() + 6) % 7; // week starts Monday
+  const offset = (new Date(year, month, 1).getDay() + 6) % 7;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const weeks = Math.ceil((offset + daysInMonth) / 7);
 
@@ -860,7 +888,7 @@ function renderCalendar() {
     grid.appendChild(cell);
   }
 
-  // list for the selected day
+  /* Selected-day summary, separated into category boxes */
   const panel = document.getElementById("calDay");
   panel.innerHTML = "";
 
@@ -871,29 +899,62 @@ function renderCalendar() {
   });
   panel.appendChild(heading);
 
-  const list = map[selectedDate] || [];
+  const groups = {
+    finish: (map[selectedDate] || []).filter(i => i.id === "finish"),
+    waiting: (data.waiting || [])
+      .filter(i => i.text && i.text.trim())
+      .map(i => ({
+        id: "waiting",
+        text: i.text,
+        who: i.who || "",
+        checked: !!i.received,
+        overdue: false
+      })),
+    follow: (map[selectedDate] || []).filter(i => i.id === "follow"),
+    newtasks: (map[selectedDate] || []).filter(i => i.id === "newtasks")
+  };
 
-  if (!list.length) {
-    const empty = document.createElement("div");
-    empty.style.cssText = "font-size:13px;color:var(--muted)";
-    empty.textContent = "Nothing dated for this day.";
-    panel.appendChild(empty);
-  } else {
+  let hasItems = false;
+
+  Object.entries(groups).forEach(([id, items]) => {
+    if (!items.length) return;
+    hasItems = true;
+
+    const box = document.createElement("div");
+    box.className = "cal-summary-box";
+
+    const title = document.createElement("h4");
+    title.textContent = calSections[id];
+    box.appendChild(title);
+
     const ul = document.createElement("ul");
-    list.forEach(it => {
+
+    items.forEach(it => {
       const li = document.createElement("li");
       if (it.checked) li.className = "done";
       else if (it.overdue) li.className = "overdue";
-      li.textContent = it.text;
 
-      const where = document.createElement("span");
-      where.className = "where";
-      where.textContent = calSections[it.id] + (it.who ? " · " + it.who : "");
-      li.appendChild(where);
+      li.appendChild(document.createTextNode(it.text));
+
+      if (it.who) {
+        const where = document.createElement("span");
+        where.className = "where";
+        where.textContent = "· " + it.who;
+        li.appendChild(where);
+      }
 
       ul.appendChild(li);
     });
-    panel.appendChild(ul);
+
+    box.appendChild(ul);
+    panel.appendChild(box);
+  });
+
+  if (!hasItems) {
+    const empty = document.createElement("div");
+    empty.className = "cal-empty";
+    empty.textContent = "Nothing recorded for this day.";
+    panel.appendChild(empty);
   }
 }
 
@@ -913,7 +974,7 @@ const historyLabels = {
   waiting: "⏳ Waiting for",
   follow: "🔔 Follow-up",
   newtasks: "💡 New / unplanned",
-  tomorrow: "⭐ For tomorrow"
+  tomorrow: "➡️ For tomorrow"
 };
 
 function renderHistory() {
@@ -923,7 +984,7 @@ function renderHistory() {
 
   const days = getArchive()
     .filter(e => e && e.tracker && e.kind !== "restore-point")
-    .reverse(); // newest first
+    .reverse();
 
   title.textContent = "📚 HISTORY (" + days.length + (days.length === 1 ? " day)" : " days)");
   list.innerHTML = "";
@@ -1015,7 +1076,6 @@ function exportBackup() {
   updateBackupBanner();
 }
 
-// remind her to back up if there is content and no recent backup
 function updateBackupBanner() {
   const banner = document.getElementById("backupBanner");
   if (!banner) return;
@@ -1045,7 +1105,7 @@ function updateBackupBanner() {
   banner.style.display = msg ? "block" : "none";
 }
 
-// restore everything from an exported backup file
+/* Restore from backup */
 document.getElementById("importFile").addEventListener("change", (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -1064,14 +1124,12 @@ document.getElementById("importFile").addEventListener("change", (e) => {
         "Restore this backup?\n\nIt will replace everything currently on this page."
       )) return;
 
-      // keep a copy of what is on the page right now, just in case
       try {
         const archive = JSON.parse(localStorage.getItem(archiveKey) || "[]");
         archive.push({ date: new Date().toISOString(), kind: "restore-point", tracker: data });
         localStorage.setItem(archiveKey, JSON.stringify(archive));
       } catch {}
 
-      // bring back past days from the backup, keeping any history already here
       if (Array.isArray(parsed.history)) {
         try {
           const have = getArchive();
@@ -1105,16 +1163,15 @@ document.getElementById("importFile").addEventListener("change", (e) => {
 });
 
 /* FINISH DAY
-   - Ticked (completed) items are cleared
-   - Unticked items stay in their own section
-   - "For tomorrow" items move to the top of Finish today
+   - Ticked items are cleared
+   - Unticked items carry over
+   - For tomorrow moves into Finish today
 */
 function finishDay() {
   if (!confirm(
     "Finish the day?\n\nTicked items will be cleared. Unticked items carry over, and 'For tomorrow' moves into Finish today."
   )) return;
 
-  // keep a copy of the day that just ended
   try {
     const archive = JSON.parse(localStorage.getItem(archiveKey) || "[]");
     archive.push({ date: new Date().toISOString(), kind: "day", tracker: data });
@@ -1132,9 +1189,9 @@ function finishDay() {
     carried: true
   });
 
-  // Finish today = "For tomorrow" first, then still-unfinished tasks (no duplicates)
   const seen = new Set();
   const finish = [];
+
   [
     ...data.tomorrow.filter(hasText),
     ...data.finish.filter(isOpen)
@@ -1156,7 +1213,6 @@ function finishDay() {
 
   fresh.finish = sortByDate(fresh.finish);
 
-  // pad each section back up to its minimum number of rows
   for (const [id, config] of Object.entries(sections)) {
     while (fresh[id].length < config.count) {
       fresh[id].push(blankItem());
@@ -1182,7 +1238,6 @@ document.getElementById("today").textContent =
     year: "numeric"
   });
 
-// ask the browser not to clear this site's saved data automatically
 try {
   if (navigator.storage && navigator.storage.persist) {
     navigator.storage.persist().catch(() => {});
