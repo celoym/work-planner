@@ -6,6 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>📋 Daily Work Planner</title>
 
+<!-- Nunito Sans font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
 <style>
 :root {
   --ink: #303a42;
@@ -24,7 +29,12 @@ body {
   padding: 28px 16px 50px;
   background: var(--bg);
   color: var(--ink);
-  font-family: Arial, sans-serif;
+  font-family: 'Nunito Sans', Arial, sans-serif;
+}
+
+/* Make buttons and form controls use Nunito Sans too */
+button, input {
+  font-family: inherit;
 }
 
 main {
