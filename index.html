@@ -19,6 +19,8 @@
   --bg: #f3f6f5;
   --accent: #668b80;
   --soft: #edf3f0;
+  --overdue-bg: #fff0f0;
+  --overdue-ink: #a94444;
 }
 
 * { box-sizing: border-box; }
@@ -31,7 +33,7 @@ body {
   font-family: 'Nunito Sans', Arial, sans-serif;
 }
 
-button, input { font-family: inherit; }
+button, input, select { font-family: inherit; }
 
 main {
   max-width: 1180px;
@@ -101,6 +103,7 @@ section { margin: 26px 0; }
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 7px 10px;
+  background: white;
 }
 
 .task-row input[type="checkbox"] {
@@ -156,6 +159,7 @@ section { margin: 26px 0; }
   cursor: pointer;
   font-size: 18px;
   padding: 0 4px;
+  flex-shrink: 0;
 }
 
 .remove:hover { color: #b34f4f; }
@@ -175,6 +179,118 @@ section { margin: 26px 0; }
 
 .priority .task-row {
   border-left: 3px solid var(--accent);
+}
+
+/* OVERDUE TASKS */
+.task-row.overdue {
+  border-color: #edcaca;
+  border-left: 3px solid var(--overdue-ink);
+  background: var(--overdue-bg);
+}
+
+.task-row.overdue input[type="date"] {
+  color: var(--overdue-ink);
+  font-weight: bold;
+}
+
+.overdue-tag {
+  font-size: 11px;
+  color: var(--overdue-ink);
+  white-space: nowrap;
+  font-weight: bold;
+}
+
+.cal-chip.overdue {
+  background: #f7e4e4;
+  color: #8a3a3a;
+}
+
+/* RECURRING TASKS */
+.recurring-list {
+  display: grid;
+  gap: 9px;
+}
+
+.recurring-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.recurring-row.inactive {
+  opacity: .55;
+  background: #fafbfb;
+}
+
+.recurring-row .recurring-name {
+  flex: 1 1 180px;
+  min-width: 120px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.recurring-row .recurring-frequency {
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.recurring-row .recurring-status {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.recurring-form {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) 130px 150px auto;
+  gap: 9px;
+  margin-top: 12px;
+  align-items: center;
+}
+
+.recurring-form input,
+.recurring-form select {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 9px 10px;
+  background: white;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.recurring-form button {
+  border: 0;
+  border-radius: 7px;
+  background: var(--accent);
+  color: white;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.recurring-form button:hover { opacity: .9; }
+
+.recurring-hint {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 9px;
+  line-height: 1.5;
+}
+
+.recurring-toggle {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
 }
 
 /* CALENDAR */
@@ -354,12 +470,6 @@ section { margin: 26px 0; }
 .hist-body li.done { text-decoration: line-through; color: #9aa3a5; }
 .hist-empty { font-size: 13px; color: var(--muted); }
 
-/* OVERDUE */
-.task-row.overdue { border-left: 3px solid #b34f4f; }
-.task-row.overdue input[type="date"] { color: #b34f4f; font-weight: bold; }
-.overdue-tag { font-size: 11px; color: #b34f4f; white-space: nowrap; }
-.cal-chip.overdue { background: #f7e4e4; color: #8a3a3a; }
-
 /* BACKUP REMINDER */
 .backup-banner {
   display: none;
@@ -447,6 +557,20 @@ section { margin: 26px 0; }
   .cal-side { position: static; }
 }
 
+@media(max-width: 650px) {
+  .recurring-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .recurring-form input[type="text"] {
+    grid-column: 1 / -1;
+  }
+
+  .recurring-form button {
+    grid-column: 1 / -1;
+  }
+}
+
 @media(max-width: 560px) {
   body { padding: 10px; }
   main { padding: 20px 15px; }
@@ -512,7 +636,7 @@ section { margin: 26px 0; }
     <div class="cal-day" id="calDay"></div>
 
     <div class="cal-hint">
-      Add a date to any task in Needs Follow-up or New Tasks and it appears here.
+      Dated Tasks and Follow-ups appear here. Select a day to see its items.
     </div>
   </section>
 </aside>
@@ -520,9 +644,33 @@ section { margin: 26px 0; }
 <div class="tasks">
 
 <section>
-  <div class="section-title">🎯 FINISH TODAY:</div>
-  <div class="rows" id="finish"></div>
-  <button class="add" onclick="addRow('finish')">+ Add task</button>
+  <div class="section-title">📍 TASKS</div>
+  <div class="rows" id="tasks"></div>
+  <button class="add" onclick="addRow('tasks')">+ Add task</button>
+</section>
+
+<section>
+  <div class="section-title">🔁 RECURRING TASKS</div>
+  <div class="recurring-list" id="recurringList"></div>
+
+  <div class="recurring-form">
+    <input type="text" id="recurringText" placeholder="Recurring task...">
+
+    <select id="recurringFrequency" aria-label="Recurring frequency" onchange="updateRecurringOptions()">
+      <option value="daily">Daily</option>
+      <option value="weekly">Weekly</option>
+      <option value="monthly">Monthly</option>
+    </select>
+
+    <select id="recurringDay" aria-label="Recurring day"></select>
+
+    <button type="button" onclick="addRecurring()">+ Add recurring task</button>
+  </div>
+
+  <div class="recurring-hint">
+    Recurring tasks automatically appear in Tasks on their scheduled date.
+    You can pause or delete a recurring task at any time.
+  </div>
 </section>
 
 <section>
@@ -535,12 +683,6 @@ section { margin: 26px 0; }
   <div class="section-title">🔔 NEEDS FOLLOW-UP:</div>
   <div class="rows" id="follow"></div>
   <button class="add" onclick="addRow('follow')">+ Add follow-up</button>
-</section>
-
-<section>
-  <div class="section-title">📍 NEW TASKS | UNPLANNED WORK:</div>
-  <div class="rows" id="newtasks"></div>
-  <button class="add" onclick="addRow('newtasks')">+ Add new task</button>
 </section>
 
 <section class="priority">
@@ -567,17 +709,18 @@ section { margin: 26px 0; }
 </div>
 
 <div class="status" id="status">
-  Changes save automatically in this browser. "Finish day" clears ticked items, carries unticked ones over, and moves "For tomorrow" into Finish today.
+  Changes save automatically in this browser. Finish day clears completed items and carries unfinished ordinary tasks forward.
 </div>
 
 </main>
 
 <script>
+/* CONFIGURATION */
+
 const sections = {
-  finish:   { count: 5, placeholder: "Task to complete...", tick: true,  date: false },
+  tasks:    { count: 5, placeholder: "Task to complete...", tick: true, date: true },
   waiting:  { count: 4, placeholder: "What are you waiting for...", tick: false, date: false, who: true },
-  follow:   { count: 4, placeholder: "What needs a follow-up...", tick: true,  date: true,  who: true },
-  newtasks: { count: 5, placeholder: "New or unplanned task...", tick: true,  date: true },
+  follow:   { count: 4, placeholder: "What needs a follow-up...", tick: true, date: true, who: true },
   tomorrow: { count: 3, placeholder: "For tomorrow...", tick: false, date: false }
 };
 
@@ -585,57 +728,153 @@ const storageKey = "dailyWorkTracker_v1";
 const archiveKey = "dailyWorkTracker_archive";
 const backupKey = "dailyWorkTracker_lastBackup";
 const finishKey = "dailyWorkTracker_lastFinish";
+const recurringKey = "dailyWorkTracker_recurring_v1";
+const occurrenceKey = "dailyWorkTracker_recurringOccurrences_v1";
+
 let data = {};
+let recurringTasks = [];
+let generatedOccurrences = {};
 
-/* DATA */
+/* DATE HELPERS */
 
-function blankItem() {
-  return { text: "", who: "", checked: false, date: "", received: false, carried: false };
+function pad(n) {
+  return String(n).padStart(2, "0");
 }
 
-function blankData() {
-  const result = {};
-  for (const [id, config] of Object.entries(sections)) {
-    result[id] = Array.from({ length: config.count }, blankItem);
-  }
-  return result;
+function ymd(d) {
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 }
 
-function load() {
-  try {
-    data = JSON.parse(localStorage.getItem(storageKey)) || blankData();
-  } catch {
-    data = blankData();
-  }
-
-  for (const [id, config] of Object.entries(sections)) {
-    if (!Array.isArray(data[id])) data[id] = [];
-    while (data[id].length < config.count) {
-      data[id].push(blankItem());
-    }
-  }
-
-  data.finish = sortByDate(data.finish);
+function todayKey() {
+  return ymd(new Date());
 }
 
 function sortByDate(list) {
   const dated = list
     .filter(i => i.date)
-    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    .sort((a, b) => a.date.localeCompare(b.date));
+
   const undated = list.filter(i => !i.date);
   return [...dated, ...undated];
 }
 
 function isOverdue(item) {
-  return !!(item.date && item.text && item.text.trim() && !item.checked
-    && item.date < ymd(new Date()));
+  return !!(
+    item.date &&
+    item.text &&
+    item.text.trim() &&
+    !item.checked &&
+    item.date < todayKey()
+  );
+}
+
+/* DATA */
+
+function blankItem() {
+  return {
+    text: "",
+    who: "",
+    checked: false,
+    date: "",
+    received: false,
+    carried: false
+  };
+}
+
+function blankData() {
+  const result = {};
+
+  for (const [id, config] of Object.entries(sections)) {
+    result[id] = Array.from({ length: config.count }, blankItem);
+  }
+
+  return result;
+}
+
+function load() {
+  let stored = {};
+
+  try {
+    stored = JSON.parse(localStorage.getItem(storageKey)) || {};
+  } catch {
+    stored = {};
+  }
+
+  /*
+    MIGRATION:
+    Older versions had separate "finish" and "newtasks" sections.
+    Their items are combined into the new "tasks" section.
+  */
+
+  if (Array.isArray(stored.tasks)) {
+    data = {
+      tasks: stored.tasks,
+      waiting: Array.isArray(stored.waiting) ? stored.waiting : [],
+      follow: Array.isArray(stored.follow) ? stored.follow : [],
+      tomorrow: Array.isArray(stored.tomorrow) ? stored.tomorrow : []
+    };
+  } else {
+    data = {
+      tasks: [
+        ...(Array.isArray(stored.finish) ? stored.finish : []),
+        ...(Array.isArray(stored.newtasks) ? stored.newtasks : [])
+      ],
+      waiting: Array.isArray(stored.waiting) ? stored.waiting : [],
+      follow: Array.isArray(stored.follow) ? stored.follow : [],
+      tomorrow: Array.isArray(stored.tomorrow) ? stored.tomorrow : []
+    };
+  }
+
+  for (const [id, config] of Object.entries(sections)) {
+    data[id] = (data[id] || []).map(item => ({
+      ...blankItem(),
+      ...(item || {})
+    }));
+
+    while (data[id].length < config.count) {
+      data[id].push(blankItem());
+    }
+  }
+
+  data.tasks = sortByDate(data.tasks);
+
+  try {
+    const savedRecurring = JSON.parse(
+      localStorage.getItem(recurringKey) || "[]"
+    );
+
+    recurringTasks = Array.isArray(savedRecurring)
+      ? savedRecurring
+      : [];
+  } catch {
+    recurringTasks = [];
+  }
+
+  try {
+    generatedOccurrences = JSON.parse(
+      localStorage.getItem(occurrenceKey) || "{}"
+    );
+
+    if (
+      !generatedOccurrences ||
+      typeof generatedOccurrences !== "object" ||
+      Array.isArray(generatedOccurrences)
+    ) {
+      generatedOccurrences = {};
+    }
+  } catch {
+    generatedOccurrences = {};
+  }
 }
 
 function save() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(data));
+
     const status = document.getElementById("status");
-    if (status) status.textContent = "Last saved: " + new Date().toLocaleTimeString();
+    if (status) {
+      status.textContent = "Last saved: " + new Date().toLocaleTimeString();
+    }
   } catch {
     document.getElementById("status").textContent = "⚠ Could not save";
   }
@@ -644,11 +883,25 @@ function save() {
   updateBackupBanner();
 }
 
-/* ROWS */
+function saveRecurring() {
+  try {
+    localStorage.setItem(recurringKey, JSON.stringify(recurringTasks));
+    localStorage.setItem(occurrenceKey, JSON.stringify(generatedOccurrences));
+  } catch {
+    document.getElementById("status").textContent =
+      "⚠ Could not save recurring tasks";
+  }
+
+  updateBackupBanner();
+}
+
+/* TASK ROWS */
 
 function render() {
   for (const [id, config] of Object.entries(sections)) {
     const container = document.getElementById(id);
+    if (!container) continue;
+
     container.innerHTML = "";
 
     data[id].forEach((item, index) => {
@@ -683,7 +936,9 @@ function render() {
         save();
       });
 
-      if (!config.who) row.appendChild(input);
+      if (!config.who) {
+        row.appendChild(input);
+      }
 
       if (config.who) {
         const who = document.createElement("input");
@@ -726,6 +981,7 @@ function render() {
 
         received.addEventListener("change", () => {
           item.received = received.checked;
+          renderCalendar();
           save();
         });
 
@@ -740,10 +996,11 @@ function render() {
         date.value = item.date || "";
         date.title = id === "follow"
           ? "Next follow-up date (shows in calendar)"
-          : "Due date (shows in calendar)";
+          : "Optional due date (shows in calendar)";
 
         date.addEventListener("change", () => {
           item.date = date.value;
+          data[id] = sortByDate(data[id]);
           render();
           save();
         });
@@ -778,21 +1035,232 @@ function addRow(id) {
   save();
 }
 
+/* RECURRING TASKS */
+
+const weekdays = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday"
+];
+
+function makeId() {
+  if (window.crypto && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+
+  return "recurring-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+}
+
+function updateRecurringOptions() {
+  const frequency = document.getElementById("recurringFrequency").value;
+  const day = document.getElementById("recurringDay");
+
+  day.innerHTML = "";
+
+  if (frequency === "weekly") {
+    weekdays.forEach((name, index) => {
+      const option = document.createElement("option");
+      option.value = String(index);
+      option.textContent = name;
+      day.appendChild(option);
+    });
+  } else if (frequency === "monthly") {
+    for (let i = 1; i <= 31; i++) {
+      const option = document.createElement("option");
+      option.value = String(i);
+      option.textContent = "Day " + i;
+      day.appendChild(option);
+    }
+  } else {
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "Every day";
+    day.appendChild(option);
+  }
+
+  day.disabled = frequency === "daily";
+}
+
+function addRecurring() {
+  const textInput = document.getElementById("recurringText");
+  const frequency = document.getElementById("recurringFrequency").value;
+  const day = document.getElementById("recurringDay").value;
+  const text = textInput.value.trim();
+
+  if (!text) {
+    textInput.focus();
+    alert("Please enter a recurring task.");
+    return;
+  }
+
+  recurringTasks.push({
+    id: makeId(),
+    text,
+    frequency,
+    day: frequency === "daily" ? "" : day,
+    active: true
+  });
+
+  textInput.value = "";
+
+  saveRecurring();
+  generateDueRecurringTasks();
+  render();
+  renderRecurring();
+  renderCalendar();
+}
+
+function recurringDescription(item) {
+  if (item.frequency === "daily") {
+    return "Daily";
+  }
+
+  if (item.frequency === "weekly") {
+    return "Every " + weekdays[Number(item.day)];
+  }
+
+  if (item.frequency === "monthly") {
+    return "Monthly · Day " + item.day;
+  }
+
+  return "Recurring";
+}
+
+function renderRecurring() {
+  const container = document.getElementById("recurringList");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  if (!recurringTasks.length) {
+    const empty = document.createElement("div");
+    empty.className = "cal-empty";
+    empty.textContent = "No recurring tasks added yet.";
+    container.appendChild(empty);
+    return;
+  }
+
+  recurringTasks.forEach((item, index) => {
+    const row = document.createElement("div");
+    row.className = "recurring-row" + (item.active ? "" : " inactive");
+
+    const name = document.createElement("span");
+    name.className = "recurring-name";
+    name.textContent = item.text;
+    row.appendChild(name);
+
+    const frequency = document.createElement("span");
+    frequency.className = "recurring-frequency";
+    frequency.textContent = recurringDescription(item);
+    row.appendChild(frequency);
+
+    const status = document.createElement("label");
+    status.className = "recurring-status";
+
+    const toggle = document.createElement("input");
+    toggle.type = "checkbox";
+    toggle.className = "recurring-toggle";
+    toggle.checked = !!item.active;
+    toggle.setAttribute("aria-label", "Active recurring task");
+
+    toggle.addEventListener("change", () => {
+      item.active = toggle.checked;
+      saveRecurring();
+      generateDueRecurringTasks();
+      renderRecurring();
+      render();
+    });
+
+    status.appendChild(toggle);
+    status.append(" Active");
+    row.appendChild(status);
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove";
+    remove.textContent = "×";
+    remove.title = "Delete recurring task";
+
+    remove.addEventListener("click", () => {
+      if (!confirm("Delete this recurring task?")) return;
+
+      recurringTasks.splice(index, 1);
+      saveRecurring();
+      renderRecurring();
+    });
+
+    row.appendChild(remove);
+    container.appendChild(row);
+  });
+}
+
+function isDueOn(item, date) {
+  if (!item.active) return false;
+
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+  if (item.frequency === "daily") {
+    return true;
+  }
+
+  if (item.frequency === "weekly") {
+    return d.getDay() === Number(item.day);
+  }
+
+  if (item.frequency === "monthly") {
+    const selectedDay = Number(item.day);
+    const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+
+    return d.getDate() === Math.min(selectedDay, lastDay);
+  }
+
+  return false;
+}
+
+function generateDueRecurringTasks() {
+  const today = new Date();
+  const dateKey = ymd(today);
+  let changed = false;
+
+  recurringTasks.forEach(item => {
+    if (!isDueOn(item, today)) return;
+
+    const occurrence = item.id + "|" + dateKey;
+
+    if (generatedOccurrences[occurrence]) return;
+
+    const task = {
+      ...blankItem(),
+      text: item.text,
+      checked: false,
+      date: dateKey,
+      recurringId: item.id,
+      recurringDate: dateKey
+    };
+
+    data.tasks.push(task);
+    generatedOccurrences[occurrence] = true;
+    changed = true;
+  });
+
+  if (changed) {
+    data.tasks = sortByDate(data.tasks);
+    saveRecurring();
+    save();
+  }
+}
+
 /* CALENDAR */
 
 const calSections = {
   waiting: "⏳ WAITING FOR",
   follow: "🔔 NEEDS FOLLOW-UP",
-  newtasks: "📍 NEW TASKS | UNPLANNED WORK"
+  tasks: "📍 TASKS"
 };
-
-function pad(n) {
-  return String(n).padStart(2, "0");
-}
-
-function ymd(d) {
-  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-}
 
 let calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let selectedDate = ymd(new Date());
@@ -800,7 +1268,7 @@ let selectedDate = ymd(new Date());
 function datedItems() {
   const map = {};
 
-  for (const id of ["follow", "newtasks"]) {
+  for (const id of ["follow", "tasks"]) {
     (data[id] || []).forEach(item => {
       if (item.date && item.text && item.text.trim()) {
         if (!map[item.date]) map[item.date] = [];
@@ -836,10 +1304,13 @@ function renderCalendar() {
   if (!grid) return;
 
   const map = datedItems();
-  const todayKey = ymd(new Date());
+  const today = ymd(new Date());
 
   document.getElementById("calTitle").textContent =
-    calMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    calMonth.toLocaleDateString(undefined, {
+      month: "long",
+      year: "numeric"
+    });
 
   grid.innerHTML = "";
 
@@ -865,7 +1336,7 @@ function renderCalendar() {
 
     cell.className = "cal-cell"
       + (d.getMonth() !== month ? " other" : "")
-      + (key === todayKey ? " today" : "")
+      + (key === today ? " today" : "")
       + (key === selectedDate ? " selected" : "");
 
     const num = document.createElement("span");
@@ -936,7 +1407,7 @@ function renderCalendar() {
       })),
 
     follow: (map[selectedDate] || []).filter(i => i.id === "follow"),
-    newtasks: (map[selectedDate] || []).filter(i => i.id === "newtasks")
+    tasks: (map[selectedDate] || []).filter(i => i.id === "tasks")
   };
 
   let hasItems = false;
@@ -997,10 +1468,11 @@ function getArchive() {
 }
 
 const historyLabels = {
-  finish: "🎯 Finish today",
+  tasks: "📍 Tasks",
+  finish: "🎯 Finish today (older version)",
   waiting: "⏳ Waiting for",
   follow: "🔔 Follow-up",
-  newtasks: "💡 New / unplanned",
+  newtasks: "💡 New / unplanned (older version)",
   tomorrow: "➡️ For tomorrow"
 };
 
@@ -1029,15 +1501,18 @@ function renderHistory() {
   days.forEach(entry => {
     const t = entry.tracker;
 
-    const isDone = (id, i) =>
-      id === "waiting" ? !!i.received : !!i.checked;
+    const isDone = (id, item) =>
+      id === "waiting" ? !!item.received : !!item.checked;
 
-    let done = 0, carried = 0;
+    let done = 0;
+    let carried = 0;
 
-    ["finish", "waiting", "follow", "newtasks"].forEach(id => {
-      (t[id] || []).forEach(i => {
-        if (i.text && i.text.trim()) {
-          if (isDone(id, i)) done++;
+    const countSections = ["tasks", "finish", "waiting", "follow", "newtasks"];
+
+    countSections.forEach(id => {
+      (t[id] || []).forEach(item => {
+        if (item.text && item.text.trim()) {
+          if (isDone(id, item)) done++;
           else carried++;
         }
       });
@@ -1070,15 +1545,16 @@ function renderHistory() {
 
       const ul = document.createElement("ul");
 
-      items.forEach(i => {
+      items.forEach(item => {
         const li = document.createElement("li");
 
-        li.textContent = i.text
-          + (i.who ? "  — " + i.who : "")
-          + (i.date ? "  (due " + i.date + ")" : "")
-          + (id === "waiting" && i.received ? "  (received)" : "");
+        li.textContent = item.text
+          + (item.who ? "  — " + item.who : "")
+          + (item.date ? "  (due " + item.date + ")" : "")
+          + (id === "waiting" && item.received ? "  (received)" : "")
+          + (item.recurringId ? "  (recurring)" : "");
 
-        if (id !== "tomorrow" && isDone(id, i)) {
+        if (id !== "tomorrow" && isDone(id, item)) {
           li.className = "done";
         }
 
@@ -1093,13 +1569,15 @@ function renderHistory() {
   });
 }
 
-/* ACTIONS */
+/* BACKUP */
 
 function exportBackup() {
   const backup = {
     exportedAt: new Date().toISOString(),
     tracker: data,
-    history: getArchive()
+    history: getArchive(),
+    recurring: recurringTasks,
+    generatedOccurrences
   };
 
   const blob = new Blob(
@@ -1135,7 +1613,7 @@ function updateBackupBanner() {
 
   const hasContent = Object.keys(sections).some(id =>
     (data[id] || []).some(i => i.text && i.text.trim())
-  );
+  ) || recurringTasks.length > 0;
 
   let lastFinish = 0;
 
@@ -1171,20 +1649,21 @@ document.getElementById("importFile").addEventListener("change", (e) => {
       const parsed = JSON.parse(reader.result);
       const tracker = parsed.tracker || parsed;
 
-      const valid = Object.keys(sections).every(id =>
-        Array.isArray(tracker[id])
-      );
+      const hasNewFormat = Array.isArray(tracker.tasks);
+      const hasOldFormat =
+        Array.isArray(tracker.finish) ||
+        Array.isArray(tracker.newtasks);
 
-      if (!valid) throw new Error("not a tracker backup");
+      if (!hasNewFormat && !hasOldFormat) {
+        throw new Error("not a tracker backup");
+      }
 
       if (!confirm(
         "Restore this backup?\n\nIt will replace everything currently on this page."
       )) return;
 
       try {
-        const archive = JSON.parse(
-          localStorage.getItem(archiveKey) || "[]"
-        );
+        const archive = getArchive();
 
         archive.push({
           date: new Date().toISOString(),
@@ -1206,17 +1685,29 @@ document.getElementById("importFile").addEventListener("change", (e) => {
             }
           });
 
-          have.sort((a, b) => (a.date < b.date ? -1 : 1));
+          have.sort((a, b) => a.date.localeCompare(b.date));
           localStorage.setItem(archiveKey, JSON.stringify(have));
         } catch {}
       }
 
-      const restored = {};
+      const restoredTasks = hasNewFormat
+        ? tracker.tasks
+        : [
+            ...(Array.isArray(tracker.finish) ? tracker.finish : []),
+            ...(Array.isArray(tracker.newtasks) ? tracker.newtasks : [])
+          ];
+
+      const restored = {
+        tasks: restoredTasks,
+        waiting: Array.isArray(tracker.waiting) ? tracker.waiting : [],
+        follow: Array.isArray(tracker.follow) ? tracker.follow : [],
+        tomorrow: Array.isArray(tracker.tomorrow) ? tracker.tomorrow : []
+      };
 
       for (const [id, config] of Object.entries(sections)) {
-        restored[id] = tracker[id].map(i => ({
+        restored[id] = restored[id].map(item => ({
           ...blankItem(),
-          ...i
+          ...(item || {})
         }));
 
         while (restored[id].length < config.count) {
@@ -1225,8 +1716,22 @@ document.getElementById("importFile").addEventListener("change", (e) => {
       }
 
       data = restored;
-      data.finish = sortByDate(data.finish);
+      data.tasks = sortByDate(data.tasks);
 
+      if (Array.isArray(parsed.recurring)) {
+        recurringTasks = parsed.recurring;
+      }
+
+      if (
+        parsed.generatedOccurrences &&
+        typeof parsed.generatedOccurrences === "object" &&
+        !Array.isArray(parsed.generatedOccurrences)
+      ) {
+        generatedOccurrences = parsed.generatedOccurrences;
+      }
+
+      saveRecurring();
+      renderRecurring();
       render();
       save();
       renderHistory();
@@ -1244,13 +1749,11 @@ document.getElementById("importFile").addEventListener("change", (e) => {
 
 function finishDay() {
   if (!confirm(
-    "Finish the day?\n\nTicked items will be cleared. Unticked items carry over, and 'For tomorrow' moves into Finish today."
+    "Finish the day?\n\nTicked items will be cleared. Unticked ordinary tasks carry over. Recurring tasks will appear again on their next scheduled date."
   )) return;
 
   try {
-    const archive = JSON.parse(
-      localStorage.getItem(archiveKey) || "[]"
-    );
+    const archive = getArchive();
 
     archive.push({
       date: new Date().toISOString(),
@@ -1261,43 +1764,49 @@ function finishDay() {
     localStorage.setItem(archiveKey, JSON.stringify(archive));
   } catch {}
 
-  const hasText = (i) => i.text && i.text.trim();
-  const isOpen = (i) => hasText(i) && !i.checked;
+  const hasText = item => item.text && item.text.trim();
+  const isOpen = item => hasText(item) && !item.checked;
 
-  const carry = (i) => ({
+  const carry = item => ({
     ...blankItem(),
-    text: i.text,
-    who: i.who || "",
-    date: i.date || "",
+    text: item.text,
+    who: item.who || "",
+    date: item.date || "",
     carried: true
   });
 
   const seen = new Set();
-  const finish = [];
+  const tasks = [];
+
+  /*
+    Recurring task occurrences are deliberately not carried forward.
+    Their next occurrence will be generated on their next scheduled date.
+  */
 
   [
     ...data.tomorrow.filter(hasText),
-    ...data.finish.filter(isOpen)
-  ].forEach(i => {
-    const key = i.text.trim().toLowerCase();
+    ...data.tasks.filter(item => isOpen(item) && !item.recurringId)
+  ].forEach(item => {
+    const key = item.text.trim().toLowerCase();
 
     if (!seen.has(key)) {
       seen.add(key);
-      finish.push(carry(i));
+      tasks.push(carry(item));
     }
   });
 
   const fresh = {
-    finish,
+    tasks,
     waiting: data.waiting
-      .filter(i => hasText(i) && !i.received)
+      .filter(item => hasText(item) && !item.received)
       .map(carry),
-    follow: data.follow.filter(isOpen).map(carry),
-    newtasks: data.newtasks.filter(isOpen).map(carry),
+    follow: data.follow
+      .filter(isOpen)
+      .map(carry),
     tomorrow: []
   };
 
-  fresh.finish = sortByDate(fresh.finish);
+  fresh.tasks = sortByDate(fresh.tasks);
 
   for (const [id, config] of Object.entries(sections)) {
     while (fresh[id].length < config.count) {
@@ -1311,9 +1820,19 @@ function finishDay() {
 
   data = fresh;
 
-  render();
+  /*
+    Mark today's recurring occurrences as already generated.
+    This prevents a recurring task from reappearing immediately
+    if Finish Day is clicked more than once on the same date.
+  */
+
   save();
+  saveRecurring();
+  render();
+  renderRecurring();
+  renderCalendar();
   renderHistory();
+  updateBackupBanner();
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -1335,7 +1854,10 @@ try {
 } catch {}
 
 load();
+updateRecurringOptions();
+generateDueRecurringTasks();
 render();
+renderRecurring();
 renderCalendar();
 updateBackupBanner();
 renderHistory();
