@@ -32,10 +32,7 @@ body {
   font-family: 'Nunito Sans', Arial, sans-serif;
 }
 
-/* Make buttons and form controls use Nunito Sans too */
-button, input {
-  font-family: inherit;
-}
+button, input { font-family: inherit; }
 
 main {
   max-width: 1180px;
@@ -327,7 +324,11 @@ section { margin: 26px 0; }
   color: var(--muted);
 }
 
-.cal-hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.cal-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+}
 
 /* who box */
 .task-row input[type="text"].who {
@@ -341,12 +342,14 @@ section { margin: 26px 0; }
 
 /* history */
 .history summary.section-title { cursor: pointer; }
+
 .hist-day {
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 8px 12px;
   margin-bottom: 8px;
 }
+
 .hist-day summary { cursor: pointer; font-size: 13px; }
 .hist-body h4 { margin: 12px 0 4px; font-size: 12px; color: var(--muted); }
 .hist-body ul { margin: 0; padding-left: 18px; font-size: 13px; }
@@ -457,6 +460,7 @@ section { margin: 26px 0; }
 
   .task-row { flex-wrap: wrap; }
   .task-row input[type="text"] { flex: 1 1 60%; }
+
   .task-row input[type="text"].who {
     flex: 0 0 85px;
     width: 85px;
@@ -464,6 +468,7 @@ section { margin: 26px 0; }
 
   .cal-cell { min-height: 46px; }
   .cal-chip, .cal-more { display: none; }
+
   .cal-count {
     display: inline-block;
     font-size: 10px;
@@ -500,16 +505,19 @@ section { margin: 26px 0; }
 <aside class="cal-side">
   <section>
     <div class="section-title">📅 CALENDAR</div>
+
     <div class="cal-nav">
       <button type="button" onclick="calStep(-1)" aria-label="Previous month">‹</button>
       <div class="cal-title" id="calTitle"></div>
       <button type="button" onclick="calToday()">Today</button>
       <button type="button" onclick="calStep(1)" aria-label="Next month">›</button>
     </div>
+
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-day" id="calDay"></div>
+
     <div class="cal-hint">
-      Add a date to any task in Finish today, Follow-up or New tasks and it appears here.
+      Add a date to any task in Needs Follow-up or New Tasks and it appears here.
     </div>
   </section>
 </aside>
@@ -571,7 +579,7 @@ section { margin: 26px 0; }
 
 <script>
 const sections = {
-  finish:   { count: 5, placeholder: "Task to complete...", tick: true,  date: true },
+  finish:   { count: 5, placeholder: "Task to complete...", tick: true,  date: false },
   waiting:  { count: 4, placeholder: "What are you waiting for...", tick: false, date: false, who: true },
   follow:   { count: 4, placeholder: "What needs a follow-up...", tick: true,  date: true,  who: true },
   newtasks: { count: 5, placeholder: "New or unplanned task...", tick: true,  date: true },
@@ -636,6 +644,7 @@ function save() {
   } catch {
     document.getElementById("status").textContent = "⚠ Could not save";
   }
+
   renderCalendar();
   updateBackupBanner();
 }
@@ -649,6 +658,7 @@ function render() {
 
     data[id].forEach((item, index) => {
       const row = document.createElement("div");
+
       row.className = "task-row"
         + (config.tick && item.checked ? " done" : "")
         + (config.date && isOverdue(item) ? " overdue" : "");
@@ -739,7 +749,6 @@ function render() {
 
         date.addEventListener("change", () => {
           item.date = date.value;
-          if (id === "finish") data.finish = sortByDate(data.finish);
           render();
           save();
         });
@@ -776,14 +785,17 @@ function addRow(id) {
 
 /* ---------- CALENDAR ---------- */
 
+/* Only dated sections appear on the calendar.
+   Finish Today is intentionally excluded. */
 const calSections = {
-  finish: "🎯 FINISH TODAY",
   waiting: "⏳ WAITING FOR",
   follow: "🔔 NEEDS FOLLOW-UP",
   newtasks: "💡 NEW TASKS / UNPLANNED WORK"
 };
 
-function pad(n) { return String(n).padStart(2, "0"); }
+function pad(n) {
+  return String(n).padStart(2, "0");
+}
 
 function ymd(d) {
   return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
@@ -794,10 +806,12 @@ let selectedDate = ymd(new Date());
 
 function datedItems() {
   const map = {};
-  for (const id of ["finish", "follow", "newtasks"]) {
+
+  for (const id of ["follow", "newtasks"]) {
     (data[id] || []).forEach(item => {
       if (item.date && item.text && item.text.trim()) {
         if (!map[item.date]) map[item.date] = [];
+
         map[item.date].push({
           id,
           text: item.text,
@@ -808,6 +822,7 @@ function datedItems() {
       }
     });
   }
+
   return map;
 }
 
@@ -854,6 +869,7 @@ function renderCalendar() {
     const items = map[key] || [];
 
     const cell = document.createElement("div");
+
     cell.className = "cal-cell"
       + (d.getMonth() !== month ? " other" : "")
       + (key === todayKey ? " today" : "")
@@ -889,9 +905,11 @@ function renderCalendar() {
 
     cell.onclick = () => {
       selectedDate = key;
+
       if (d.getMonth() !== month) {
         calMonth = new Date(d.getFullYear(), d.getMonth(), 1);
       }
+
       renderCalendar();
     };
 
@@ -903,14 +921,18 @@ function renderCalendar() {
   panel.innerHTML = "";
 
   const [sy, sm, sd] = selectedDate.split("-").map(Number);
+
   const heading = document.createElement("h3");
   heading.textContent = new Date(sy, sm - 1, sd).toLocaleDateString(undefined, {
-    weekday: "long", day: "numeric", month: "long", year: "numeric"
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
   });
+
   panel.appendChild(heading);
 
   const groups = {
-    finish: (map[selectedDate] || []).filter(i => i.id === "finish"),
     waiting: (data.waiting || [])
       .filter(i => i.text && i.text.trim())
       .map(i => ({
@@ -920,6 +942,7 @@ function renderCalendar() {
         checked: !!i.received,
         overdue: false
       })),
+
     follow: (map[selectedDate] || []).filter(i => i.id === "follow"),
     newtasks: (map[selectedDate] || []).filter(i => i.id === "newtasks")
   };
@@ -928,6 +951,7 @@ function renderCalendar() {
 
   Object.entries(groups).forEach(([id, items]) => {
     if (!items.length) return;
+
     hasItems = true;
 
     const box = document.createElement("div");
@@ -941,6 +965,7 @@ function renderCalendar() {
 
     items.forEach(it => {
       const li = document.createElement("li");
+
       if (it.checked) li.className = "done";
       else if (it.overdue) li.className = "overdue";
 
@@ -996,7 +1021,9 @@ function renderHistory() {
     .filter(e => e && e.tracker && e.kind !== "restore-point")
     .reverse();
 
-  title.textContent = "📚 HISTORY (" + days.length + (days.length === 1 ? " day)" : " days)");
+  title.textContent = "📚 HISTORY (" + days.length
+    + (days.length === 1 ? " day)" : " days)");
+
   list.innerHTML = "";
 
   if (!days.length) {
@@ -1009,13 +1036,17 @@ function renderHistory() {
 
   days.forEach(entry => {
     const t = entry.tracker;
-    const isDone = (id, i) => id === "waiting" ? !!i.received : !!i.checked;
+
+    const isDone = (id, i) =>
+      id === "waiting" ? !!i.received : !!i.checked;
+
     let done = 0, carried = 0;
 
     ["finish", "waiting", "follow", "newtasks"].forEach(id => {
       (t[id] || []).forEach(i => {
         if (i.text && i.text.trim()) {
-          if (isDone(id, i)) done++; else carried++;
+          if (isDone(id, i)) done++;
+          else carried++;
         }
       });
     });
@@ -1026,8 +1057,12 @@ function renderHistory() {
     const summary = document.createElement("summary");
     summary.textContent =
       new Date(entry.date).toLocaleDateString(undefined, {
-        weekday: "short", day: "numeric", month: "short", year: "numeric"
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric"
       }) + "  —  " + done + " done · " + carried + " carried over";
+
     details.appendChild(summary);
 
     const body = document.createElement("div");
@@ -1042,15 +1077,22 @@ function renderHistory() {
       body.appendChild(h);
 
       const ul = document.createElement("ul");
+
       items.forEach(i => {
         const li = document.createElement("li");
+
         li.textContent = i.text
           + (i.who ? "  — " + i.who : "")
           + (i.date ? "  (due " + i.date + ")" : "")
           + (id === "waiting" && i.received ? "  (received)" : "");
-        if (id !== "tomorrow" && isDone(id, i)) li.className = "done";
+
+        if (id !== "tomorrow" && isDone(id, i)) {
+          li.className = "done";
+        }
+
         ul.appendChild(li);
       });
+
       body.appendChild(ul);
     });
 
@@ -1082,7 +1124,10 @@ function exportBackup() {
 
   URL.revokeObjectURL(url);
 
-  try { localStorage.setItem(backupKey, String(Date.now())); } catch {}
+  try {
+    localStorage.setItem(backupKey, String(Date.now()));
+  } catch {}
+
   updateBackupBanner();
 }
 
@@ -1091,14 +1136,20 @@ function updateBackupBanner() {
   if (!banner) return;
 
   let last = 0;
-  try { last = Number(localStorage.getItem(backupKey) || 0); } catch {}
+
+  try {
+    last = Number(localStorage.getItem(backupKey) || 0);
+  } catch {}
 
   const hasContent = Object.keys(sections).some(id =>
     (data[id] || []).some(i => i.text && i.text.trim())
   );
 
   let lastFinish = 0;
-  try { lastFinish = Number(localStorage.getItem(finishKey) || 0); } catch {}
+
+  try {
+    lastFinish = Number(localStorage.getItem(finishKey) || 0);
+  } catch {}
 
   const days = (Date.now() - last) / 86400000;
   let msg = "";
@@ -1127,7 +1178,10 @@ document.getElementById("importFile").addEventListener("change", (e) => {
       const parsed = JSON.parse(reader.result);
       const tracker = parsed.tracker || parsed;
 
-      const valid = Object.keys(sections).every(id => Array.isArray(tracker[id]));
+      const valid = Object.keys(sections).every(id =>
+        Array.isArray(tracker[id])
+      );
+
       if (!valid) throw new Error("not a tracker backup");
 
       if (!confirm(
@@ -1135,8 +1189,16 @@ document.getElementById("importFile").addEventListener("change", (e) => {
       )) return;
 
       try {
-        const archive = JSON.parse(localStorage.getItem(archiveKey) || "[]");
-        archive.push({ date: new Date().toISOString(), kind: "restore-point", tracker: data });
+        const archive = JSON.parse(
+          localStorage.getItem(archiveKey) || "[]"
+        );
+
+        archive.push({
+          date: new Date().toISOString(),
+          kind: "restore-point",
+          tracker: data
+        });
+
         localStorage.setItem(archiveKey, JSON.stringify(archive));
       } catch {}
 
@@ -1144,25 +1206,38 @@ document.getElementById("importFile").addEventListener("change", (e) => {
         try {
           const have = getArchive();
           const known = new Set(have.map(h => h.date));
+
           parsed.history.forEach(h => {
-            if (h && h.date && h.tracker && !known.has(h.date)) have.push(h);
+            if (h && h.date && h.tracker && !known.has(h.date)) {
+              have.push(h);
+            }
           });
+
           have.sort((a, b) => (a.date < b.date ? -1 : 1));
           localStorage.setItem(archiveKey, JSON.stringify(have));
         } catch {}
       }
 
       const restored = {};
+
       for (const [id, config] of Object.entries(sections)) {
-        restored[id] = tracker[id].map(i => ({ ...blankItem(), ...i }));
-        while (restored[id].length < config.count) restored[id].push(blankItem());
+        restored[id] = tracker[id].map(i => ({
+          ...blankItem(),
+          ...i
+        }));
+
+        while (restored[id].length < config.count) {
+          restored[id].push(blankItem());
+        }
       }
 
       data = restored;
       data.finish = sortByDate(data.finish);
+
       render();
       save();
       renderHistory();
+
     } catch {
       alert("That file doesn't look like a Daily Work Tracker backup.");
     }
@@ -1183,8 +1258,16 @@ function finishDay() {
   )) return;
 
   try {
-    const archive = JSON.parse(localStorage.getItem(archiveKey) || "[]");
-    archive.push({ date: new Date().toISOString(), kind: "day", tracker: data });
+    const archive = JSON.parse(
+      localStorage.getItem(archiveKey) || "[]"
+    );
+
+    archive.push({
+      date: new Date().toISOString(),
+      kind: "day",
+      tracker: data
+    });
+
     localStorage.setItem(archiveKey, JSON.stringify(archive));
   } catch {}
 
@@ -1207,6 +1290,7 @@ function finishDay() {
     ...data.finish.filter(isOpen)
   ].forEach(i => {
     const key = i.text.trim().toLowerCase();
+
     if (!seen.has(key)) {
       seen.add(key);
       finish.push(carry(i));
@@ -1215,7 +1299,9 @@ function finishDay() {
 
   const fresh = {
     finish,
-    waiting: data.waiting.filter(i => hasText(i) && !i.received).map(carry),
+    waiting: data.waiting
+      .filter(i => hasText(i) && !i.received)
+      .map(carry),
     follow: data.follow.filter(isOpen).map(carry),
     newtasks: data.newtasks.filter(isOpen).map(carry),
     tomorrow: []
@@ -1229,12 +1315,16 @@ function finishDay() {
     }
   }
 
-  try { localStorage.setItem(finishKey, String(Date.now())); } catch {}
+  try {
+    localStorage.setItem(finishKey, String(Date.now()));
+  } catch {}
 
   data = fresh;
+
   render();
   save();
   renderHistory();
+
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
