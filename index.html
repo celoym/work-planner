@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -129,6 +128,12 @@ section { margin: 26px 0; }
   white-space: nowrap;
 }
 
+.carried {
+  font-size: 11px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
 .remove {
   border: 0;
   background: transparent;
@@ -244,12 +249,12 @@ section { margin: 26px 0; }
 </section>
 
 <div class="actions">
-  <button class="primary" onclick="exportBackup()">↓ Export backup</button>
-  <button onclick="newDay()">Start a new day</button>
+  <button class="primary" onclick="finishDay()">✔ Finish day</button>
+  <button onclick="exportBackup()">↓ Export backup</button>
 </div>
 
 <div class="status" id="status">
-  Changes save automatically in this browser.
+  Changes save automatically in this browser. "Finish day" clears ticked items and carries everything unticked over to the next day.
 </div>
 
 </main>
@@ -264,18 +269,18 @@ const sections = {
 };
 
 const storageKey = "dailyWorkTracker_v1";
+const archiveKey = "dailyWorkTracker_archive";
 let data = {};
+
+function blankItem() {
+  return { text: "", checked: false, date: "", received: false, carried: false };
+}
 
 function blankData() {
   const result = {};
-
   for (const [id, config] of Object.entries(sections)) {
-    result[id] = Array.from(
-      {length: config.count},
-      () => ({text: "", checked: false, date: ""})
-    );
+    result[id] = Array.from({ length: config.count }, blankItem);
   }
-
   return result;
 }
 
@@ -288,20 +293,21 @@ function load() {
 
   for (const [id, config] of Object.entries(sections)) {
     if (!Array.isArray(data[id])) data[id] = [];
-
     while (data[id].length < config.count) {
-      data[id].push({text:"", checked:false, date:""});
+      data[id].push(blankItem());
     }
   }
 }
 
 function save() {
-  localStorage.setItem(storageKey, JSON.stringify(data));
-
-  document.getElementById("saved").textContent = "Saved ✓";
-
-  document.getElementById("status").textContent =
-    "Last saved: " + new Date().toLocaleTimeString();
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(data));
+    document.getElementById("saved").textContent = "Saved ✓";
+    document.getElementById("status").textContent =
+      "Last saved: " + new Date().toLocaleTimeString();
+  } catch {
+    document.getElementById("saved").textContent = "⚠ Could not save";
+  }
 }
 
 function render() {
@@ -311,21 +317,23 @@ function render() {
 
     data[id].forEach((item, index) => {
       const row = document.createElement("div");
+      row.className = "task-row" + (id !== "waiting" && item.checked ? " done" : "");
 
-      row.className = "task-row" + (item.checked ? " done" : "");
+      // no tickbox for "What am I waiting for?" - it uses "Received" instead
+      if (id !== "waiting") {
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.checked = !!item.checked;
+        check.setAttribute("aria-label", "Mark complete");
 
-      const check = document.createElement("input");
-      check.type = "checkbox";
-      check.checked = !!item.checked;
-      check.setAttribute("aria-label", "Mark complete");
+        check.addEventListener("change", () => {
+          item.checked = check.checked;
+          render();
+          save();
+        });
 
-      check.addEventListener("change", () => {
-        item.checked = check.checked;
-        render();
-        save();
-      });
-
-      row.appendChild(check);
+        row.appendChild(check);
+      }
 
       const input = document.createElement("input");
       input.type = "text";
@@ -338,6 +346,13 @@ function render() {
       });
 
       row.appendChild(input);
+
+      if (item.carried && item.text) {
+        const tag = document.createElement("span");
+        tag.className = "carried";
+        tag.textContent = "↩ carried over";
+        row.appendChild(tag);
+      }
 
       if (id === "waiting") {
         const label = document.createElement("label");
@@ -374,7 +389,6 @@ function render() {
 
       if (data[id].length > config.count) {
         const remove = document.createElement("button");
-
         remove.className = "remove";
         remove.type = "button";
         remove.textContent = "×";
@@ -395,7 +409,7 @@ function render() {
 }
 
 function addRow(id) {
-  data[id].push({text:"", checked:false, date:""});
+  data[id].push(blankItem());
   render();
   save();
 }
@@ -408,7 +422,7 @@ function exportBackup() {
 
   const blob = new Blob(
     [JSON.stringify(backup, null, 2)],
-    {type: "application/json"}
+    { type: "application/json" }
   );
 
   const url = URL.createObjectURL(blob);
@@ -421,28 +435,72 @@ function exportBackup() {
   URL.revokeObjectURL(url);
 }
 
-function newDay() {
+/* FINISH DAY
+   - Ticked (completed) items are cleared
+   - Everything unticked with text is carried over
+   - Tomorrow's top 3 move to the top of Finish Today
+   - Unfinished new/unplanned tasks move into Finish Today
+*/
+function finishDay() {
   if (!confirm(
-    "Start a new day? Export a backup first if you want to keep today's entries."
+    "Finish the day?\n\nTicked items will be cleared. Everything unticked will carry over to the next day."
   )) return;
 
-  const archive = JSON.parse(
-    localStorage.getItem("dailyWorkTracker_archive") || "[]"
-  );
+  // keep a copy of the day that just ended
+  try {
+    const archive = JSON.parse(localStorage.getItem(archiveKey) || "[]");
+    archive.push({ date: new Date().toISOString(), tracker: data });
+    localStorage.setItem(archiveKey, JSON.stringify(archive));
+  } catch {}
 
-  archive.push({
-    date: new Date().toISOString(),
-    tracker: data
+  const hasText = (i) => i.text && i.text.trim();
+  const isOpen = (i) => hasText(i) && !i.checked;
+
+  const carry = (i, extra = {}) => ({
+    ...blankItem(),
+    text: i.text,
+    carried: true,
+    ...extra
   });
 
-  localStorage.setItem(
-    "dailyWorkTracker_archive",
-    JSON.stringify(archive)
-  );
+  // Finish Today = tomorrow's priorities, then unfinished tasks (no duplicates)
+  const seen = new Set();
+  const finish = [];
+  [
+    ...data.tomorrow.filter(hasText),
+    ...data.finish.filter(isOpen),
+    ...data.newtasks.filter(isOpen)
+  ].forEach(i => {
+    const key = i.text.trim().toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      finish.push(carry(i));
+    }
+  });
 
-  data = blankData();
+  const fresh = {
+    finish,
+    waiting: data.waiting
+      .filter(i => hasText(i) && !i.checked && !i.received)
+      .map(i => carry(i)),
+    follow: data.follow
+      .filter(isOpen)
+      .map(i => carry(i, { date: i.date || "" })),
+    newtasks: [],
+    tomorrow: []
+  };
+
+  // pad each section back up to its minimum number of rows
+  for (const [id, config] of Object.entries(sections)) {
+    while (fresh[id].length < config.count) {
+      fresh[id].push(blankItem());
+    }
+  }
+
+  data = fresh;
   render();
   save();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 document.getElementById("today").textContent =
