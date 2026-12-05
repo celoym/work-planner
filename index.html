@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Work Planner</title>
+<title>Daily Work Planner</title>
 
 <style>
 :root {
@@ -285,6 +285,31 @@ section { margin: 26px 0; }
 .cal-day .where { font-size: 11px; color: var(--muted); margin-left: 6px; }
 .cal-hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
+/* who box */
+.task-row input[type="text"].who {
+  width: 130px;
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--muted);
+  border-right: 1px solid var(--line);
+  padding-right: 10px;
+}
+
+/* history */
+.history summary.section-title { cursor: pointer; }
+.hist-day {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+}
+.hist-day summary { cursor: pointer; font-size: 13px; }
+.hist-body h4 { margin: 12px 0 4px; font-size: 12px; color: var(--muted); }
+.hist-body ul { margin: 0; padding-left: 18px; font-size: 13px; }
+.hist-body li { margin-bottom: 3px; }
+.hist-body li.done { text-decoration: line-through; color: #9aa3a5; }
+.hist-empty { font-size: 13px; color: var(--muted); }
+
 /* overdue items */
 .task-row.overdue { border-left: 3px solid #b34f4f; }
 .task-row.overdue input[type="date"] { color: #b34f4f; font-weight: bold; }
@@ -391,6 +416,10 @@ section { margin: 26px 0; }
 
   .task-row { flex-wrap: wrap; }
   .task-row input[type="text"] { flex: 1 1 60%; }
+  .task-row input[type="text"].who {
+    flex: 0 0 85px;
+    width: 85px;
+  }
 
   .cal-cell { min-height: 46px; }
   .cal-chip, .cal-more { display: none; }
@@ -411,7 +440,7 @@ section { margin: 26px 0; }
 
 <header>
   <div>
-    <h1>DAILY WORK TRACKER</h1>
+    <h1>DAILY WORK PLANNER</h1>
     <div class="subtitle">Work Organisation</div>
     <div class="tagline">CAPTURE IT. TRACK IT. CLOSE IT.</div>
   </div>
@@ -449,31 +478,31 @@ section { margin: 26px 0; }
 <div class="tasks">
 
 <section>
-  <div class="section-title">🎯 FINISH TODAY</div>
+  <div class="section-title">🎯 FINISH TODAY:</div>
   <div class="rows" id="finish"></div>
   <button class="add" onclick="addRow('finish')">+ Add task</button>
 </section>
 
 <section>
-  <div class="section-title">⏳ WHAT AM I WAITING FOR?</div>
+  <div class="section-title">⏳ WAITING FOR:</div>
   <div class="rows" id="waiting"></div>
   <button class="add" onclick="addRow('waiting')">+ Add waiting item</button>
 </section>
 
 <section>
-  <div class="section-title">🔔 WHAT NEEDS FOLLOW-UP?</div>
+  <div class="section-title">🔔 NEEDS FOLLOW-UP:</div>
   <div class="rows" id="follow"></div>
   <button class="add" onclick="addRow('follow')">+ Add follow-up</button>
 </section>
 
 <section>
-  <div class="section-title">💡 NEW TASKS / UNPLANNED WORK</div>
+  <div class="section-title">💡 NEW TASKS / UNPLANNED WORK:</div>
   <div class="rows" id="newtasks"></div>
   <button class="add" onclick="addRow('newtasks')">+ Add new task</button>
 </section>
 
 <section class="priority">
-  <div class="section-title">⭐ FOR TOMORROW</div>
+  <div class="section-title">⭐ FOR TOMORROW:</div>
   <div class="rows" id="tomorrow"></div>
   <button class="add" onclick="addRow('tomorrow')">+ Add for tomorrow</button>
 </section>
@@ -485,12 +514,19 @@ section { margin: 26px 0; }
   <input type="file" id="importFile" accept="application/json,.json" hidden>
 </div>
 
+<section class="history">
+  <details>
+    <summary class="section-title" id="historyTitle">📚 HISTORY</summary>
+    <div id="historyList"></div>
+  </details>
+</section>
+
 </div><!-- /tasks -->
 
 </div><!-- /layout -->
 
 <div class="status" id="status">
-  Changes save automatically in this browser. "Finish day" clears ticked items, carries unticked ones over, and moves "For Tomorrow" into Finish today.
+  Changes save automatically in this browser. "Finish day" clears ticked items, carries unticked ones over, and moves "For tomorrow" into Finish today.
 </div>
 
 </main>
@@ -498,8 +534,8 @@ section { margin: 26px 0; }
 <script>
 const sections = {
   finish:   { count: 5, placeholder: "Task to complete...", tick: true,  date: true },
-  waiting:  { count: 4, placeholder: "What or who are you waiting for...", tick: false, date: false },
-  follow:   { count: 4, placeholder: "Who needs a follow-up...", tick: true,  date: true },
+  waiting:  { count: 4, placeholder: "What are you waiting for...", tick: false, date: false, who: true },
+  follow:   { count: 4, placeholder: "What needs a follow-up...", tick: true,  date: true,  who: true },
   newtasks: { count: 5, placeholder: "New or unplanned task...", tick: true,  date: true },
   tomorrow: { count: 3, placeholder: "For tomorrow...", tick: false, date: false }
 };
@@ -507,12 +543,13 @@ const sections = {
 const storageKey = "dailyWorkTracker_v1";
 const archiveKey = "dailyWorkTracker_archive";
 const backupKey = "dailyWorkTracker_lastBackup";
+const finishKey = "dailyWorkTracker_lastFinish";
 let data = {};
 
 /* ---------- DATA ---------- */
 
 function blankItem() {
-  return { text: "", checked: false, date: "", received: false, carried: false };
+  return { text: "", who: "", checked: false, date: "", received: false, carried: false };
 }
 
 function blankData() {
@@ -606,7 +643,24 @@ function render() {
         save();
       });
 
-      row.appendChild(input);
+      if (!config.who) row.appendChild(input);
+
+      if (config.who) {
+        const who = document.createElement("input");
+        who.type = "text";
+        who.className = "who";
+        who.placeholder = "Who?";
+        who.value = item.who || "";
+        who.setAttribute("aria-label", "Who");
+
+        who.addEventListener("input", () => {
+          item.who = who.value;
+          save();
+        });
+
+        row.appendChild(who);
+        row.appendChild(input);
+      }
 
       if (item.carried && item.text) {
         const tag = document.createElement("span");
@@ -711,6 +765,7 @@ function datedItems() {
         map[item.date].push({
           id,
           text: item.text,
+          who: item.who || "",
           checked: !!item.checked,
           overdue: isOverdue(item)
         });
@@ -835,7 +890,7 @@ function renderCalendar() {
 
       const where = document.createElement("span");
       where.className = "where";
-      where.textContent = calSections[it.id];
+      where.textContent = calSections[it.id] + (it.who ? " · " + it.who : "");
       li.appendChild(where);
 
       ul.appendChild(li);
@@ -844,12 +899,104 @@ function renderCalendar() {
   }
 }
 
+/* ---------- HISTORY ---------- */
+
+function getArchive() {
+  try {
+    const a = JSON.parse(localStorage.getItem(archiveKey) || "[]");
+    return Array.isArray(a) ? a : [];
+  } catch {
+    return [];
+  }
+}
+
+const historyLabels = {
+  finish: "🎯 Finish today",
+  waiting: "⏳ Waiting for",
+  follow: "🔔 Follow-up",
+  newtasks: "💡 New / unplanned",
+  tomorrow: "⭐ For tomorrow"
+};
+
+function renderHistory() {
+  const list = document.getElementById("historyList");
+  const title = document.getElementById("historyTitle");
+  if (!list) return;
+
+  const days = getArchive()
+    .filter(e => e && e.tracker && e.kind !== "restore-point")
+    .reverse(); // newest first
+
+  title.textContent = "📚 HISTORY (" + days.length + (days.length === 1 ? " day)" : " days)");
+  list.innerHTML = "";
+
+  if (!days.length) {
+    const empty = document.createElement("div");
+    empty.className = "hist-empty";
+    empty.textContent = "Days you finish will appear here.";
+    list.appendChild(empty);
+    return;
+  }
+
+  days.forEach(entry => {
+    const t = entry.tracker;
+    const isDone = (id, i) => id === "waiting" ? !!i.received : !!i.checked;
+    let done = 0, carried = 0;
+
+    ["finish", "waiting", "follow", "newtasks"].forEach(id => {
+      (t[id] || []).forEach(i => {
+        if (i.text && i.text.trim()) {
+          if (isDone(id, i)) done++; else carried++;
+        }
+      });
+    });
+
+    const details = document.createElement("details");
+    details.className = "hist-day";
+
+    const summary = document.createElement("summary");
+    summary.textContent =
+      new Date(entry.date).toLocaleDateString(undefined, {
+        weekday: "short", day: "numeric", month: "short", year: "numeric"
+      }) + "  —  " + done + " done · " + carried + " carried over";
+    details.appendChild(summary);
+
+    const body = document.createElement("div");
+    body.className = "hist-body";
+
+    Object.entries(historyLabels).forEach(([id, label]) => {
+      const items = (t[id] || []).filter(i => i.text && i.text.trim());
+      if (!items.length) return;
+
+      const h = document.createElement("h4");
+      h.textContent = label;
+      body.appendChild(h);
+
+      const ul = document.createElement("ul");
+      items.forEach(i => {
+        const li = document.createElement("li");
+        li.textContent = i.text
+          + (i.who ? "  — " + i.who : "")
+          + (i.date ? "  (due " + i.date + ")" : "")
+          + (id === "waiting" && i.received ? "  (received)" : "");
+        if (id !== "tomorrow" && isDone(id, i)) li.className = "done";
+        ul.appendChild(li);
+      });
+      body.appendChild(ul);
+    });
+
+    details.appendChild(body);
+    list.appendChild(details);
+  });
+}
+
 /* ---------- ACTIONS ---------- */
 
 function exportBackup() {
   const backup = {
     exportedAt: new Date().toISOString(),
-    tracker: data
+    tracker: data,
+    history: getArchive()
   };
 
   const blob = new Blob(
@@ -882,11 +1029,16 @@ function updateBackupBanner() {
     (data[id] || []).some(i => i.text && i.text.trim())
   );
 
+  let lastFinish = 0;
+  try { lastFinish = Number(localStorage.getItem(finishKey) || 0); } catch {}
+
   const days = (Date.now() - last) / 86400000;
   let msg = "";
 
   if (hasContent && !last) {
     msg = "You haven't exported a backup yet.";
+  } else if (lastFinish > last) {
+    msg = "You finished a day since your last backup. Export one to keep your history safe.";
   } else if (hasContent && days >= 3) {
     msg = "Your last backup was " + Math.floor(days) + " days ago.";
   }
@@ -917,9 +1069,22 @@ document.getElementById("importFile").addEventListener("change", (e) => {
       // keep a copy of what is on the page right now, just in case
       try {
         const archive = JSON.parse(localStorage.getItem(archiveKey) || "[]");
-        archive.push({ date: new Date().toISOString(), tracker: data });
+        archive.push({ date: new Date().toISOString(), kind: "restore-point", tracker: data });
         localStorage.setItem(archiveKey, JSON.stringify(archive));
       } catch {}
+
+      // bring back past days from the backup, keeping any history already here
+      if (Array.isArray(parsed.history)) {
+        try {
+          const have = getArchive();
+          const known = new Set(have.map(h => h.date));
+          parsed.history.forEach(h => {
+            if (h && h.date && h.tracker && !known.has(h.date)) have.push(h);
+          });
+          have.sort((a, b) => (a.date < b.date ? -1 : 1));
+          localStorage.setItem(archiveKey, JSON.stringify(have));
+        } catch {}
+      }
 
       const restored = {};
       for (const [id, config] of Object.entries(sections)) {
@@ -931,6 +1096,7 @@ document.getElementById("importFile").addEventListener("change", (e) => {
       data.finish = sortByDate(data.finish);
       render();
       save();
+      renderHistory();
     } catch {
       alert("That file doesn't look like a Daily Work Tracker backup.");
     }
@@ -953,7 +1119,7 @@ function finishDay() {
   // keep a copy of the day that just ended
   try {
     const archive = JSON.parse(localStorage.getItem(archiveKey) || "[]");
-    archive.push({ date: new Date().toISOString(), tracker: data });
+    archive.push({ date: new Date().toISOString(), kind: "day", tracker: data });
     localStorage.setItem(archiveKey, JSON.stringify(archive));
   } catch {}
 
@@ -963,6 +1129,7 @@ function finishDay() {
   const carry = (i) => ({
     ...blankItem(),
     text: i.text,
+    who: i.who || "",
     date: i.date || "",
     carried: true
   });
@@ -998,9 +1165,12 @@ function finishDay() {
     }
   }
 
+  try { localStorage.setItem(finishKey, String(Date.now())); } catch {}
+
   data = fresh;
   render();
   save();
+  renderHistory();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -1025,6 +1195,7 @@ load();
 render();
 renderCalendar();
 updateBackupBanner();
+renderHistory();
 </script>
 </body>
 </html>
