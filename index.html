@@ -209,7 +209,7 @@ section { margin: 26px 0; }
 <header>
   <div>
     <h1>DAILY WORK TRACKER</h1>
-    <div class="subtitle">Work Organisation</div>
+    <div class="subtitle">Work Organisation & Follow-up</div>
     <div class="tagline">CAPTURE IT. TRACK IT. CLOSE IT.</div>
   </div>
 
@@ -463,31 +463,17 @@ function finishDay() {
     ...extra
   });
 
-  // Finish Today = tomorrow's priorities, then unfinished tasks (no duplicates)
-  const seen = new Set();
-  const finish = [];
-  [
-    ...data.tomorrow.filter(hasText),
-    ...data.finish.filter(isOpen),
-    ...data.newtasks.filter(isOpen)
-  ].forEach(i => {
-    const key = i.text.trim().toLowerCase();
-    if (!seen.has(key)) {
-      seen.add(key);
-      finish.push(carry(i));
-    }
-  });
-
+  // every section keeps its own unticked items
   const fresh = {
-    finish,
+    finish: data.finish.filter(isOpen).map(i => carry(i)),
     waiting: data.waiting
-      .filter(i => hasText(i) && !i.checked && !i.received)
+      .filter(i => hasText(i) && !i.received)
       .map(i => carry(i)),
     follow: data.follow
       .filter(isOpen)
       .map(i => carry(i, { date: i.date || "" })),
-    newtasks: [],
-    tomorrow: []
+    newtasks: data.newtasks.filter(isOpen).map(i => carry(i)),
+    tomorrow: data.tomorrow.filter(isOpen).map(i => carry(i))
   };
 
   // pad each section back up to its minimum number of rows
