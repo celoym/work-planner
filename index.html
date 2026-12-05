@@ -285,6 +285,36 @@ section { margin: 26px 0; }
 .cal-day .where { font-size: 11px; color: var(--muted); margin-left: 6px; }
 .cal-hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
+/* overdue items */
+.task-row.overdue { border-left: 3px solid #b34f4f; }
+.task-row.overdue input[type="date"] { color: #b34f4f; font-weight: bold; }
+.overdue-tag { font-size: 11px; color: #b34f4f; white-space: nowrap; }
+.cal-chip.overdue { background: #f7e4e4; color: #8a3a3a; }
+.cal-day li.overdue { color: #b34f4f; }
+
+/* backup reminder */
+.backup-banner {
+  display: none;
+  background: #fff6e5;
+  border: 1px solid #f0d9a8;
+  color: #7a5a12;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.backup-banner button {
+  margin-left: 8px;
+  border: 1px solid #e0c27a;
+  background: white;
+  color: #7a5a12;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -382,7 +412,7 @@ section { margin: 26px 0; }
 <header>
   <div>
     <h1>DAILY WORK TRACKER</h1>
-    <div class="subtitle">Work Organisation</div>
+    <div class="subtitle">Work Organisation & Follow-up</div>
     <div class="tagline">CAPTURE IT. TRACK IT. CLOSE IT.</div>
   </div>
 
@@ -391,6 +421,11 @@ section { margin: 26px 0; }
     <div id="saved">Your daily workspace</div>
   </div>
 </header>
+
+<div class="backup-banner" id="backupBanner">
+  <span id="backupMsg"></span>
+  <button type="button" onclick="exportBackup()">Export backup now</button>
+</div>
 
 <div class="layout">
 
@@ -446,6 +481,8 @@ section { margin: 26px 0; }
 <div class="actions">
   <button class="primary" onclick="finishDay()">✔ Finish day</button>
   <button onclick="exportBackup()">↓ Export backup</button>
+  <button onclick="document.getElementById('importFile').click()">↑ Restore from backup</button>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
 </div>
 
 </div><!-- /tasks -->
@@ -469,6 +506,7 @@ const sections = {
 
 const storageKey = "dailyWorkTracker_v1";
 const archiveKey = "dailyWorkTracker_archive";
+const backupKey = "dailyWorkTracker_lastBackup";
 let data = {};
 
 /* ---------- DATA ---------- */
@@ -498,6 +536,23 @@ function load() {
       data[id].push(blankItem());
     }
   }
+
+  data.finish = sortByDate(data.finish);
+}
+
+// dated items first (earliest due date on top); undated items keep their order
+function sortByDate(list) {
+  const dated = list
+    .filter(i => i.date)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const undated = list.filter(i => !i.date);
+  return [...dated, ...undated];
+}
+
+// has a date in the past, has text, and is not ticked
+function isOverdue(item) {
+  return !!(item.date && item.text && item.text.trim() && !item.checked
+    && item.date < ymd(new Date()));
 }
 
 function save() {
@@ -510,6 +565,7 @@ function save() {
     document.getElementById("saved").textContent = "⚠ Could not save";
   }
   renderCalendar();
+  updateBackupBanner();
 }
 
 /* ---------- ROWS ---------- */
@@ -521,7 +577,9 @@ function render() {
 
     data[id].forEach((item, index) => {
       const row = document.createElement("div");
-      row.className = "task-row" + (config.tick && item.checked ? " done" : "");
+      row.className = "task-row"
+        + (config.tick && item.checked ? " done" : "")
+        + (config.date && isOverdue(item) ? " overdue" : "");
 
       if (config.tick) {
         const check = document.createElement("input");
@@ -557,6 +615,13 @@ function render() {
         row.appendChild(tag);
       }
 
+      if (config.date && isOverdue(item)) {
+        const late = document.createElement("span");
+        late.className = "overdue-tag";
+        late.textContent = "overdue";
+        row.appendChild(late);
+      }
+
       if (id === "waiting") {
         const label = document.createElement("label");
         label.className = "received";
@@ -585,6 +650,8 @@ function render() {
 
         date.addEventListener("change", () => {
           item.date = date.value;
+          if (id === "finish") data.finish = sortByDate(data.finish);
+          render();
           save();
         });
 
@@ -641,7 +708,12 @@ function datedItems() {
     (data[id] || []).forEach(item => {
       if (item.date && item.text && item.text.trim()) {
         if (!map[item.date]) map[item.date] = [];
-        map[item.date].push({ id, text: item.text, checked: !!item.checked });
+        map[item.date].push({
+          id,
+          text: item.text,
+          checked: !!item.checked,
+          overdue: isOverdue(item)
+        });
       }
     });
   }
@@ -703,7 +775,9 @@ function renderCalendar() {
 
     items.slice(0, 2).forEach(it => {
       const chip = document.createElement("span");
-      chip.className = "cal-chip" + (it.checked ? " done" : "");
+      chip.className = "cal-chip"
+        + (it.checked ? " done" : "")
+        + (it.overdue ? " overdue" : "");
       chip.textContent = it.text;
       cell.appendChild(chip);
     });
@@ -756,6 +830,7 @@ function renderCalendar() {
     list.forEach(it => {
       const li = document.createElement("li");
       if (it.checked) li.className = "done";
+      else if (it.overdue) li.className = "overdue";
       li.textContent = it.text;
 
       const where = document.createElement("span");
@@ -790,7 +865,80 @@ function exportBackup() {
   link.click();
 
   URL.revokeObjectURL(url);
+
+  try { localStorage.setItem(backupKey, String(Date.now())); } catch {}
+  updateBackupBanner();
 }
+
+// remind her to back up if there is content and no recent backup
+function updateBackupBanner() {
+  const banner = document.getElementById("backupBanner");
+  if (!banner) return;
+
+  let last = 0;
+  try { last = Number(localStorage.getItem(backupKey) || 0); } catch {}
+
+  const hasContent = Object.keys(sections).some(id =>
+    (data[id] || []).some(i => i.text && i.text.trim())
+  );
+
+  const days = (Date.now() - last) / 86400000;
+  let msg = "";
+
+  if (hasContent && !last) {
+    msg = "You haven't exported a backup yet.";
+  } else if (hasContent && days >= 3) {
+    msg = "Your last backup was " + Math.floor(days) + " days ago.";
+  }
+
+  document.getElementById("backupMsg").textContent = msg;
+  banner.style.display = msg ? "block" : "none";
+}
+
+// restore everything from an exported backup file
+document.getElementById("importFile").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const tracker = parsed.tracker || parsed;
+
+      const valid = Object.keys(sections).every(id => Array.isArray(tracker[id]));
+      if (!valid) throw new Error("not a tracker backup");
+
+      if (!confirm(
+        "Restore this backup?\n\nIt will replace everything currently on this page."
+      )) return;
+
+      // keep a copy of what is on the page right now, just in case
+      try {
+        const archive = JSON.parse(localStorage.getItem(archiveKey) || "[]");
+        archive.push({ date: new Date().toISOString(), tracker: data });
+        localStorage.setItem(archiveKey, JSON.stringify(archive));
+      } catch {}
+
+      const restored = {};
+      for (const [id, config] of Object.entries(sections)) {
+        restored[id] = tracker[id].map(i => ({ ...blankItem(), ...i }));
+        while (restored[id].length < config.count) restored[id].push(blankItem());
+      }
+
+      data = restored;
+      data.finish = sortByDate(data.finish);
+      render();
+      save();
+    } catch {
+      alert("That file doesn't look like a Daily Work Tracker backup.");
+    }
+  };
+
+  reader.readAsText(file);
+  e.target.value = "";
+});
 
 /* FINISH DAY
    - Ticked (completed) items are cleared
@@ -841,6 +989,8 @@ function finishDay() {
     tomorrow: []
   };
 
+  fresh.finish = sortByDate(fresh.finish);
+
   // pad each section back up to its minimum number of rows
   for (const [id, config] of Object.entries(sections)) {
     while (fresh[id].length < config.count) {
@@ -864,9 +1014,17 @@ document.getElementById("today").textContent =
     year: "numeric"
   });
 
+// ask the browser not to clear this site's saved data automatically
+try {
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
+} catch {}
+
 load();
 render();
 renderCalendar();
+updateBackupBanner();
 </script>
 </body>
 </html>
