@@ -27,7 +27,7 @@ body {
 }
 
 main {
-  max-width: 780px;
+  max-width: 1180px;
   margin: auto;
   background: var(--paper);
   padding: 34px;
@@ -316,6 +316,42 @@ section { margin: 26px 0; }
   margin-top: 12px;
 }
 
+/* two-column layout: calendar on the left, tasks on the right */
+.layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 30px;
+  align-items: start;
+}
+
+.cal-side {
+  position: sticky;
+  top: 16px;
+}
+
+.cal-side section { margin: 0; }
+.tasks section:first-child { margin-top: 0; }
+
+/* compact calendar in the sidebar: counts instead of task names */
+@media(min-width: 901px) {
+  .cal-chip, .cal-more { display: none; }
+  .cal-cell { min-height: 48px; }
+  .cal-count {
+    display: inline-block;
+    font-size: 10px;
+    background: var(--accent);
+    color: white;
+    border-radius: 8px;
+    padding: 0 6px;
+  }
+}
+
+/* tablet and phone: calendar sits on top, full width */
+@media(max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 0; }
+  .cal-side { position: static; }
+}
+
 @media(max-width: 560px) {
   body { padding: 10px; }
   main { padding: 20px 15px; }
@@ -356,6 +392,27 @@ section { margin: 26px 0; }
   </div>
 </header>
 
+<div class="layout">
+
+<aside class="cal-side">
+  <section>
+    <div class="section-title">📅 CALENDAR</div>
+    <div class="cal-nav">
+      <button type="button" onclick="calStep(-1)" aria-label="Previous month">‹</button>
+      <div class="cal-title" id="calTitle"></div>
+      <button type="button" onclick="calToday()">Today</button>
+      <button type="button" onclick="calStep(1)" aria-label="Next month">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-day" id="calDay"></div>
+    <div class="cal-hint">
+      Add a date to any task in Finish today, Follow-up or New tasks and it appears here.
+    </div>
+  </section>
+</aside>
+
+<div class="tasks">
+
 <section>
   <div class="section-title">🎯 FINISH TODAY</div>
   <div class="rows" id="finish"></div>
@@ -386,25 +443,14 @@ section { margin: 26px 0; }
   <button class="add" onclick="addRow('tomorrow')">+ Add for tomorrow</button>
 </section>
 
-<section>
-  <div class="section-title">📅 CALENDAR</div>
-  <div class="cal-nav">
-    <button type="button" onclick="calStep(-1)" aria-label="Previous month">‹</button>
-    <div class="cal-title" id="calTitle"></div>
-    <button type="button" onclick="calToday()">Today</button>
-    <button type="button" onclick="calStep(1)" aria-label="Next month">›</button>
-  </div>
-  <div class="cal-grid" id="calGrid"></div>
-  <div class="cal-day" id="calDay"></div>
-  <div class="cal-hint">
-    Add a date to any task in Finish today, Follow-up or New tasks and it appears here.
-  </div>
-</section>
-
 <div class="actions">
   <button class="primary" onclick="finishDay()">✔ Finish day</button>
   <button onclick="exportBackup()">↓ Export backup</button>
 </div>
+
+</div><!-- /tasks -->
+
+</div><!-- /layout -->
 
 <div class="status" id="status">
   Changes save automatically in this browser. "Finish day" clears ticked items, carries unticked ones over, and moves "For tomorrow" into Finish today.
