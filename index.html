@@ -1251,6 +1251,32 @@ body.easy-read .rows { gap: 11px; }
 .tool-head .help-toggle { margin-left: auto; }
 .day-counter .section-help:not([hidden]) { background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 8px 10px; }
 
+/* header balance: a note block on the left, a time card on the right, bottoms lined up */
+header { align-items: stretch; }
+header > div:first-child { display: flex; flex-direction: column; }
+.personal { flex: 1; grid-template-rows: auto 1fr; }
+.note-block { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; display: grid; gap: 8px; }
+.note-block .quote { border-left: 0; padding: 0; }
+.note-block .signature { padding-left: 0; }
+.finish-top { padding-left: 0; margin-top: 6px; align-self: end; }
+.date { display: flex; flex-direction: column; align-items: flex-end; }
+.wc-card { margin-top: auto; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; display: grid; justify-items: end; gap: 2px; }
+.wc-card .world-clock { margin-top: 0; }
+.wc-card .wc-diff { margin-top: 0; }
+#saved { margin-top: 4px; }
+.note-block .quote-text { flex: 0 1 auto; }
+.note-block { cursor: default; }
+.note-block .quote-text:hover, .note-block .signoff:hover { color: var(--accent); }
+
+/* analogue clock above the digital time */
+.date .clock { flex-direction: column; align-items: center; gap: 4px; margin-top: 10px; }
+.date .clock-face { width: 66px; height: 66px; }
+@media (max-width: 560px) {
+  .date { align-items: flex-start; }
+  .date .clock { flex-direction: row; gap: 10px; }
+  .wc-card { margin-top: 10px; justify-items: start; }
+}
+
 /* phone: lists first, calendar and tools after */
 @media (max-width: 900px) {
   .layout > .tasks { order: 1; }
@@ -1417,14 +1443,15 @@ body.easy-read .rows { gap: 11px; }
     <div class="tagline">Capture it. Track it. Close it.</div>
 
     <div class="personal">
+      <div class="note-block">
       <div class="quote">
-        <button type="button" class="quote-text" id="quoteText" title="Click for another"></button>
-        <button type="button" class="quote-laugh" id="quoteLaugh" title="Another one" aria-label="Show another quote and sign-off">😂</button>
+        <button type="button" class="quote-text" id="quoteText" title="Click for a new quote and sign-off"></button>
       </div>
       <div class="signature">
         <button type="button" class="signoff" id="signoffText" title="Click for another sign-off"></button>
         <button type="button" class="greet-name" id="greetName" title="Change your name"></button>
         <input type="text" id="nameInput" class="name-input" placeholder="Your name" aria-label="Your name" hidden>
+      </div>
       </div>
       <div class="finish-top">
         <button type="button" class="finish-btn" onclick="finishDay()"><svg class="finish-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Done and Save Day</button>
@@ -1445,13 +1472,15 @@ body.easy-read .rows { gap: 11px; }
       </svg>
       <div class="clock-digital" id="clockDigital"></div>
     </div>
-    <div class="world-clock">
-      <span class="wc-globe" aria-hidden="true">🌍</span>
-      <select id="wcZone" aria-label="Country to check the time"></select>
-      <span class="wc-time" id="wcTime"></span>
-    </div>
-    <div class="wc-diff" id="wcDiff"></div>
     <div id="saved"></div>
+    <div class="wc-card">
+      <div class="world-clock">
+        <span class="wc-globe" aria-hidden="true">🌍</span>
+        <select id="wcZone" aria-label="Country to check the time"></select>
+        <span class="wc-time" id="wcTime"></span>
+      </div>
+      <div class="wc-diff" id="wcDiff"></div>
+    </div>
   </div>
 </header>
 
@@ -4825,15 +4854,10 @@ function renderPersonal() {
   const quoteEl = document.getElementById("quoteText");
   const signEl = document.getElementById("signoffText");
 
-  // 😂 or clicking the quote: new quote and new sign-off
+  // clicking the quote: new quote and new sign-off
   quoteEl.onclick = () => {
     fadeSwap(quoteEl, () => {});
     fadeSwap(signEl, () => { nextQuoteIndex(); renderQuote(); save(); });
-  };
-  document.getElementById("quoteLaugh").onclick = () => {
-    const b = document.getElementById("quoteLaugh");
-    b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin");
-    quoteEl.click();
   };
   // clicking the sign-off: just a new sign-off
   signEl.onclick = () => {
