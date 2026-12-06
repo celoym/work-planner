@@ -613,8 +613,13 @@ input[type="checkbox"]:focus-visible {
   font-variant-numeric: tabular-nums;
   font-size: 13px;
 }
-.fb-line-bottom select.fb-type { flex: 0 0 64px; width: 64px; padding: 6px 4px; }
-.fb-line-bottom input.fb-value { flex: 0 0 70px; width: 70px; text-align: right; }
+.fb-line-bottom select.fb-type { flex: 0 0 56px; width: 56px; padding: 6px 2px; }
+.fb-line-bottom input.fb-value { flex: 0 0 58px; width: 58px; text-align: right; }
+.fb-sign button { width: 25px; height: 30px; font-size: 15px; }
+.fb-line-bottom .fb-ofword { white-space: nowrap; flex-shrink: 0; }
+.fb-line-bottom select.fb-of { flex: 1 1 0; width: 0; min-width: 0; }
+.fb-line-top .fb-label { flex: 1 1 0; width: 0; min-width: 0; }
+.fb-line-top .remove { flex: 0 0 20px; }
 .fb-line-bottom .fb-ofword { font-size: 12px; color: var(--muted); }
 .fb-line-bottom select.fb-of { flex: 1 1 auto; }
 .fb-line-bottom select.fb-of[hidden], .fb-line-bottom .fb-ofword[hidden] { display: none; }
@@ -2733,7 +2738,8 @@ function fbCompute() {
   const amounts = { start: pcNumber(fb.start.amount) || 0 };
   let subtotal = amounts.start;
   fb.lines.forEach(l => {
-    const v = pcNumber(l.value) || 0;
+    const typed = pcNumber(l.value) || 0;
+    const v = (l.sign === -1 ? -1 : (typed < 0 ? -1 : 1)) * Math.abs(typed);
     let amt;
     if (l.type === "amt") amt = v;
     else {
@@ -2813,7 +2819,7 @@ function fbRender() {
     bottom.className = "fb-line-bottom";
     const type = document.createElement("select");
     type.className = "fb-type"; type.setAttribute("aria-label", "Percent or amount");
-    [["pct", "%"], ["amt", "Amount"]].forEach(([v, t]) => {
+    [["pct", "%"], ["amt", "Amt"]].forEach(([v, t]) => {
       const o = document.createElement("option"); o.value = v; o.textContent = t; type.appendChild(o);
     });
     type.value = l.type;
@@ -2833,7 +2839,27 @@ function fbRender() {
     value.addEventListener("input", () => { l.value = value.value; fbUpdateResults(); });
     of.addEventListener("change", () => { l.of = of.value; fbUpdateResults(); });
 
-    bottom.append(type, value, ofWord, of);
+    const sign = document.createElement("span");
+    sign.className = "dc-sign fb-sign";
+    sign.setAttribute("role", "group");
+    sign.setAttribute("aria-label", "Add or deduct");
+    const plus = document.createElement("button");
+    plus.type = "button"; plus.textContent = "+"; plus.title = "Add";
+    const minus = document.createElement("button");
+    minus.type = "button"; minus.textContent = "−"; minus.title = "Deduct";
+    const paintSign = () => {
+      const neg = l.sign === -1;
+      plus.classList.toggle("active", !neg); minus.classList.toggle("active", neg);
+      plus.setAttribute("aria-pressed", String(!neg)); minus.setAttribute("aria-pressed", String(neg));
+    };
+    // a minus typed into the box switches the toggle to −
+    if ((pcNumber(l.value) || 0) < 0) { l.sign = -1; l.value = String(Math.abs(pcNumber(l.value))); value.value = l.value; }
+    paintSign();
+    plus.onclick = () => { l.sign = 1; paintSign(); fbUpdateResults(); };
+    minus.onclick = () => { l.sign = -1; paintSign(); fbUpdateResults(); };
+    sign.append(plus, minus);
+
+    bottom.append(type, sign, value, ofWord, of);
     wrap.append(top, bottom);
     box.appendChild(wrap);
   });
@@ -2845,7 +2871,7 @@ function fbText() {
   const { amounts, total } = fbCompute();
   const lines = [(fb.start.label || "Amount") + ": " + money(amounts.start)];
   fb.lines.forEach(l => {
-    const how = l.type === "pct" ? " (" + (pcNumber(l.value) || 0) + "% of " + fbName(l.of === "subtotal" ? "subtotal" : l.of).replace("subtotal so far", "subtotal") + ")" : "";
+    const how = l.type === "pct" ? " (" + (l.sign === -1 ? "−" : "") + Math.abs(pcNumber(l.value) || 0) + "% of " + fbName(l.of === "subtotal" ? "subtotal" : l.of).replace("subtotal so far", "subtotal") + ")" : "";
     lines.push((l.label || "Line") + how + ": " + money(amounts[l.id]));
   });
   lines.push("Total: " + money(total));
