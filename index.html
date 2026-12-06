@@ -1284,6 +1284,18 @@ body > main > .search { margin: 0 0 20px; }
 body { padding: 20px; }
 @media (max-width: 560px) { body { padding: 10px; } }
 
+/* bottom buttons: one even row */
+.actions { flex-wrap: nowrap; gap: 8px; }
+.actions > button { flex: 1 1 auto; white-space: nowrap; text-align: center; padding: 10px 10px; }
+.auto-hint-row { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+.auto-hint-row button { border: 0; background: transparent; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
+.page-foot { margin-top: 28px; }
+.page-foot .actions { margin-top: 0; }
+@media (max-width: 760px) {
+  .actions { flex-wrap: wrap; }
+  .actions > button { flex: 1 1 30%; }
+}
+
 /* phone: lists first, calendar and tools after */
 @media (max-width: 900px) {
   .layout > .tasks { order: 1; }
@@ -1493,7 +1505,7 @@ body { padding: 20px; }
 
 <section class="incoming">
   <div class="incoming-head">
-    <span class="incoming-title">INCOMING</span>
+    <span class="incoming-title">📍INCOMING</span>
     <span class="incoming-sub">Next 60 days</span>
     <button type="button" class="help-toggle" aria-expanded="false">ⓘ How it works</button>
   </div>
@@ -1503,7 +1515,7 @@ body { padding: 20px; }
 
 <div class="search">
   <div class="search-bar">
-    <input type="search" id="searchBox" placeholder="🔍 Search tasks, people, notes and history" aria-label="Search" autocomplete="off">
+    <input type="search" id="searchBox" placeholder="🔍 Search tasks, people, notes and past tasks" aria-label="Search" autocomplete="off">
     <div class="view-switch" role="group" aria-label="Show">
       <button type="button" data-view="all" class="on">All</button>
       <button type="button" data-view="today" id="viewToday" title="Only what's due today, overdue, coming up on a hard deadline, or added today">Today</button>
@@ -1663,22 +1675,13 @@ body { padding: 20px; }
 
 <section class="history">
   <details>
-    <summary class="section-title" id="historyTitle">📚 History</summary>
+    <summary class="section-title" id="historyTitle">📁 Past Tasks</summary>
     <div id="historyList"></div>
     <div class="hist-storage" id="histStorage"></div>
   </details>
 </section>
 
-<div class="actions">
-  <button onclick="copyDaySummary()">📋 Copy day summary</button>
-  <button onclick="copyWeekSummary()">📋 Copy week summary</button>
-  <button onclick="exportBackup()">↓ Export backup</button>
-  <button onclick="document.getElementById('importFile').click()">↑ Restore from backup</button>
-  <button type="button" id="autoBtn" hidden>⚙ Set up auto-backup</button>
-  <input type="file" id="importFile" accept="application/json,.json" hidden>
-  <button type="button" id="settingsBtn" aria-expanded="false">⚙ Settings</button>
-  <div class="auto-hint" id="autoHint"></div>
-</div>
+
 
 <section class="settings" id="settingsPanel" hidden>
   <div class="section-title">⚙ Settings</div>
@@ -1726,8 +1729,21 @@ body { padding: 20px; }
 
 </div><!-- /layout -->
 
+<footer class="page-foot">
+<div class="actions">
+  <button onclick="copyDaySummary()" title="Copy today's summary to paste into an email or chat">📋 Day summary</button>
+  <button onclick="copyWeekSummary()" title="Copy this week's summary to paste into an email or chat">📋 Week summary</button>
+  <button onclick="exportBackup()" title="Download a backup file of everything">↓ Export backup</button>
+  <button onclick="document.getElementById('importFile').click()" title="Restore everything from a backup file">↑ Restore backup</button>
+  <button type="button" id="autoBtn" hidden>☁ Auto-backup</button>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <button type="button" id="settingsBtn" aria-expanded="false">⚙ Settings</button>
+</div>
+<div class="auto-hint auto-hint-row" id="autoHint"></div>
+</footer>
+
 <div class="status" id="status">
-  Changes save automatically in this browser. "Done and Save Day" clears ticked items, keeps the rest, and saves the day to History.
+  Changes save automatically in this browser. "Done and Save Day" clears ticked items, keeps the rest, and saves the day to Past Tasks.
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite">
@@ -3385,7 +3401,7 @@ function renderHistory() {
     st.classList.toggle("warn", pct >= 70);
   }
 
-  title.textContent = "📚 History (" + days.length + (days.length === 1 ? " day)" : " days)");
+  title.textContent = "📁 Past Tasks (" + days.length + (days.length === 1 ? " day)" : " days)");
   list.innerHTML = "";
 
   if (!days.length) {
@@ -3622,7 +3638,8 @@ async function renderAutoStatus() {
     off.onclick = async () => { try { await idbDel("backup"); } catch {} renderAutoStatus(); toast("Auto-backup turned off"); };
     hint.append(off);
   } else {
-    btn.textContent = "⚙ Set up auto-backup";
+    btn.textContent = "☁ Auto-backup";
+    btn.title = "Save a backup to a file you choose every time you press Done and Save Day";
     btn.classList.remove("on");
     btn.title = "";
     hint.textContent = "Tip: set up auto-backup to save a copy to a file you choose (for example in OneDrive) every time you press Done and Save Day.";
@@ -3650,7 +3667,7 @@ function updateBackupBanner() {
   if (hasContent && !last) {
     msg = "You haven't exported a backup yet.";
   } else if (lastFinish > last) {
-    msg = "You saved a day since your last backup. Export one to keep your history safe.";
+    msg = "You saved a day since your last backup. Export one to keep your past tasks safe.";
   } else if (hasContent && days >= 3) {
     msg = "Your last backup was " + Math.floor(days) + " days ago.";
   }
@@ -3696,7 +3713,7 @@ document.getElementById("importFile").addEventListener("change", (e) => {
           });
           have.sort((a, b) => (a.date < b.date ? -1 : 1));
           if (!writeArchive(have.map(compactEntry).filter(Boolean))) {
-            alert("This browser's storage is full, so some History from the backup could not be loaded.");
+            alert("This browser's storage is full, so some Past Tasks from the backup could not be loaded.");
           }
         } catch {}
       }
@@ -3768,7 +3785,7 @@ function finishDay(forDay) {
   const archive = getArchive();
   archive.push({ date: savedAt.toISOString(), kind: "day", tracker: compactTracker(data, ymd(savedAt)) });
   if (!writeArchive(archive)) {
-    alert("This browser's storage is full, so this day could NOT be saved to History.\n\nNothing has been cleared. Please press \"Export backup\" now to keep a safe copy, then tell whoever looks after the planner.");
+    alert("This browser's storage is full, so this day could NOT be saved to Past Tasks.\n\nNothing has been cleared. Please press \"Export backup\" now to keep a safe copy, then tell whoever looks after the planner.");
     return;
   }
 
@@ -3827,7 +3844,7 @@ function finishDay(forDay) {
   renderHistory();
   window.scrollTo({ top: 0, behavior: "smooth" });
 
-  toast("Saved " + (forDay ? label : "today") + " to History · " + cleared
+  toast("Saved " + (forDay ? label : "today") + " to Past Tasks · " + cleared
     + (cleared === 1 ? " finished item" : " finished items") + " cleared", snap, 12000);
   autoBackup().then(ok => {
     if (ok && toastSnap === snap) document.getElementById("toastMsg").textContent += " · Backed up ✓";
@@ -4012,7 +4029,7 @@ function renderSearch() {
       });
     });
   });
-  groups.push(["History", past]);
+  groups.push(["Past tasks", past]);
 
   let total = 0;
   groups.forEach(([title, list]) => {
