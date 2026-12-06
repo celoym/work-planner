@@ -1064,6 +1064,25 @@ input[type="checkbox"]:focus-visible {
 }
 .actions button.primary:hover { background: #a93226; border-color: #a93226; }
 
+/* Done and Save Day, under the name at the top */
+.finish-top { padding-left: 15px; margin-top: 4px; }
+.finish-btn {
+  background: #e8635b;
+  color: #fff;
+  border: 1px solid #e8635b;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(232, 99, 91, .3);
+}
+.finish-btn { display: inline-flex; align-items: center; gap: 8px; }
+.finish-tick { width: 15px; height: 15px; flex-shrink: 0; }
+.finish-btn:hover { background: #d9534a; border-color: #d9534a; }
+.finish-btn:focus-visible { outline: 2px solid #e8635b; outline-offset: 2px; }
+
 /* short how-to line under each list title */
 .section-help {
   margin: -6px 0 12px;
@@ -1233,6 +1252,9 @@ input[type="checkbox"]:focus-visible {
         <button type="button" class="greet-name" id="greetName" title="Change your name"></button>
         <input type="text" id="nameInput" class="name-input" placeholder="Your name" aria-label="Your name" hidden>
       </div>
+      <div class="finish-top">
+        <button type="button" class="finish-btn" onclick="finishDay()"><svg class="finish-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Done and Save Day</button>
+      </div>
     </div>
   </div>
 
@@ -1397,7 +1419,6 @@ input[type="checkbox"]:focus-visible {
 </section>
 
 <div class="actions">
-  <button class="primary" onclick="finishDay()">✔ Done and Save Day</button>
   <button onclick="copyDaySummary()">📋 Copy day summary</button>
   <button onclick="exportBackup()">↓ Export backup</button>
   <button onclick="document.getElementById('importFile').click()">↑ Restore from backup</button>
