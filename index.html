@@ -1296,6 +1296,26 @@ body { padding: 20px; }
   .actions > button { flex: 1 1 30%; }
 }
 
+/* the title is the button: click a name to see how it works */
+.help-toggle.title-btn {
+  margin-left: 0; border: 0; background: transparent; padding: 0; border-radius: 4px;
+  font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit;
+  display: inline-flex; align-items: center; gap: 7px; cursor: pointer; text-align: left;
+}
+.tool-head .help-toggle.title-btn, .incoming-head .help-toggle.title-btn { margin-left: 0; }
+body.easy-read .help-toggle.title-btn, body .help-toggle.title-btn { font-size: inherit; font-weight: inherit; }
+body.easy-read .help-toggle.title-btn.tips-btn { font-size: 14px; font-weight: 700; }
+body .help-toggle.title-btn.incoming-title { font-weight: 800; }
+.help-toggle.title-btn[aria-expanded="true"] { background: transparent; }
+.ti { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; border-radius: 50%; font-size: .78em; font-weight: 700; color: var(--accent); background: var(--soft); border: 1px solid var(--line); line-height: 1; }
+.title-btn:hover .ti, .title-btn[aria-expanded="true"] .ti, .calc-tabs button[aria-expanded="true"] .ti { background: var(--accent); color: #fff; border-color: var(--accent); }
+.title-btn:hover { color: var(--accent); }
+.title-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.calc-tabs button .ti { margin-left: 4px; }
+.calc-tabs button:not(.active) .ti { opacity: .4; }
+.tips-btn { font-size: 13px; font-weight: 700; color: var(--muted); }
+.row-tips { margin: 0 0 8px; }
+
 /* phone: lists first, calendar and tools after */
 @media (max-width: 900px) {
   .layout > .tasks { order: 1; }
@@ -1505,9 +1525,8 @@ body { padding: 20px; }
 
 <section class="incoming">
   <div class="incoming-head">
-    <span class="incoming-title">📍INCOMING</span>
+    <button type="button" class="help-toggle title-btn incoming-title" aria-expanded="false" title="Click to see how this works">📍INCOMING <span class="ti" aria-hidden="true">ⓘ</span></button>
     <span class="incoming-sub">Next 60 days</span>
-    <button type="button" class="help-toggle" aria-expanded="false">ⓘ How it works</button>
   </div>
   <div class="section-help incoming-help" hidden>Everything with a date in the next 60 days, from all four lists, one card per day. The coloured pill shows how close it is: red for today or tomorrow, orange within a week, peach within two weeks, green for later. <b>⚑ Hard</b> marks a client or legal deadline. Click any item to jump to it. Overdue items aren't shown here; they sit in the Overdue box.</div>
   <div class="incoming-track" id="incomingTrack"></div>
@@ -1557,7 +1576,7 @@ body { padding: 20px; }
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-day" id="calDay"></div>
     <div class="day-counter">
-      <div class="cal-notes-title tool-head">Day Counter <button type="button" class="help-toggle" aria-expanded="false">ⓘ How it works</button></div>
+      <div class="cal-notes-title tool-head"><button type="button" class="help-toggle title-btn" aria-expanded="false" title="Click to see how this works">Day Counter <span class="ti" aria-hidden="true">ⓘ</span></button></div>
       <div class="dc-help section-help" hidden>Pick a start date, choose + to add or − to subtract, then type the number of days.</div>
       <div class="dc-row">
         <input type="date" id="dcStart" aria-label="Start date">
@@ -1577,12 +1596,11 @@ body { padding: 20px; }
 
     <div class="day-counter pct-calc">
       <div class="calc-tabs" role="tablist">
-        <button type="button" role="tab" id="tabQuick" class="active" aria-selected="true">Quick %</button>
-        <button type="button" role="tab" id="tabFees" aria-selected="false">Fee breakdown</button>
+        <button type="button" role="tab" id="tabQuick" class="active" aria-selected="true" title="Click again to see how this works">Quick % <span class="ti" aria-hidden="true">ⓘ</span></button>
+        <button type="button" role="tab" id="tabFees" aria-selected="false" title="Click again to see how this works">Fee breakdown <span class="ti" aria-hidden="true">ⓘ</span></button>
       </div>
 
       <div id="paneQuick">
-        <div class="tool-head"><button type="button" class="help-toggle" aria-expanded="false">ⓘ How it works</button></div>
         <div class="dc-help section-help" hidden>Type an amount and a percentage (for example 5 for VAT). Click any answer to copy it.</div>
         <div class="dc-row">
           <input type="text" id="pcAmount" inputmode="decimal" placeholder="Amount, e.g. 1,000" aria-label="Amount">
@@ -1593,7 +1611,6 @@ body { padding: 20px; }
       </div>
 
       <div id="paneFees" hidden>
-        <div class="tool-head"><button type="button" class="help-toggle" aria-expanded="false">ⓘ How it works</button></div>
         <div class="dc-help section-help" hidden>Start with the first amount, then add lines. A % line can be worked out on the subtotal so far or on one earlier line.</div>
         <div class="fb-start">
           <input type="text" id="fbStartLabel" aria-label="First item name">
@@ -1643,34 +1660,34 @@ body { padding: 20px; }
 </section>
 
 <section>
-  <div class="section-title">📝 Tasks <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
+  <div class="section-title"><button type="button" class="help-toggle title-btn" aria-expanded="false" title="Click to see how this works">📝 Tasks <span class="ti" aria-hidden="true">ⓘ</span></button></div>
   <div class="section-help" hidden>Things <b>you</b> need to do. Tick the circle when it's done. Add a due date and it shows on the calendar and in INCOMING. At <b>Done and Save Day</b>, ticked tasks are cleared and the rest carry over to tomorrow. If a task can't start until something arrives, click the row and use <b>🔗 Waiting on…</b> to link it to a Waiting-for item. When that item is ticked Received, you'll be told the task is ready.</div>
   <div class="rows" id="finish"></div>
   <button class="add" onclick="addRow('finish')">+ Add task</button>
 </section>
 
 <section>
-  <div class="section-title">🔔 Needs follow-up <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
+  <div class="section-title"><button type="button" class="help-toggle title-btn" aria-expanded="false" title="Click to see how this works">🔔 Needs follow-up <span class="ti" aria-hidden="true">ⓘ</span></button></div>
   <div class="section-help" hidden>Things you need to <b>chase or check on</b>. Put the person or company in Who/What and the date you'll follow up. Tick it once you've followed up and you can book the next chase in one click. The planner counts the chases (<b>↻ 2nd chase</b>, then red from the 3rd). Unticked items carry over.</div>
   <div class="rows" id="follow"></div>
   <button class="add" onclick="addRow('follow')">+ Add follow-up</button>
 </section>
 
 <section>
-  <div class="section-title">⏳ Waiting for <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
+  <div class="section-title"><button type="button" class="help-toggle title-btn" aria-expanded="false" title="Click to see how this works">⏳ Waiting for <span class="ti" aria-hidden="true">ⓘ</span></button></div>
   <div class="section-help" hidden>Things <b>someone else</b> owes you. Tick <b>Received</b> when it arrives. If the expected date passes, it turns red: press <b>→ Chase it</b> to move it to Needs follow-up.</div>
   <div class="rows" id="waiting"></div>
   <button class="add" onclick="addRow('waiting')">+ Add waiting item</button>
 </section>
 
 <section>
-  <div class="section-title">🔁 Recurring tasks <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
+  <div class="section-title"><button type="button" class="help-toggle title-btn" aria-expanded="false" title="Click to see how this works">🔁 Recurring tasks <span class="ti" aria-hidden="true">ⓘ</span></button></div>
   <div class="section-help" hidden>Tasks that <b>repeat</b>. Choose how often on the right (daily, weekdays, weekly, monthly on a set day, every 3 months or yearly). Tick it when done and it comes back on its next date. These are never cleared.</div>
   <div class="rows" id="recurring"></div>
   <button class="add" onclick="addRow('recurring')">+ Add recurring task</button>
 </section>
 
-<div class="row-tips"><button type="button" class="help-toggle" aria-expanded="false">ⓘ Tips for every row</button></div>
+<div class="row-tips"><button type="button" class="help-toggle title-btn tips-btn" aria-expanded="false" title="Click to see tips">💡 Tips for every row <span class="ti" aria-hidden="true">ⓘ</span></button></div>
 <div class="section-help" style="margin:0 0 18px" hidden><b>Click a row to show its tools.</b> <b>⚑ Hard?</b> marks a client or legal deadline (it goes to the top of its day) and <b>⏰</b> sets how early it warns you, <b>＋ Source</b> notes where it came from, <b>⇄</b> moves it to another list, <b>🗒 Add note</b> adds a detail or link, <b>×</b> deletes it (you get a few seconds to Undo). Press <b>Enter</b> to jump to the next row.</div>
 
 <section class="history">
@@ -5239,8 +5256,16 @@ function fbText() {
     });
     try { localStorage.setItem(tabKey, which); } catch {}
   };
-  tabs.quick[0].addEventListener("click", () => show("quick"));
-  tabs.fees[0].addEventListener("click", () => show("fees"));
+  // click a tab to open it; click the open tab again to show or hide how it works
+  const tabClick = (which) => {
+    const [tab, pane] = tabs[which];
+    if (tab.classList.contains("active")) {
+      const help = pane.querySelector(".section-help");
+      if (help) { help.hidden = !help.hidden; tab.setAttribute("aria-expanded", String(!help.hidden)); }
+    } else show(which);
+  };
+  tabs.quick[0].addEventListener("click", () => tabClick("quick"));
+  tabs.fees[0].addEventListener("click", () => tabClick("fees"));
   let saved = "quick";
   try { saved = localStorage.getItem(tabKey) || "quick"; } catch {}
   show(saved === "fees" ? "fees" : "quick");
@@ -5277,7 +5302,7 @@ document.querySelectorAll(".help-toggle").forEach(btn => {
     const open = box.hidden;
     box.hidden = !open;
     btn.setAttribute("aria-expanded", String(open));
-    btn.textContent = open ? "✕ Close" : btn.dataset.label;
+    if (!btn.classList.contains("title-btn")) btn.textContent = open ? "✕ Close" : btn.dataset.label;
   });
   btn.dataset.label = btn.textContent;
 });
