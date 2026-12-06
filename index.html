@@ -1246,6 +1246,11 @@ body.easy-read .toast { font-size: 15px; }
 body.easy-read .alert-item { font-size: 15px; }
 body.easy-read .rows { gap: 11px; }
 
+/* "How it works" on the calendar-side tools */
+.tool-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.tool-head .help-toggle { margin-left: auto; }
+.day-counter .section-help:not([hidden]) { background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 8px 10px; }
+
 /* phone: lists first, calendar and tools after */
 @media (max-width: 900px) {
   .layout > .tasks { order: 1; }
@@ -1491,8 +1496,8 @@ body.easy-read .rows { gap: 11px; }
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-day" id="calDay"></div>
     <div class="day-counter">
-      <div class="cal-notes-title">Day counter</div>
-      <div class="dc-help">Pick a start date, choose + to add or − to subtract, then type the number of days.</div>
+      <div class="cal-notes-title tool-head">Day counter <button type="button" class="help-toggle" aria-expanded="false">ⓘ How it works</button></div>
+      <div class="dc-help section-help" hidden>Pick a start date, choose + to add or − to subtract, then type the number of days.</div>
       <div class="dc-row">
         <input type="date" id="dcStart" aria-label="Start date">
         <span class="dc-sign" role="group" aria-label="Add or subtract">
@@ -1516,7 +1521,8 @@ body.easy-read .rows { gap: 11px; }
       </div>
 
       <div id="paneQuick">
-        <div class="dc-help">Type an amount and a percentage (for example 5 for VAT). Click any answer to copy it.</div>
+        <div class="tool-head"><button type="button" class="help-toggle" aria-expanded="false">ⓘ How it works</button></div>
+        <div class="dc-help section-help" hidden>Type an amount and a percentage (for example 5 for VAT). Click any answer to copy it.</div>
         <div class="dc-row">
           <input type="text" id="pcAmount" inputmode="decimal" placeholder="Amount, e.g. 1,000" aria-label="Amount">
           <input type="text" id="pcRate" inputmode="decimal" aria-label="Percentage">
@@ -1526,7 +1532,8 @@ body.easy-read .rows { gap: 11px; }
       </div>
 
       <div id="paneFees" hidden>
-        <div class="dc-help">Start with the first amount, then add lines. A % line can be worked out on the subtotal so far or on one earlier line.</div>
+        <div class="tool-head"><button type="button" class="help-toggle" aria-expanded="false">ⓘ How it works</button></div>
+        <div class="dc-help section-help" hidden>Start with the first amount, then add lines. A % line can be worked out on the subtotal so far or on one earlier line.</div>
         <div class="fb-start">
           <input type="text" id="fbStartLabel" aria-label="First item name">
           <input type="text" id="fbStartAmount" inputmode="decimal" placeholder="Amount" aria-label="First amount">
@@ -5212,7 +5219,7 @@ try {
 
 // "How it works" buttons open and close the instructions underneath
 document.querySelectorAll(".help-toggle").forEach(btn => {
-  const holder = btn.closest(".section-title, .row-tips");
+  const holder = btn.closest(".section-title, .row-tips, .tool-head");
   const box = holder && holder.nextElementSibling;
   if (!box || !box.classList.contains("section-help")) return;
   btn.addEventListener("click", () => {
