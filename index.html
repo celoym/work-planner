@@ -44,11 +44,84 @@ header {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  align-items: center;
+  align-items: flex-start;
   border-bottom: 2px solid var(--ink);
   padding-bottom: 20px;
   margin-bottom: 26px;
 }
+
+.personal { margin-top: 16px; display: grid; gap: 10px; max-width: 560px; }
+.greeting { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .3em; color: var(--ink); }
+.greet-word, .greet-name, .quote-text {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+.greet-word { font-size: 20px; font-weight: 700; color: var(--ink); transition: opacity .2s; }
+.greet-word:hover { color: var(--accent); }
+.greet-name { font-size: 28px; font-weight: 800; color: var(--accent); line-height: 1.15; border-bottom: 1px dashed transparent; }
+.greet-name:hover { border-bottom-color: var(--accent); }
+.greet-name.empty { color: var(--muted); font-weight: 600; font-size: 15px; }
+.greet-bang { font-size: 28px; font-weight: 800; color: var(--accent); margin-left: -5px; }
+.name-input {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font: inherit;
+  font-size: 15px;
+  width: 190px;
+  color: var(--ink);
+}
+.quote {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-left: 3px solid var(--accent);
+  padding: 2px 0 2px 12px;
+}
+.quote-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--muted);
+  line-height: 1.45;
+  transition: opacity .2s;
+}
+.quote-text:hover { color: var(--ink); }
+.fade { opacity: 0; }
+.quote-own {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-style: italic;
+  padding: 2px 0;
+  color: var(--ink);
+}
+.quote-own:focus { outline: 0; border-bottom-color: var(--accent); }
+.quote-modes { display: inline-flex; gap: 2px; flex-shrink: 0; }
+.quote-modes button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  filter: grayscale(1);
+  opacity: .45;
+  transition: opacity .15s, filter .15s;
+}
+.quote-modes button:hover { opacity: .9; filter: none; }
+.quote-modes button.on { opacity: 1; filter: none; background: var(--soft); border-color: var(--accent); }
 
 h1 {
   font-size: 25px;
@@ -1052,6 +1125,24 @@ input[type="checkbox"]:focus-visible {
   <div>
     <h1>DAILY WORK PLANNER</h1>
     <div class="tagline">CAPTURE IT. TRACK IT. CLOSE IT.</div>
+
+    <div class="personal">
+      <div class="greeting">
+        <button type="button" class="greet-word" id="greetText" title="Click for another greeting"></button>
+        <button type="button" class="greet-name" id="greetName" title="Change your name"></button><span class="greet-bang" id="greetBang">!</span>
+        <input type="text" id="nameInput" class="name-input" placeholder="Your name" aria-label="Your name" hidden>
+      </div>
+      <div class="quote">
+        <button type="button" class="quote-text" id="quoteText" title="Click for another"></button>
+        <input type="text" id="quoteOwn" class="quote-own" placeholder="Type your own quote or motto..." aria-label="Your own quote" hidden>
+        <span class="quote-modes" role="group" aria-label="Kind of quote">
+          <button type="button" data-mode="inspiring" title="Inspiring" aria-label="Inspiring">✨</button>
+          <button type="button" data-mode="funny" title="Funny" aria-label="Funny">😂</button>
+          <button type="button" data-mode="calm" title="Calm" aria-label="Calm">🌿</button>
+          <button type="button" data-mode="own" title="My own" aria-label="My own">✏️</button>
+        </span>
+      </div>
+    </div>
   </div>
 
   <div class="date">
@@ -1281,6 +1372,9 @@ function load() {
   delete data.tomorrow;
 
   if (!data.notes || typeof data.notes !== "object" || Array.isArray(data.notes)) data.notes = {};
+  if (!data.quote || typeof data.quote !== "object") data.quote = { mode: "inspiring", own: "", offset: 0 };
+  if (typeof data.greeting !== "string") data.greeting = "";
+  if (typeof data.name !== "string") data.name = "";
 
   for (const [id, config] of Object.entries(sections)) {
     if (!Array.isArray(data[id])) data[id] = [];
@@ -1976,6 +2070,7 @@ function compactTracker(t, dayKey) {
   });
   const note = t && t.notes && t.notes[dayKey];
   if (note && note.trim()) out.notes = { [dayKey]: note };
+
   return out;
 }
 
@@ -2266,6 +2361,9 @@ document.getElementById("importFile").addEventListener("change", (e) => {
 
       restored.notes = tracker.notes && typeof tracker.notes === "object" && !Array.isArray(tracker.notes)
         ? { ...tracker.notes } : {};
+      restored.name = typeof tracker.name === "string" ? tracker.name : (data.name || "");
+      restored.greeting = typeof tracker.greeting === "string" ? tracker.greeting : (data.greeting || "");
+      restored.quote = tracker.quote && typeof tracker.quote === "object" ? { ...tracker.quote } : (data.quote || { mode: "inspiring", own: "", offset: 0 });
 
       data = restored;
       sortAll(data);
@@ -2320,7 +2418,10 @@ function finishDay(forDay) {
     follow: data.follow.filter(isOpen).map(carry),
     // recurring tasks stay as they are; ticked ones come back on their own date
     recurring: (data.recurring || []).filter(hasText).map(i => ({ ...i })),
-    notes: data.notes || {}
+    notes: data.notes || {},
+    name: data.name || "",
+    greeting: data.greeting || "",
+    quote: data.quote || { mode: "inspiring", own: "", offset: 0 }
   };
 
   sortAll(fresh);
@@ -2606,6 +2707,7 @@ function tick() {
   turn("sHand", sec * 6);
 
   tickWorld();
+  if (sec === 0) renderGreeting();
 
   document.getElementById("clockDigital").textContent =
     now.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
@@ -2616,6 +2718,8 @@ function tick() {
   const key = ymd(now);
   if (key !== shownDay) {
     shownDay = key;
+    greetPick = null; quotePick = null;
+    renderPersonal();
     checkMissedSave();
     refreshRecurring();
     render();
@@ -2643,6 +2747,204 @@ function buildColumnLabels() {
     container.parentNode.insertBefore(bar, container);
   });
 }
+
+// ---------- PERSONAL: random greeting + name, random quote ----------
+const quotes = {
+  inspiring: [
+    "Small things done well are how big things get done.",
+    "You don't have to see the whole staircase. Just tick the next box.",
+    "Calm is a skill, and you're practising it right now.",
+    "Progress loves a list.",
+    "One clear step beats ten worried ones.",
+    "The details you catch today are the problems nobody has tomorrow.",
+    "Done is a kind of calm.",
+    "Keep things running smoothly, then let yourself rest.",
+    "Every closed loop gives you room to breathe.",
+    "Steady beats rushed, every single time.",
+    "You're allowed to do one thing at a time.",
+    "Good work is often quiet. It still counts.",
+    "Today's effort is tomorrow's easy morning.",
+    "Clarity first, speed second.",
+    "Very little slips past a person with a plan.",
+    "Start where you are. Use what's on the list.",
+    "The best follow-up is the one you actually send.",
+    "You've made it through every hard day so far.",
+    "Being organised isn't luck. It's a habit, and you have it.",
+    "A finished task is a gift to your future self."
+  ],
+  funny: [
+    "Coffee first. Spreadsheets second. People third.",
+    "I'm not ignoring your email. I'm letting it marinate.",
+    "My to-do list has its own to-do list.",
+    "Per my last email, I am a delight.",
+    "Plan A: be productive. Plan B: look productive.",
+    "If at first you don't succeed, rename the file FINAL_v2.",
+    "Inbox zero? I've heard lovely things about it. Never been.",
+    "This meeting could have been a sticky note.",
+    "My spirit animal is a well-labelled folder.",
+    "Some people run marathons. I run follow-ups.",
+    "Ctrl+S is my love language.",
+    "Today I will adult. Results may vary.",
+    "Behind every calm admin is a browser with 47 tabs open.",
+    "I don't need a hug. I need everyone to reply to my email.",
+    "Nap time is not on the calendar. Yet.",
+    "Let me check my calendar... ah yes, other people's emergencies.",
+    "Running on coffee, colour-coding and good intentions.",
+    "Approved. Signed. Filed. Fabulous.",
+    "I'm not bossy. I just know where the files are.",
+    "Out of office: mentally. In office: physically."
+  ],
+  calm: [
+    "Breathe in. Tick one box. Breathe out.",
+    "Nothing on this list is bigger than you.",
+    "Slow is smooth, and smooth gets things done.",
+    "You can only do today's work today.",
+    "Let the list hold it, so your mind doesn't have to.",
+    "A quiet mind finds the missing detail.",
+    "It's okay to pause between tasks.",
+    "Not everything urgent is important.",
+    "A tea break counts as strategy.",
+    "You're doing better than your inbox suggests.",
+    "Rest is part of the work.",
+    "One thing at a time, all the way through.",
+    "Whatever happens today, it will get filed eventually.",
+    "Leave the day tidier than you found it, then let it go.",
+    "Deadlines move. Kindness to yourself shouldn't.",
+    "Unclench your shoulders. Yes, now.",
+    "The planner remembers, so you can relax.",
+    "Good enough and sent beats perfect and stuck.",
+    "Your pace is allowed to be your own.",
+    "Close a tab. Open a window. Carry on."
+  ]
+};
+
+const greetings = [
+  "Hello", "Hi there", "Hey", "Welcome back", "Good to see you", "Look who's here",
+  "Kumusta", "Marhaba", "Hola", "Bonjour", "Ciao", "Namaste", "Konnichiwa", "Annyeong",
+  "Ahoy", "Howdy", "Hey superstar", "Ready when you are", "There you are", "Hiya"
+];
+
+function timeGreeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
+
+// today's pick, then a fresh random one each time it is clicked
+let greetPick = null;
+function todaysGreeting() {
+  const all = [timeGreeting()].concat(greetings);
+  return all[dayNumber() % all.length];
+}
+
+function renderGreeting() {
+  const name = (data.name || "").trim();
+  const btn = document.getElementById("greetName");
+  if (!document.getElementById("nameInput").hidden) return; // editing the name
+  document.getElementById("greetText").textContent = (greetPick || todaysGreeting()) + (name ? "," : "!");
+  btn.textContent = name || "✎ Add your name";
+  btn.classList.toggle("empty", !name);
+  document.getElementById("greetBang").hidden = !name;
+}
+
+function dayNumber() {
+  const d = new Date();
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+}
+
+let quotePick = null; // index picked by clicking; otherwise today's
+function renderQuote() {
+  const q = data.quote;
+  if (!quotes[q.mode] && q.mode !== "own") q.mode = "inspiring";
+  document.querySelectorAll(".quote-modes button").forEach(b => {
+    const on = b.dataset.mode === q.mode;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  const text = document.getElementById("quoteText");
+  const own = document.getElementById("quoteOwn");
+  if (q.mode === "own") {
+    text.hidden = true;
+    own.hidden = false;
+    if (document.activeElement !== own) own.value = q.own || "";
+  } else {
+    const list = quotes[q.mode];
+    const i = quotePick !== null ? quotePick : dayNumber() % list.length;
+    text.textContent = "“" + list[i % list.length] + "”";
+    text.hidden = false;
+    own.hidden = true;
+  }
+}
+
+// swap text with a quick fade
+function fadeSwap(el, change) {
+  el.classList.add("fade");
+  setTimeout(() => { change(); el.classList.remove("fade"); }, 180);
+}
+
+function randomOther(len, current) {
+  if (len < 2) return 0;
+  let n;
+  do { n = Math.floor(Math.random() * len); } while (n === current);
+  return n;
+}
+
+function renderPersonal() {
+  renderGreeting();
+  renderQuote();
+}
+
+(function setupPersonal() {
+  // name: click to edit
+  const btn = document.getElementById("greetName");
+  const input = document.getElementById("nameInput");
+  const done = (keep) => {
+    if (input.hidden) return;
+    if (keep) { data.name = input.value.trim(); save(); }
+    input.hidden = true;
+    btn.hidden = false;
+    renderGreeting();
+  };
+  btn.onclick = () => {
+    input.value = data.name || "";
+    btn.hidden = true;
+    document.getElementById("greetBang").hidden = true;
+    input.hidden = false;
+    input.focus();
+  };
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") done(true);
+    if (e.key === "Escape") done(false);
+  });
+  input.addEventListener("blur", () => done(true));
+
+  // greeting: click for another
+  document.getElementById("greetText").onclick = () => {
+    const all = [timeGreeting()].concat(greetings);
+    const cur = all.indexOf(greetPick || todaysGreeting());
+    fadeSwap(document.getElementById("greetText"), () => { greetPick = all[randomOther(all.length, cur)]; renderGreeting(); });
+  };
+
+  // quote: click for another, icons choose the kind
+  document.getElementById("quoteText").onclick = () => {
+    const list = quotes[data.quote.mode]; if (!list) return;
+    const cur = quotePick !== null ? quotePick : dayNumber() % list.length;
+    fadeSwap(document.getElementById("quoteText"), () => { quotePick = randomOther(list.length, cur); renderQuote(); });
+  };
+  document.querySelectorAll(".quote-modes button").forEach(b => {
+    b.onclick = () => {
+      data.quote.mode = b.dataset.mode;
+      quotePick = null;
+      renderQuote();
+      save();
+      if (b.dataset.mode === "own") document.getElementById("quoteOwn").focus();
+    };
+  });
+  document.getElementById("quoteOwn").addEventListener("input", (e) => {
+    data.quote.own = e.target.value;
+    save();
+  });
+
+})();
 
 // day counter: start date + number of days
 let dcSign = 1; // 1 = add, -1 = subtract
@@ -3012,6 +3314,7 @@ buildColumnLabels();
 try { tidyArchive(); } catch {}
 checkMissedSave();
 load();
+renderPersonal();
 render();
 renderCalendar();
 tick();
