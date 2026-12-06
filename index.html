@@ -561,6 +561,86 @@ input[type="checkbox"]:focus-visible {
 .pc-num small { color: var(--muted); font-size: 11px; }
 .pc-copied { color: var(--accent); font-size: 11px; font-weight: 700; }
 
+/* calculator tabs */
+.calc-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--soft);
+  border-radius: 8px;
+  padding: 3px;
+  margin-bottom: 10px;
+}
+.calc-tabs button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+}
+.calc-tabs button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+/* fee breakdown */
+.fb-start, .fb-line-top, .fb-line-bottom { display: flex; gap: 6px; align-items: center; }
+.fb-start { margin-bottom: 8px; }
+.fb-start input, .fb-line input, .fb-line select {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 7px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: #fff;
+  min-width: 0;
+}
+#fbStartLabel, .fb-label { flex: 1 1 auto; font-weight: 700; }
+#fbStartAmount { flex: 0 0 105px; width: 105px; text-align: right; }
+.fb-line {
+  border-top: 1px dashed var(--line);
+  padding: 8px 0;
+  display: grid;
+  gap: 6px;
+}
+.fb-amount {
+  flex: 0 0 auto;
+  min-width: 80px;
+  text-align: right;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.fb-line-bottom select.fb-type { flex: 0 0 64px; width: 64px; padding: 6px 4px; }
+.fb-line-bottom input.fb-value { flex: 0 0 70px; width: 70px; text-align: right; }
+.fb-line-bottom .fb-ofword { font-size: 12px; color: var(--muted); }
+.fb-line-bottom select.fb-of { flex: 1 1 auto; }
+.fb-line-bottom select.fb-of[hidden], .fb-line-bottom .fb-ofword[hidden] { display: none; }
+.fb-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 2px solid var(--ink);
+  margin-top: 10px;
+  padding-top: 8px;
+  font-weight: 800;
+}
+.fb-total strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+.fb-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.fb-actions button {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--ink);
+}
+.fb-actions button:first-child { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+
 /* notes under the calendar */
 .cal-notes { margin-top: 14px; }
 .cal-notes-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
@@ -1014,14 +1094,36 @@ input[type="checkbox"]:focus-visible {
     </div>
 
     <div class="day-counter pct-calc">
-      <div class="cal-notes-title">Percent calculator</div>
-      <div class="dc-help">Type an amount and a percentage (for example 5 for VAT). Click any answer to copy it.</div>
-      <div class="dc-row">
-        <input type="text" id="pcAmount" inputmode="decimal" placeholder="Amount, e.g. 1,000" aria-label="Amount">
-        <input type="text" id="pcRate" inputmode="decimal" aria-label="Percentage">
-        <span class="dc-unit">%</span>
+      <div class="calc-tabs" role="tablist">
+        <button type="button" role="tab" id="tabQuick" class="active" aria-selected="true">Quick %</button>
+        <button type="button" role="tab" id="tabFees" aria-selected="false">Fee breakdown</button>
       </div>
-      <div class="pc-results" id="pcResults"></div>
+
+      <div id="paneQuick">
+        <div class="dc-help">Type an amount and a percentage (for example 5 for VAT). Click any answer to copy it.</div>
+        <div class="dc-row">
+          <input type="text" id="pcAmount" inputmode="decimal" placeholder="Amount, e.g. 1,000" aria-label="Amount">
+          <input type="text" id="pcRate" inputmode="decimal" aria-label="Percentage">
+          <span class="dc-unit">%</span>
+        </div>
+        <div class="pc-results" id="pcResults"></div>
+      </div>
+
+      <div id="paneFees" hidden>
+        <div class="dc-help">Start with the first amount, then add lines. A % line can be worked out on the subtotal so far or on one earlier line.</div>
+        <div class="fb-start">
+          <input type="text" id="fbStartLabel" aria-label="First item name">
+          <input type="text" id="fbStartAmount" inputmode="decimal" placeholder="Amount" aria-label="First amount">
+        </div>
+        <div id="fbLines"></div>
+        <button type="button" class="add" id="fbAdd">+ Add line</button>
+        <div class="fb-total" id="fbTotal"></div>
+        <div class="fb-actions">
+          <button type="button" id="fbCopy">Copy breakdown</button>
+          <button type="button" id="fbReset">Reset to example</button>
+          <span class="pc-copied" id="fbCopied"></span>
+        </div>
+      </div>
     </div>
 
     <div class="cal-notes">
@@ -2601,6 +2703,201 @@ function updatePercent() {
   });
   document.getElementById("pcAmount").addEventListener("input", updatePercent);
   updatePercent();
+})();
+
+// ---------- FEE BREAKDOWN (licence fee + our fee % + VAT % + other fees) ----------
+const fbKey = "dailyWorkTracker_feeBreakdown";
+const tabKey = "dailyWorkTracker_calcTab";
+let fbSeq = 1;
+
+function fbExample() {
+  return {
+    start: { label: "Licence fee", amount: "" },
+    lines: [
+      { id: "l1", label: "Our fee", type: "pct", value: "20", of: "start" },
+      { id: "l2", label: "VAT", type: "pct", value: "5", of: "l1" },
+      { id: "l3", label: "Another fee", type: "amt", value: "", of: "subtotal" }
+    ]
+  };
+}
+
+let fb;
+try { fb = JSON.parse(localStorage.getItem(fbKey)) || fbExample(); } catch { fb = fbExample(); }
+if (!fb.start || !Array.isArray(fb.lines)) fb = fbExample();
+fb.lines.forEach(l => { const n = parseInt(String(l.id).slice(1), 10); if (n >= fbSeq) fbSeq = n + 1; });
+
+function fbSave() { try { localStorage.setItem(fbKey, JSON.stringify(fb)); } catch {} }
+
+// work out every line in order; returns amounts and the total
+function fbCompute() {
+  const amounts = { start: pcNumber(fb.start.amount) || 0 };
+  let subtotal = amounts.start;
+  fb.lines.forEach(l => {
+    const v = pcNumber(l.value) || 0;
+    let amt;
+    if (l.type === "amt") amt = v;
+    else {
+      const base = l.of === "subtotal" ? subtotal : (amounts[l.of] !== undefined ? amounts[l.of] : subtotal);
+      amt = base * v / 100;
+    }
+    amt = Math.round(amt * 100) / 100; // each line rounded to cents, like an invoice
+    amounts[l.id] = amt;
+    subtotal += amt;
+  });
+  return { amounts, total: Math.round(subtotal * 100) / 100 };
+}
+
+function fbName(id) {
+  if (id === "start") return fb.start.label || "first amount";
+  const l = fb.lines.find(x => x.id === id);
+  return l ? (l.label || "line") : "subtotal so far";
+}
+
+function fbOfOptions(sel, line, idx) {
+  sel.innerHTML = "";
+  const add = (v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); };
+  add("subtotal", "Subtotal so far");
+  add("start", fb.start.label || "First amount");
+  fb.lines.slice(0, idx).forEach(l => add(l.id, l.label || "Line"));
+  sel.value = [...sel.options].some(o => o.value === line.of) ? line.of : "subtotal";
+}
+
+function fbUpdateResults() {
+  const { amounts, total } = fbCompute();
+  fb.lines.forEach(l => {
+    const el = document.getElementById("fbAmt-" + l.id);
+    if (el) el.textContent = money(amounts[l.id]);
+  });
+  const t = document.getElementById("fbTotal");
+  t.innerHTML = "";
+  const lab = document.createElement("span"); lab.textContent = "Total";
+  const val = document.createElement("strong"); val.textContent = money(total);
+  t.append(lab, val);
+  fbSave();
+}
+
+function fbRender() {
+  document.getElementById("fbStartLabel").value = fb.start.label;
+  document.getElementById("fbStartAmount").value = fb.start.amount;
+
+  const box = document.getElementById("fbLines");
+  box.innerHTML = "";
+
+  fb.lines.forEach((l, idx) => {
+    const wrap = document.createElement("div");
+    wrap.className = "fb-line";
+
+    const top = document.createElement("div");
+    top.className = "fb-line-top";
+    const label = document.createElement("input");
+    label.type = "text"; label.className = "fb-label"; label.value = l.label; label.placeholder = "Name, e.g. Our fee";
+    label.setAttribute("aria-label", "Line name");
+    label.addEventListener("input", () => {
+      l.label = label.value;
+      // refresh the "of" lists of later lines without rebuilding (keeps typing smooth)
+      document.querySelectorAll(".fb-of").forEach((s, i) => fbOfOptions(s, fb.lines[i], i));
+      fbSave();
+    });
+    const amt = document.createElement("span");
+    amt.className = "fb-amount"; amt.id = "fbAmt-" + l.id;
+    const del = document.createElement("button");
+    del.type = "button"; del.className = "remove"; del.textContent = "×"; del.title = "Remove line";
+    del.onclick = () => {
+      fb.lines.splice(idx, 1);
+      fb.lines.forEach(x => { if (x.of === l.id) x.of = "subtotal"; });
+      fbRender();
+    };
+    top.append(label, amt, del);
+
+    const bottom = document.createElement("div");
+    bottom.className = "fb-line-bottom";
+    const type = document.createElement("select");
+    type.className = "fb-type"; type.setAttribute("aria-label", "Percent or amount");
+    [["pct", "%"], ["amt", "Amount"]].forEach(([v, t]) => {
+      const o = document.createElement("option"); o.value = v; o.textContent = t; type.appendChild(o);
+    });
+    type.value = l.type;
+    const value = document.createElement("input");
+    value.type = "text"; value.inputMode = "decimal"; value.className = "fb-value"; value.value = l.value;
+    value.placeholder = l.type === "pct" ? "%" : "0.00"; value.setAttribute("aria-label", "Value");
+    const ofWord = document.createElement("span");
+    ofWord.className = "fb-ofword"; ofWord.textContent = "of";
+    const of = document.createElement("select");
+    of.className = "fb-of"; of.setAttribute("aria-label", "Worked out on");
+    fbOfOptions(of, l, idx);
+
+    const showOf = () => { const on = l.type === "pct"; of.hidden = !on; ofWord.hidden = !on; value.placeholder = on ? "%" : "0.00"; };
+    showOf();
+
+    type.addEventListener("change", () => { l.type = type.value; showOf(); fbUpdateResults(); });
+    value.addEventListener("input", () => { l.value = value.value; fbUpdateResults(); });
+    of.addEventListener("change", () => { l.of = of.value; fbUpdateResults(); });
+
+    bottom.append(type, value, ofWord, of);
+    wrap.append(top, bottom);
+    box.appendChild(wrap);
+  });
+
+  fbUpdateResults();
+}
+
+function fbText() {
+  const { amounts, total } = fbCompute();
+  const lines = [(fb.start.label || "Amount") + ": " + money(amounts.start)];
+  fb.lines.forEach(l => {
+    const how = l.type === "pct" ? " (" + (pcNumber(l.value) || 0) + "% of " + fbName(l.of === "subtotal" ? "subtotal" : l.of).replace("subtotal so far", "subtotal") + ")" : "";
+    lines.push((l.label || "Line") + how + ": " + money(amounts[l.id]));
+  });
+  lines.push("Total: " + money(total));
+  return lines.join("\n");
+}
+
+(function setupFees() {
+  document.getElementById("fbStartLabel").addEventListener("input", (e) => {
+    fb.start.label = e.target.value;
+    document.querySelectorAll(".fb-of").forEach((s, i) => fbOfOptions(s, fb.lines[i], i));
+    fbSave();
+  });
+  document.getElementById("fbStartAmount").addEventListener("input", (e) => { fb.start.amount = e.target.value; fbUpdateResults(); });
+  document.getElementById("fbAdd").addEventListener("click", () => {
+    fb.lines.push({ id: "l" + (fbSeq++), label: "", type: "pct", value: "", of: "subtotal" });
+    fbRender();
+    const labels = document.querySelectorAll(".fb-label");
+    if (labels.length) labels[labels.length - 1].focus();
+  });
+  document.getElementById("fbReset").addEventListener("click", () => {
+    if (!confirm("Reset the fee breakdown to the example lines?")) return;
+    fb = fbExample(); fbSeq = 4; fbRender();
+  });
+  document.getElementById("fbCopy").addEventListener("click", () => {
+    const tag = document.getElementById("fbCopied");
+    try {
+      navigator.clipboard.writeText(fbText()).then(() => {
+        tag.textContent = "copied";
+        setTimeout(() => { tag.textContent = ""; }, 1500);
+      }, () => {});
+    } catch {}
+  });
+
+  // tabs
+  const tabs = { quick: [document.getElementById("tabQuick"), document.getElementById("paneQuick")],
+                 fees:  [document.getElementById("tabFees"),  document.getElementById("paneFees")] };
+  const show = (which) => {
+    Object.entries(tabs).forEach(([k, [tab, pane]]) => {
+      const on = k === which;
+      tab.classList.toggle("active", on);
+      tab.setAttribute("aria-selected", String(on));
+      pane.hidden = !on;
+    });
+    try { localStorage.setItem(tabKey, which); } catch {}
+  };
+  tabs.quick[0].addEventListener("click", () => show("quick"));
+  tabs.fees[0].addEventListener("click", () => show("fees"));
+  let saved = "quick";
+  try { saved = localStorage.getItem(tabKey) || "quick"; } catch {}
+  show(saved === "fees" ? "fees" : "quick");
+
+  fbRender();
 })();
 
 // notes for the selected calendar day
