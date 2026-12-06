@@ -1112,6 +1112,33 @@ input[type="checkbox"]:focus-visible {
 .row-tips { display: flex; margin: -6px 0 8px; }
 .row-tips .help-toggle { margin-left: 0; }
 
+/* hard deadlines */
+.hard-btn { border: 0; background: transparent; padding: 0 2px; font: inherit; font-size: 11px; color: #a7b0b2; cursor: pointer; }
+.hard-btn:hover { color: #c0392b; }
+.hard-btn.on { background: #c0392b; color: #fff; border-radius: 999px; padding: 4px 9px; font-weight: 800; letter-spacing: .3px; }
+.task-row.hard { border-left: 4px solid #c0392b; }
+.task-row.done .hard-btn.on { background: #9aa3a5; }
+.incoming-hard { color: #c0392b; font-weight: 800; font-size: 11px; }
+
+/* source tag */
+.src-chip { -webkit-appearance: none; appearance: none; width: auto; border: 1px solid transparent; background: transparent; color: #a7b0b2; font: inherit; font-size: 11.5px; padding: 1px 2px; border-radius: 999px; cursor: pointer; max-width: 120px; }
+.src-chip:hover { border-color: var(--line); color: var(--ink); }
+.src-chip.set { background: var(--soft); color: var(--ink); border-color: var(--line); padding: 2px 6px; }
+
+/* quick add */
+.quick-add { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+.quick-add input { flex: 1 1 280px; min-width: 0; border: 1px solid var(--accent); border-radius: 10px; padding: 10px 14px; font: inherit; font-size: 14px; color: var(--ink); background: #fff; }
+.quick-add input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.quick-add select { border: 1px solid var(--line); border-radius: 10px; background: #fff; font: inherit; font-size: 13px; color: var(--ink); padding: 8px 6px; cursor: pointer; }
+.quick-add button { border: 0; border-radius: 10px; background: var(--accent); color: #fff; font: inherit; font-size: 13px; font-weight: 800; padding: 8px 16px; cursor: pointer; }
+.quick-add button:hover { filter: brightness(.95); }
+
+/* extra buttons in the bottom message */
+.toast { flex-wrap: wrap; }
+.toast-actions { display: inline-flex; gap: 6px; }
+.toast .toast-act { border: 1px solid #5d6b73; border-radius: 999px; padding: 3px 10px; color: #fff; font-weight: 700; }
+.toast .toast-act:hover { background: #46525a; }
+
 /* short how-to line under each list title */
 .section-help {
   margin: -6px 0 12px;
@@ -1404,6 +1431,17 @@ input[type="checkbox"]:focus-visible {
 
 <div class="tasks">
 
+<div class="quick-add">
+  <input type="text" id="qaText" placeholder="＋ Quick add: type and press Enter (e.g. Elliot: payroll approval)" aria-label="Quick add" autocomplete="off">
+  <select id="qaList" aria-label="Add to which list">
+    <option value="finish">to Tasks</option>
+    <option value="follow">to Follow-up</option>
+    <option value="waiting">to Waiting for</option>
+  </select>
+  <select id="qaSrc" aria-label="Source"></select>
+  <button type="button" id="qaBtn">Add</button>
+</div>
+
 <div class="search">
   <input type="search" id="searchBox" placeholder="🔍 Search tasks, people, notes and history" aria-label="Search" autocomplete="off">
   <div class="search-results" id="searchResults" hidden></div>
@@ -1438,7 +1476,7 @@ input[type="checkbox"]:focus-visible {
 </section>
 
 <div class="row-tips"><button type="button" class="help-toggle" aria-expanded="false">ⓘ Tips for every row</button></div>
-<div class="section-help" style="margin:0 0 18px" hidden>On any row: <b>⇄</b> moves it to another list, <b>🗒 Add note</b> adds a detail or link, <b>×</b> deletes it (you get a few seconds to Undo). Press <b>Enter</b> to jump to the next row.</div>
+<div class="section-help" style="margin:0 0 18px" hidden>On any row: <b>⚑ Hard?</b> marks a client or legal deadline (it goes to the top of its day), <b>＋ Source</b> notes where it came from, <b>⇄</b> moves it to another list, <b>🗒 Add note</b> adds a detail or link, <b>×</b> deletes it (you get a few seconds to Undo). Press <b>Enter</b> to jump to the next row.</div>
 
 <section class="history">
   <details>
@@ -1467,6 +1505,7 @@ input[type="checkbox"]:focus-visible {
 
 <div class="toast" id="toast" role="status" aria-live="polite">
   <span id="toastMsg"></span>
+  <span id="toastActions" class="toast-actions"></span>
   <button type="button" id="toastUndo">Undo</button>
   <button type="button" class="toast-x" id="toastX" aria-label="Close">×</button>
 </div>
@@ -1492,11 +1531,47 @@ let data = {};
 const openNotes = new Set();                        // tasks whose note box was just opened
 
 const listNames = { finish: "Tasks", follow: "Needs follow-up", waiting: "Waiting for", recurring: "Recurring" };
+const sourceOptions = [["", "＋ Source"], ["email", "📧 Email"], ["chat", "💬 Chat"], ["meeting", "👥 Meeting"], ["leader", "⭐ Leader"]];
+
+// today plus a number of working days (Monday to Friday)
+function addWorkdays(n) {
+  const d = new Date();
+  while (n > 0) {
+    d.setDate(d.getDate() + 1);
+    if (d.getDay() !== 0 && d.getDay() !== 6) n--;
+  }
+  return ymd(d);
+}
+
+// put an item into a list (first empty row, else a new row) and show it
+function placeItem(toId, item) {
+  const empty = data[toId].findIndex(i => !i.text || !i.text.trim());
+  if (empty >= 0) data[toId][empty] = item; else data[toId].push(item);
+  data[toId] = sortByDate(data[toId]);
+  render();
+  save();
+  jumpToRow(toId, data[toId].indexOf(item), "nearest");
+}
+
+// after ticking: create a follow-up in a few working days
+function addFollowUp(from, days) {
+  const snap = snapshot();
+  const fu = {
+    ...blankItem(),
+    text: from.text.trim(),
+    who: from.who || "",
+    date: addWorkdays(days),
+    created: ymd(new Date()),
+    src: from.src || ""
+  };
+  placeItem("follow", fu);
+  toast("Follow-up added for " + dayFirst(parseYmd(fu.date), "short", false), snap);
+}
 
 /* ---------- DATA ---------- */
 
 function blankItem() {
-  return { text: "", who: "", checked: false, date: "", received: false, carried: false, repeat: 7, created: "", doneOn: "", note: "" };
+  return { text: "", who: "", checked: false, date: "", received: false, carried: false, repeat: 7, created: "", doneOn: "", note: "", hard: false, src: "" };
 }
 
 function blankData() {
@@ -1567,7 +1642,7 @@ function sortByDate(list) {
   const has = i => i.text && i.text.trim();
   const dated = list
     .filter(i => i.date && has(i))
-    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (b.hard ? 1 : 0) - (a.hard ? 1 : 0)));
   const undated = list.filter(i => !i.date && has(i));
   const empty = list.filter(i => !has(i));
   return [...dated, ...undated, ...empty];
@@ -1731,6 +1806,17 @@ function buildMeta(id, config, item, onDateChange, opts) {
     meta.append(btn);
   }
 
+  // hard (client / legal) deadline
+  if (item.date) {
+    const hard = document.createElement("button");
+    hard.type = "button";
+    hard.className = "hard-btn" + (item.hard ? " on" : "");
+    hard.textContent = item.hard ? "⚑ HARD DEADLINE" : "⚑ Hard?";
+    hard.title = item.hard ? "Click to make it a normal date" : "Mark as a hard client or legal deadline";
+    hard.onclick = () => { item.hard = !item.hard; onDateChange(item.date); };
+    meta.append(hard);
+  }
+
   // waiting item past its date: one click turns it into a follow-up
   if (opts.onChase && id === "waiting" && isOverdue(item)) {
     const chase = document.createElement("button");
@@ -1748,6 +1834,24 @@ function buildMeta(id, config, item, onDateChange, opts) {
     tag.textContent = "· ↩ carried over";
     meta.append(tag);
   }
+
+  const srcSel = document.createElement("select");
+  srcSel.className = "src-chip" + (item.src ? " set" : "");
+  srcSel.title = "Where did this come from?";
+  srcSel.setAttribute("aria-label", "Source");
+  sourceOptions.forEach(([v, label]) => {
+    const o = document.createElement("option");
+    o.value = v;
+    o.textContent = label;
+    srcSel.appendChild(o);
+  });
+  srcSel.value = item.src || "";
+  srcSel.addEventListener("change", () => {
+    item.src = srcSel.value;
+    srcSel.classList.toggle("set", !!item.src);
+    save();
+  });
+  meta.append(srcSel);
 
   const noteBtn = document.createElement("button");
   noteBtn.type = "button";
@@ -1840,9 +1944,19 @@ function restoreSnapshot(s) {
 
 let toastTimer = null, toastSnap = null;
 
-function toast(msg, snap, ms) {
+function toast(msg, snap, ms, actions) {
   const el = document.getElementById("toast");
   document.getElementById("toastMsg").textContent = msg;
+  const acts = document.getElementById("toastActions");
+  acts.innerHTML = "";
+  (actions || []).forEach(a => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "toast-act";
+    b.textContent = a.label;
+    b.onclick = () => { hideToast(); a.fn(); };
+    acts.appendChild(b);
+  });
   toastSnap = snap || null;
   document.getElementById("toastUndo").hidden = !snap;
   el.classList.add("show");
@@ -1888,7 +2002,9 @@ function moveItem(fromId, index, toId, opts) {
     who: sections[toId].who ? (item.who || "") : "",
     date: opts.date !== undefined ? opts.date : (item.date || ""),
     created: item.created || today,
-    note: item.note || ""
+    note: item.note || "",
+    hard: !!item.hard,
+    src: item.src || ""
   };
   if (toId === "recurring") {
     moved.repeat = 7;
@@ -1943,7 +2059,8 @@ function render() {
       const row = document.createElement("div");
       row.className = "task-row"
         + (config.tick && item.checked ? " done" : "")
-        + (config.date && isOverdue(item) ? " overdue" : "");
+        + (config.date && isOverdue(item) ? " overdue" : "")
+        + (item.hard && !item.checked && !item.received ? " hard" : "");
       row.id = "row-" + id + "-" + index;
 
       if (config.tick) {
@@ -1969,6 +2086,13 @@ function render() {
           }
           render();
           save();
+          // just finished a task or a follow-up: offer to book the next follow-up
+          if (item.checked && (id === "finish" || id === "follow") && item.text && item.text.trim()) {
+            toast("Done ✓ Follow up in", null, 10000, [2, 3, 5].map(n => ({
+              label: n + " work days",
+              fn: () => addFollowUp(item, n)
+            })));
+          }
         });
 
         row.appendChild(check);
@@ -2208,6 +2332,7 @@ function datedItems() {
           id,
           text: item.text,
           who: item.who || "",
+          hard: !!item.hard,
           // a ticked recurring task's date is its next turn, so it shows as open
           checked: id === "recurring" ? false : !!(item.checked || item.received),
           overdue: isOverdue(item)
@@ -2284,7 +2409,7 @@ function renderCalendar() {
       chip.className = "cal-chip"
         + (it.checked ? " done" : "")
         + (it.overdue ? " overdue" : "");
-      chip.textContent = it.text;
+      chip.textContent = (it.hard ? "⚑ " : "") + it.text;
       cell.appendChild(chip);
     });
 
@@ -2335,7 +2460,7 @@ function renderCalendar() {
       const li = document.createElement("li");
       if (it.checked) li.className = "done";
       else if (it.overdue) li.className = "overdue";
-      li.textContent = it.text;
+      li.textContent = (it.hard ? "⚑ " : "") + it.text;
 
       const where = document.createElement("span");
       where.className = "where";
@@ -2447,6 +2572,12 @@ function renderIncoming() {
       const tx = document.createElement("span");
       tx.className = "incoming-item-text";
       tx.textContent = item.text;
+      if (item.hard) {
+        const hb = document.createElement("span");
+        hb.className = "incoming-hard";
+        hb.textContent = "⚑ HARD ";
+        tx.prepend(hb);
+      }
       if (item.who) {
         const w = document.createElement("span");
         w.className = "incoming-item-who";
@@ -2490,7 +2621,7 @@ function renderIncoming() {
 // keep only what History needs for one day: filled rows, short fields, that day's note
 function compactTracker(t, dayKey) {
   const out = {};
-  const keep = ["text", "who", "date", "checked", "received", "repeat", "mday", "created", "doneOn", "note"];
+  const keep = ["text", "who", "date", "checked", "received", "repeat", "mday", "created", "doneOn", "note", "hard", "src"];
   ["finish", "follow", "waiting", "recurring", "newtasks", "tomorrow"].forEach(id => {
     if (!Array.isArray(t && t[id])) return;
     const rows = t[id]
@@ -2980,6 +3111,8 @@ function finishDay(forDay) {
     date: i.date || "",
     created: i.created || "",
     note: i.note || "",
+    hard: !!i.hard,
+    src: i.src || "",
     carried: true
   });
 
@@ -3051,7 +3184,7 @@ function daySummaryText() {
   const has = i => i.text && i.text.trim();
   const short = k => dayFirst(parseYmd(k), "short", false, false);
   const who = i => (i.who && i.who.trim()) ? i.who.trim() + ": " : "";
-  const when = (i, word) => i.date ? " (" + word + " " + short(i.date) + (isOverdue(i) ? ", overdue" : "") + ")" : "";
+  const when = (i, word) => i.date ? " (" + (i.hard ? "HARD deadline" : word) + " " + short(i.date) + (isOverdue(i) ? ", overdue" : "") + ")" : "";
   const L = ["Daily update — " + dayFirst(new Date(), "long")];
   const block = (title, arr) => {
     if (!arr.length) return;
@@ -3193,6 +3326,37 @@ function renderSearch() {
 }
 
 document.getElementById("searchBox").addEventListener("input", renderSearch);
+
+/* ---------- QUICK ADD ---------- */
+(function setupQuickAdd() {
+  const box = document.getElementById("qaText");
+  const list = document.getElementById("qaList");
+  const src = document.getElementById("qaSrc");
+  sourceOptions.forEach(([v, label]) => {
+    const o = document.createElement("option");
+    o.value = v;
+    o.textContent = v ? label : "Source…";
+    src.appendChild(o);
+  });
+  const add = () => {
+    let text = box.value.trim();
+    if (!text) return;
+    const to = list.value;
+    let who = "";
+    // "Elliot: payroll approval" puts Elliot in Who/What (Follow-up and Waiting for)
+    const m = text.match(/^([^:]{1,30}):\s*(.+)$/);
+    if (m && sections[to].who) { who = m[1].trim(); text = m[2].trim(); }
+    const snap = snapshot();
+    const item = { ...blankItem(), text, who, created: ymd(new Date()), src: src.value };
+    placeItem(to, item);
+    box.value = "";
+    src.value = "";
+    box.focus();
+    toast("Added to " + listNames[to], snap);
+  };
+  box.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); add(); } });
+  document.getElementById("qaBtn").addEventListener("click", add);
+})();
 document.getElementById("searchBox").addEventListener("keydown", (e) => {
   if (e.key === "Escape") { e.target.value = ""; renderSearch(); }
 });
