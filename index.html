@@ -1691,9 +1691,9 @@ function render() {
         const who = document.createElement("input");
         who.type = "text";
         who.className = "who";
-        who.placeholder = "Who?";
+        who.placeholder = "Who/What?";
         who.value = item.who || "";
-        who.setAttribute("aria-label", "Who");
+        who.setAttribute("aria-label", "Who or what");
 
         who.addEventListener("input", () => {
           item.who = who.value;
