@@ -1403,7 +1403,7 @@ body.easy-read .rows { gap: 11px; }
 </style>
 </head>
 
-<body>
+<body class="easy-read">
 <main>
 
 <header>
@@ -1446,7 +1446,6 @@ body.easy-read .rows { gap: 11px; }
       <span class="wc-time" id="wcTime"></span>
     </div>
     <div class="wc-diff" id="wcDiff"></div>
-    <button type="button" class="easy-btn" id="easyBtn" aria-pressed="false" title="Larger text, more spacing, no capitals, softer background">Aa Easy reading</button>
     <div id="saved"></div>
   </div>
 </header>
@@ -1638,10 +1637,6 @@ body.easy-read .rows { gap: 11px; }
 <section class="settings" id="settingsPanel" hidden>
   <div class="section-title">⚙ Settings</div>
   <div class="dc-help" style="margin:-6px 0 4px">Saved in this planner and included in your backup.</div>
-
-  <div class="set-row">
-    <label class="set-check"><input type="checkbox" id="setEasy"> <span><b>Aa Easy reading</b>: larger text, more space between letters and lines, no capitals, softer cream background. Helpful for dyslexia or tired eyes.</span></label>
-  </div>
 
   <div class="set-row">
     <label class="set-check"><input type="checkbox" id="setQuotes"> Show the funny quote and sign-off at the top</label>
@@ -1954,11 +1949,7 @@ async function enableAlerts() {
 /* ---------- SETTINGS PANEL ---------- */
 function applyQuotes() {
   document.body.classList.toggle("no-quotes", !S().quotes);
-  document.body.classList.toggle("easy-read", !!S().easy);
-  const eb = document.getElementById("easyBtn");
-  if (eb) eb.setAttribute("aria-pressed", String(!!S().easy));
-  const ec = document.getElementById("setEasy");
-  if (ec) ec.checked = !!S().easy;
+  // the easy-reading look is the planner's only look
 }
 
 function renderSettings() {
@@ -2011,9 +2002,7 @@ function renderSettings() {
     if (!panel.hidden) { renderSettings(); panel.scrollIntoView({ behavior: "smooth", block: "start" }); }
   });
   document.getElementById("setQuotes").addEventListener("change", (e) => { S().quotes = e.target.checked; applyQuotes(); save(); });
-  const setEasy = (on) => { S().easy = on; applyQuotes(); save(); };
-  document.getElementById("setEasy").addEventListener("change", (e) => setEasy(e.target.checked));
-  document.getElementById("easyBtn").addEventListener("click", () => setEasy(!S().easy));
+
   ["fu1", "fu2", "fu3"].forEach((id, i) => document.getElementById(id).addEventListener("change", (e) => {
     const n = Math.max(1, Math.min(90, parseInt(e.target.value, 10) || settingDefaults.fuDays[i]));
     S().fuDays[i] = n;
