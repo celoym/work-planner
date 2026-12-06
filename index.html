@@ -1083,6 +1083,35 @@ input[type="checkbox"]:focus-visible {
 .finish-btn:hover { background: #d9534a; border-color: #d9534a; }
 .finish-btn:focus-visible { outline: 2px solid #e8635b; outline-offset: 2px; }
 
+/* "How it works" toggles */
+.tasks > section .section-title { display: flex; align-items: center; gap: 10px; }
+.help-toggle {
+  margin-left: auto;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.help-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.help-toggle[aria-expanded="true"] { background: var(--soft); color: var(--accent); border-color: var(--accent); }
+.section-help[hidden] { display: none; }
+.tasks > section .section-help:not([hidden]) {
+  margin: -4px 0 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.row-tips { display: flex; margin: -6px 0 8px; }
+.row-tips .help-toggle { margin-left: 0; }
+
 /* short how-to line under each list title */
 .section-help {
   margin: -6px 0 12px;
@@ -1381,34 +1410,35 @@ input[type="checkbox"]:focus-visible {
 </div>
 
 <section>
-  <div class="section-title">📝 TASKS</div>
-  <div class="section-help">Things <b>you</b> need to do. Tick the circle when it's done. Add a due date and it shows on the calendar and in INCOMING. At <b>Done and Save Day</b>, ticked tasks are cleared and the rest carry over to tomorrow.</div>
+  <div class="section-title">📝 TASKS <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
+  <div class="section-help" hidden>Things <b>you</b> need to do. Tick the circle when it's done. Add a due date and it shows on the calendar and in INCOMING. At <b>Done and Save Day</b>, ticked tasks are cleared and the rest carry over to tomorrow.</div>
   <div class="rows" id="finish"></div>
   <button class="add" onclick="addRow('finish')">+ Add task</button>
 </section>
 
 <section>
-  <div class="section-title">🔔 NEEDS FOLLOW-UP</div>
-  <div class="section-help">Things you need to <b>chase or check on</b>. Put the person or company in Who/What and the date you'll follow up. Tick it once you've followed up. Unticked items carry over.</div>
+  <div class="section-title">🔔 NEEDS FOLLOW-UP <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
+  <div class="section-help" hidden>Things you need to <b>chase or check on</b>. Put the person or company in Who/What and the date you'll follow up. Tick it once you've followed up. Unticked items carry over.</div>
   <div class="rows" id="follow"></div>
   <button class="add" onclick="addRow('follow')">+ Add follow-up</button>
 </section>
 
 <section>
-  <div class="section-title">⏳ WAITING FOR</div>
-  <div class="section-help">Things <b>someone else</b> owes you. Tick <b>Received</b> when it arrives. If the expected date passes, it turns red: press <b>→ Chase it</b> to move it to Needs follow-up.</div>
+  <div class="section-title">⏳ WAITING FOR <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
+  <div class="section-help" hidden>Things <b>someone else</b> owes you. Tick <b>Received</b> when it arrives. If the expected date passes, it turns red: press <b>→ Chase it</b> to move it to Needs follow-up.</div>
   <div class="rows" id="waiting"></div>
   <button class="add" onclick="addRow('waiting')">+ Add waiting item</button>
 </section>
 
 <section>
-  <div class="section-title">🔁 RECURRING TASKS</div>
-  <div class="section-help">Tasks that <b>repeat</b>. Choose how often on the right (daily, weekdays, weekly, monthly on a set day, every 3 months or yearly). Tick it when done and it comes back on its next date. These are never cleared.</div>
+  <div class="section-title">🔁 RECURRING TASKS <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
+  <div class="section-help" hidden>Tasks that <b>repeat</b>. Choose how often on the right (daily, weekdays, weekly, monthly on a set day, every 3 months or yearly). Tick it when done and it comes back on its next date. These are never cleared.</div>
   <div class="rows" id="recurring"></div>
   <button class="add" onclick="addRow('recurring')">+ Add recurring task</button>
 </section>
 
-<div class="section-help" style="margin:-6px 0 18px">On any row: <b>⇄</b> moves it to another list, <b>🗒 Add note</b> adds a detail or link, <b>×</b> deletes it (you get a few seconds to Undo). Press <b>Enter</b> to jump to the next row.</div>
+<div class="row-tips"><button type="button" class="help-toggle" aria-expanded="false">ⓘ Tips for every row</button></div>
+<div class="section-help" style="margin:0 0 18px" hidden>On any row: <b>⇄</b> moves it to another list, <b>🗒 Add note</b> adds a detail or link, <b>×</b> deletes it (you get a few seconds to Undo). Press <b>Enter</b> to jump to the next row.</div>
 
 <section class="history">
   <details>
@@ -4331,6 +4361,20 @@ try {
     navigator.storage.persist().catch(() => {});
   }
 } catch {}
+
+// "How it works" buttons open and close the instructions underneath
+document.querySelectorAll(".help-toggle").forEach(btn => {
+  const holder = btn.closest(".section-title, .row-tips");
+  const box = holder && holder.nextElementSibling;
+  if (!box || !box.classList.contains("section-help")) return;
+  btn.addEventListener("click", () => {
+    const open = box.hidden;
+    box.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    btn.textContent = open ? "✕ Close" : btn.dataset.label;
+  });
+  btn.dataset.label = btn.textContent;
+});
 
 buildColumnLabels();
 try { tidyArchive(); } catch {}
