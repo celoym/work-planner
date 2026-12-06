@@ -773,6 +773,26 @@ input[type="checkbox"]:focus-visible {
   border-radius: 5px;
 }
 
+/* coloured "time left" pills */
+.due-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.p-overdue { background: #fbd5d5; color: #c0392b; }
+.p-urgent  { background: #fde2cf; color: #b8540f; }
+.p-soon    { background: #fde4e4; color: #d64545; }
+.p-near    { background: #fdebdc; color: #a0622d; }
+.p-later   { background: #e3efe9; color: #4f7a6b; }
+.p-done    { background: #eef1f1; color: #7b8688; }
+.incoming-day-head .due-pill { align-self: center; }
+.pill-btn { border: 0; font-family: inherit; cursor: pointer; font-weight: 700; font-size: 12px; padding: 4px 10px; }
+.pill-btn:hover { filter: brightness(.96); }
+
 /* INCOMING cards: due-date line */
 .incoming-meta { display: block; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
 .incoming-meta.today { color: var(--accent); font-weight: 700; }
@@ -1263,8 +1283,8 @@ function load() {
     }
   }
 
-  data.finish = sortByDate(data.finish);
   refreshRecurring();
+  sortAll(data);
 }
 
 // recurring tasks that are ticked come back once their next due date arrives
@@ -1274,16 +1294,26 @@ function refreshRecurring() {
   (data.recurring || []).forEach(i => {
     if (i.checked && i.date && i.date <= today) { i.checked = false; changed = true; }
   });
+  if (changed && Array.isArray(data.recurring)) data.recurring = sortByDate(data.recurring);
   return changed;
 }
 
-// dated items first (earliest due date on top); undated items keep their order
+// closest date on top, then undated items, then empty rows (same-date items keep their order)
 function sortByDate(list) {
+  const has = i => i.text && i.text.trim();
   const dated = list
-    .filter(i => i.date)
+    .filter(i => i.date && has(i))
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-  const undated = list.filter(i => !i.date);
-  return [...dated, ...undated];
+  const undated = list.filter(i => !i.date && has(i));
+  const empty = list.filter(i => !has(i));
+  return [...dated, ...undated, ...empty];
+}
+
+// sort every section that has dates
+function sortAll(d) {
+  ["finish", "follow", "waiting", "recurring"].forEach(id => {
+    if (Array.isArray(d[id])) d[id] = sortByDate(d[id]);
+  });
 }
 
 // has a date in the past, has text, and is not ticked
@@ -1347,6 +1377,37 @@ function dateStatus(key) {
   return { text: "In " + diff + " days", cls: "" };
 }
 
+// coloured pill for how long is left: red = overdue/today/tomorrow, orange = this week, peach = next week, green = later
+function duePill(key, prefix, tag) {
+  const today = parseYmd(ymd(new Date()));
+  const diff = Math.round((parseYmd(key) - today) / 86400000);
+  const pill = document.createElement(tag || "span");
+  pill.className = "due-pill";
+  let short, inside, cls;
+  if (diff < 0) {
+    short = "Overdue " + (-diff) + (diff === -1 ? " day" : " days");
+    inside = "overdue " + (-diff) + (diff === -1 ? " day" : " days");
+    cls = "p-overdue";
+  } else if (diff === 0) {
+    short = "Today"; inside = "today"; cls = "p-soon";
+  } else if (diff === 1) {
+    short = "Tomorrow"; inside = "tomorrow"; cls = "p-soon";
+  } else {
+    short = diff + " days"; inside = "in " + diff + " days";
+    cls = diff <= 7 ? "p-urgent" : diff <= 14 ? "p-near" : "p-later";
+  }
+  pill.textContent = prefix ? prefix + " (" + inside + ")" : short;
+  pill.classList.add(cls);
+  return pill;
+}
+
+function donePill(text, tag) {
+  const pill = document.createElement(tag || "span");
+  pill.className = "due-pill p-done";
+  pill.textContent = text;
+  return pill;
+}
+
 function openPicker(input) {
   try {
     if (typeof input.showPicker === "function") { input.showPicker(); return; }
@@ -1377,19 +1438,16 @@ function buildMeta(id, config, item, onDateChange) {
   const done = id === "waiting" ? !!item.received : !!item.checked;
 
   if (item.date) {
-    let text = dateLabels[id] + ": " + niceDate(item.date);
-    if (config.repeat && item.checked) {
-      text += " · Done, comes back then";
-    } else if (done) {
-      text += " · Done";
-    } else {
-      const st = dateStatus(item.date);
-      text += " · " + st.text;
-      if (st.cls) meta.classList.add(st.cls);
-    }
-    btn.textContent = text;
-    btn.title = "Change date";
-    meta.append(btn);
+    // the whole line is one coloured pill; click it to change the date
+    const prefix = dateLabels[id] + ": " + niceDate(item.date);
+    const pill = (config.repeat && item.checked) ? donePill(prefix + " (done, comes back then)", "button")
+      : done ? donePill(prefix + " (done)", "button")
+      : duePill(item.date, prefix, "button");
+    pill.type = "button";
+    pill.classList.add("pill-btn");
+    pill.title = "Change date";
+    pill.onclick = () => openPicker(date);
+    meta.append(pill);
 
     if (!config.repeat) {
       const clear = document.createElement("button");
@@ -1448,6 +1506,7 @@ function render() {
             } else {
               item.doneOn = "";
             }
+            data[id] = sortByDate(data[id]);
           }
           render();
           save();
@@ -1476,7 +1535,7 @@ function render() {
 
       const setDate = (value) => {
         item.date = value;
-        if (id === "finish") data.finish = sortByDate(data.finish);
+        data[id] = sortByDate(data[id]);
         render();
         save();
       };
@@ -1816,9 +1875,7 @@ function renderIncoming() {
     const dd = parseYmd(day.date);
     dateEl.textContent = dayFirst(dd, "short", dd.getFullYear() !== new Date().getFullYear());
 
-    const when = document.createElement("span");
-    when.className = "incoming-day-when" + (st.cls ? " " + st.cls : "");
-    when.textContent = st.text;
+    const when = duePill(day.date);
 
     const count = document.createElement("span");
     count.className = "incoming-day-count";
@@ -2205,7 +2262,7 @@ document.getElementById("importFile").addEventListener("change", (e) => {
         ? { ...tracker.notes } : {};
 
       data = restored;
-      data.finish = sortByDate(data.finish);
+      sortAll(data);
       render();
       save();
       renderHistory();
@@ -2260,7 +2317,7 @@ function finishDay(forDay) {
     notes: data.notes || {}
   };
 
-  fresh.finish = sortByDate(fresh.finish);
+  sortAll(fresh);
 
   // pad each section back up to its minimum number of rows
   for (const [id, config] of Object.entries(sections)) {
