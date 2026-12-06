@@ -1115,6 +1115,20 @@ input[type="checkbox"]:focus-visible {
 @media (max-width: 560px) {
   .rows .task-row input[type="text"].who { flex: 0 0 90px; width: 90px; }
 }
+/* each task section sits in its own soft box */
+.tasks > section {
+  background: #f8faf9;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px 18px;
+  margin: 0 0 18px;
+}
+.tasks > section .section-title { margin-top: 0; }
+.tasks > section .add { background: #fff; }
+.task-row:not(.overdue) { background: #fff; }
+@media (max-width: 560px) {
+  .tasks > section { padding: 14px 12px 14px; border-radius: 12px; }
+}
 </style>
 </head>
 
