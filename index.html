@@ -1326,6 +1326,18 @@ body.easy-read .who-measure { font-size: 15px; }
 .editable:hover { outline-color: var(--line); }
 .editable:focus { outline: 2px solid var(--accent); }
 
+/* calendar day list: tick or click to edit */
+.cal-day li.cal-li { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; border-radius: 8px; padding: 5px 6px; margin: 0 -6px; }
+.cal-day li.cal-li:hover { background: var(--soft); }
+.cal-day li.cal-li input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; }
+.cal-li-text { flex: 1; min-width: 0; }
+.cal-day li.cal-li.done { text-decoration: none; }
+.cal-day li.cal-li.done .cal-li-text { text-decoration: line-through; color: #9aa3a5; }
+.cal-li-edit { color: var(--muted); opacity: 0; font-size: 14px; transition: opacity .15s; }
+.cal-day li.cal-li:hover .cal-li-edit { opacity: 1; color: var(--accent); }
+body.cal-big .cal-big-slot .cal-chip { cursor: pointer; }
+body.cal-big .cal-big-slot .cal-chip:hover { outline: 1px solid var(--accent); }
+
 /* phone: lists first, calendar and tools after */
 @media (max-width: 900px) {
   .layout > .tasks { order: 1; }
@@ -2032,7 +2044,7 @@ try {
   <div class="status" id="status">
     Changes save automatically in this browser. "Done and Save Day" clears ticked items, keeps the rest, and saves the day to Past Tasks.
   </div>
-  <div class="version" title="Check this matches the newest copy you were sent">Version: 6 Dec 2026 (c)</div>
+  <div class="version" title="Check this matches the newest copy you were sent">Version: 6 Dec 2026 (d)</div>
 </div>
 
 <div class="card-modal" id="cardModal" hidden>
@@ -3862,11 +3874,12 @@ let noteDate = null, noteObj = null;
 function datedItems() {
   const map = {};
   for (const id of Object.keys(calSections)) {
-    (data[id] || []).forEach(item => {
+    (data[id] || []).forEach((item, idx) => {
       if (item.date && item.text && item.text.trim()) {
         if (!map[item.date]) map[item.date] = [];
         map[item.date].push({
           id,
+          ref: { id, index: idx, item },
           text: item.text,
           who: item.who || "",
           hard: !!item.hard,
@@ -3884,7 +3897,7 @@ function datedItems() {
     stepsOf(it).forEach(st => {
       if (!st.date || !st.text || !st.text.trim()) return;
       (map[st.date] = map[st.date] || []).push({
-        id: "step", text: "☑ " + st.text, who: it.text, checked: !!st.done,
+        id: "step", step: st, text: "☑ " + st.text, who: it.text, checked: !!st.done,
         overdue: !st.done && st.date < todayKey, parent: { id: sid, index: idx }
       });
     });
@@ -3959,6 +3972,11 @@ function renderCalendar() {
         + (it.checked ? " done" : "")
         + (it.overdue ? " overdue" : "");
       chip.textContent = (it.hard ? "⚑ " : "") + it.text;
+      const cref = it.parent || it.ref;
+      if (cref) {
+        chip.title = "Open to edit";
+        chip.addEventListener("click", (e) => { e.stopPropagation(); openCard(cref.id, cref.index); });
+      }
       cell.appendChild(chip);
     });
 
@@ -4007,16 +4025,48 @@ function renderCalendar() {
     const ul = document.createElement("ul");
     list.forEach(it => {
       const li = document.createElement("li");
-      if (it.checked) li.className = "done";
-      else if (it.overdue) li.className = "overdue";
-      li.textContent = (it.hard ? "⚑ " : "") + it.text;
+      li.className = "cal-li" + (it.checked ? " done" : it.overdue ? " overdue" : "");
+      const ref = it.parent || it.ref;
 
+      // tick it done right here (recurring tasks are ticked in their own list)
+      if (it.id !== "recurring") {
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!it.checked;
+        cb.setAttribute("aria-label", "Mark done");
+        cb.addEventListener("click", (e) => e.stopPropagation());
+        cb.addEventListener("change", () => {
+          const today = ymd(new Date());
+          if (it.step) { it.step.done = cb.checked; it.step.doneOn = cb.checked ? today : ""; }
+          else if (it.ref) {
+            const item = it.ref.item;
+            if (it.id === "waiting") item.received = cb.checked; else item.checked = cb.checked;
+            item.doneOn = cb.checked ? today : "";
+          }
+          render();
+          save();
+        });
+        li.appendChild(cb);
+      }
+
+      const txt = document.createElement("span");
+      txt.className = "cal-li-text";
+      txt.textContent = (it.hard ? "⚑ " : "") + it.text;
       const where = document.createElement("span");
       where.className = "where";
       where.textContent = (calSections[it.id] || "☑ Step of") + (it.who ? " · " + it.who : "");
-      li.appendChild(where);
-      if (it.parent) { li.classList.add("step-li"); li.title = "Open card"; li.onclick = () => openCard(it.parent.id, it.parent.index); }
+      txt.appendChild(where);
+      li.appendChild(txt);
 
+      if (ref) {
+        li.title = "Click to open and edit";
+        li.addEventListener("click", () => openCard(ref.id, ref.index));
+        const ed = document.createElement("span");
+        ed.className = "cal-li-edit";
+        ed.textContent = "✎";
+        ed.setAttribute("aria-hidden", "true");
+        li.appendChild(ed);
+      }
       ul.appendChild(li);
     });
     panel.appendChild(ul);
