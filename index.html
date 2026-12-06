@@ -6,7 +6,7 @@
 <title>Daily Work Planner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 :root {
@@ -26,7 +26,7 @@ body {
   padding: 28px 16px 50px;
   background: var(--bg);
   color: var(--ink);
-  font-family: "Nunito Sans", Arial, sans-serif;
+  font-family: "Open Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
   overflow-wrap: anywhere;
   -webkit-text-size-adjust: 100%;
 }
@@ -103,7 +103,7 @@ header {
   flex: 1 1 auto;
   min-width: 0;
   font-size: 14px;
-  font-style: italic;
+  font-style: normal;
   color: var(--muted);
   line-height: 1.45;
   transition: opacity .2s;
@@ -118,7 +118,7 @@ header {
   background: transparent;
   font: inherit;
   font-size: 14px;
-  font-style: italic;
+  font-style: normal;
   padding: 2px 0;
   color: var(--ink);
 }
@@ -1200,6 +1200,52 @@ body.no-quotes .quote, body.no-quotes #signoffText { display: none; }
 .alert-item .alert-time { margin-left: auto; font-size: 11px; color: #a07a45; white-space: nowrap; }
 .alert-item button { border: 0; background: transparent; color: #a07a45; cursor: pointer; font-size: 15px; }
 
+/* capitals are a style (so Easy reading can turn them off) */
+h1, .tagline, .incoming-title, .section-title, .col-labels, .sr-group, .hard-btn.on, .incoming-hard { text-transform: uppercase; }
+body { line-height: 1.5; }
+
+.easy-btn { margin-top: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.easy-btn:hover { border-color: var(--accent); color: var(--accent); }
+.easy-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ---------- EASY READING ---------- */
+body.easy-read {
+  --ink: #2b2b2b;
+  --muted: #5f6669;
+  --paper: #fffdf6;
+  --bg: #f6f1e4;
+  --soft: #f1ede0;
+  --line: #e4dccb;
+  letter-spacing: .03em;
+  word-spacing: .12em;
+  line-height: 1.65;
+}
+body.easy-read h1, body.easy-read .tagline, body.easy-read .incoming-title, body.easy-read .section-title,
+body.easy-read .col-labels, body.easy-read .sr-group, body.easy-read .hard-btn.on, body.easy-read .incoming-hard { text-transform: none; letter-spacing: .02em; }
+body.easy-read .task-row:not(.overdue), body.easy-read .incoming-day, body.easy-read .cal-cell, body.easy-read .tasks > section .add,
+body.easy-read .search input, body.easy-read .quick-add input, body.easy-read .tasks > section.settings { background: #fffdf6; }
+body.easy-read .tasks > section { background: #faf6ea; }
+body.easy-read .task-row { min-height: 50px; padding: 9px 12px; }
+body.easy-read .task-row input[type="text"] { font-size: 16px; }
+body.easy-read .task-row input[type="text"].who { font-size: 15px; }
+body.easy-read .task-meta { font-size: 13.5px; gap: 8px; }
+body.easy-read .due-pill, body.easy-read .pill-btn { font-size: 13px; padding: 5px 10px; }
+body.easy-read .hard-btn, body.easy-read .src-chip, body.easy-read .dep-chip, body.easy-read .warn-sel, body.easy-read .chase-count,
+body.easy-read .list-tag, body.easy-read .carried, body.easy-read .chase-btn { font-size: 13px; }
+body.easy-read .task-note { font-size: 14.5px; }
+body.easy-read .section-title { font-size: 17px; }
+body.easy-read .section-help, body.easy-read .ov-help, body.easy-read .dc-help, body.easy-read .cal-hint { font-size: 14.5px; }
+body.easy-read .help-toggle { font-size: 13px; }
+body.easy-read .incoming-item-text { font-size: 15px; }
+body.easy-read .incoming-day-date { font-size: 15px; }
+body.easy-read .incoming-day { flex-basis: 260px; }
+body.easy-read .received { font-size: 13px; }
+body.easy-read .cal-day li, body.easy-read .hist-body ul, body.easy-read .sr-item { font-size: 15px; }
+body.easy-read .personal .quote-text { font-size: 17px; }
+body.easy-read .toast { font-size: 15px; }
+body.easy-read .alert-item { font-size: 15px; }
+body.easy-read .rows { gap: 11px; }
+
 /* phone: lists first, calendar and tools after */
 @media (max-width: 900px) {
   .layout > .tasks { order: 1; }
@@ -1362,8 +1408,8 @@ body.no-quotes .quote, body.no-quotes #signoffText { display: none; }
 
 <header>
   <div>
-    <h1>DAILY WORK PLANNER</h1>
-    <div class="tagline">CAPTURE IT. TRACK IT. CLOSE IT.</div>
+    <h1>Daily Work Planner</h1>
+    <div class="tagline">Capture it. Track it. Close it.</div>
 
     <div class="personal">
       <div class="quote">
@@ -1400,13 +1446,14 @@ body.no-quotes .quote, body.no-quotes #signoffText { display: none; }
       <span class="wc-time" id="wcTime"></span>
     </div>
     <div class="wc-diff" id="wcDiff"></div>
+    <button type="button" class="easy-btn" id="easyBtn" aria-pressed="false" title="Larger text, more spacing, no capitals, softer background">Aa Easy reading</button>
     <div id="saved"></div>
   </div>
 </header>
 
 <section class="incoming">
   <div class="incoming-head">
-    <span class="incoming-title">INCOMING</span>
+    <span class="incoming-title">Incoming</span>
     <span class="incoming-sub">Next 60 days</span>
   </div>
   <div class="incoming-track" id="incomingTrack"></div>
@@ -1435,7 +1482,7 @@ body.no-quotes .quote, body.no-quotes #signoffText { display: none; }
 
 <aside class="cal-side">
   <section>
-    <div class="section-title">📅 CALENDAR</div>
+    <div class="section-title">📅 Calendar</div>
     <div class="cal-nav">
       <button type="button" onclick="calStep(-1)" aria-label="Previous month">‹</button>
       <div class="cal-title" id="calTitle"></div>
@@ -1533,34 +1580,34 @@ body.no-quotes .quote, body.no-quotes #signoffText { display: none; }
 </div>
 
 <section class="overdue-box" id="overdueBox" hidden>
-  <div class="section-title">⚠️ OVERDUE <span class="ov-count" id="overdueCount"></span></div>
+  <div class="section-title">⚠️ Overdue <span class="ov-count" id="overdueCount"></span></div>
   <div class="ov-help">Past their date and not done, from every list. Tick it, change the date, or chase it.</div>
   <div class="rows" id="overdueRows"></div>
 </section>
 
 <section>
-  <div class="section-title">📝 TASKS <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
+  <div class="section-title">📝 Tasks <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
   <div class="section-help" hidden>Things <b>you</b> need to do. Tick the circle when it's done. Add a due date and it shows on the calendar and in INCOMING. At <b>Done and Save Day</b>, ticked tasks are cleared and the rest carry over to tomorrow. If a task can't start until something arrives, click the row and use <b>🔗 Waiting on…</b> to link it to a Waiting-for item. When that item is ticked Received, you'll be told the task is ready.</div>
   <div class="rows" id="finish"></div>
   <button class="add" onclick="addRow('finish')">+ Add task</button>
 </section>
 
 <section>
-  <div class="section-title">🔔 NEEDS FOLLOW-UP <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
+  <div class="section-title">🔔 Needs follow-up <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
   <div class="section-help" hidden>Things you need to <b>chase or check on</b>. Put the person or company in Who/What and the date you'll follow up. Tick it once you've followed up and you can book the next chase in one click. The planner counts the chases (<b>↻ 2nd chase</b>, then red from the 3rd). Unticked items carry over.</div>
   <div class="rows" id="follow"></div>
   <button class="add" onclick="addRow('follow')">+ Add follow-up</button>
 </section>
 
 <section>
-  <div class="section-title">⏳ WAITING FOR <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
+  <div class="section-title">⏳ Waiting for <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
   <div class="section-help" hidden>Things <b>someone else</b> owes you. Tick <b>Received</b> when it arrives. If the expected date passes, it turns red: press <b>→ Chase it</b> to move it to Needs follow-up.</div>
   <div class="rows" id="waiting"></div>
   <button class="add" onclick="addRow('waiting')">+ Add waiting item</button>
 </section>
 
 <section>
-  <div class="section-title">🔁 RECURRING TASKS <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
+  <div class="section-title">🔁 Recurring tasks <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
   <div class="section-help" hidden>Tasks that <b>repeat</b>. Choose how often on the right (daily, weekdays, weekly, monthly on a set day, every 3 months or yearly). Tick it when done and it comes back on its next date. These are never cleared.</div>
   <div class="rows" id="recurring"></div>
   <button class="add" onclick="addRow('recurring')">+ Add recurring task</button>
@@ -1571,7 +1618,7 @@ body.no-quotes .quote, body.no-quotes #signoffText { display: none; }
 
 <section class="history">
   <details>
-    <summary class="section-title" id="historyTitle">📚 HISTORY</summary>
+    <summary class="section-title" id="historyTitle">📚 History</summary>
     <div id="historyList"></div>
     <div class="hist-storage" id="histStorage"></div>
   </details>
@@ -1589,8 +1636,12 @@ body.no-quotes .quote, body.no-quotes #signoffText { display: none; }
 </div>
 
 <section class="settings" id="settingsPanel" hidden>
-  <div class="section-title">⚙ SETTINGS</div>
+  <div class="section-title">⚙ Settings</div>
   <div class="dc-help" style="margin:-6px 0 4px">Saved in this planner and included in your backup.</div>
+
+  <div class="set-row">
+    <label class="set-check"><input type="checkbox" id="setEasy"> <span><b>Aa Easy reading</b>: larger text, more space between letters and lines, no capitals, softer cream background. Helpful for dyslexia or tired eyes.</span></label>
+  </div>
 
   <div class="set-row">
     <label class="set-check"><input type="checkbox" id="setQuotes"> Show the funny quote and sign-off at the top</label>
@@ -1669,7 +1720,7 @@ const listNames = { finish: "Tasks", follow: "Needs follow-up", waiting: "Waitin
 const sourceOptions = [["", "＋ Source"], ["email", "📧 Email"], ["chat", "💬 Chat"], ["meeting", "👥 Meeting"], ["leader", "⭐ Leader"]];
 
 /* ---------- SETTINGS (kept inside the planner data, so they go in the backup) ---------- */
-const settingDefaults = { quotes: true, fuDays: [2, 3, 5], fuMode: "work", holidays: [], alerts: false, alertTime: "09:00", view: "all" };
+const settingDefaults = { easy: false, quotes: true, fuDays: [2, 3, 5], fuMode: "work", holidays: [], alerts: false, alertTime: "09:00", view: "all" };
 
 function S() {
   if (!data.settings || typeof data.settings !== "object") data.settings = {};
@@ -1903,6 +1954,11 @@ async function enableAlerts() {
 /* ---------- SETTINGS PANEL ---------- */
 function applyQuotes() {
   document.body.classList.toggle("no-quotes", !S().quotes);
+  document.body.classList.toggle("easy-read", !!S().easy);
+  const eb = document.getElementById("easyBtn");
+  if (eb) eb.setAttribute("aria-pressed", String(!!S().easy));
+  const ec = document.getElementById("setEasy");
+  if (ec) ec.checked = !!S().easy;
 }
 
 function renderSettings() {
@@ -1955,6 +2011,9 @@ function renderSettings() {
     if (!panel.hidden) { renderSettings(); panel.scrollIntoView({ behavior: "smooth", block: "start" }); }
   });
   document.getElementById("setQuotes").addEventListener("change", (e) => { S().quotes = e.target.checked; applyQuotes(); save(); });
+  const setEasy = (on) => { S().easy = on; applyQuotes(); save(); };
+  document.getElementById("setEasy").addEventListener("change", (e) => setEasy(e.target.checked));
+  document.getElementById("easyBtn").addEventListener("click", () => setEasy(!S().easy));
   ["fu1", "fu2", "fu3"].forEach((id, i) => document.getElementById(id).addEventListener("change", (e) => {
     const n = Math.max(1, Math.min(90, parseInt(e.target.value, 10) || settingDefaults.fuDays[i]));
     S().fuDays[i] = n;
@@ -2280,7 +2339,7 @@ function buildMeta(id, config, item, onDateChange, opts) {
     const hard = document.createElement("button");
     hard.type = "button";
     hard.className = "hard-btn" + (item.hard ? " on" : " ctl-hide");
-    hard.textContent = item.hard ? "⚑ HARD DEADLINE" + (inWarning(item) ? " · ⏰" : "") : "⚑ Hard?";
+    hard.textContent = item.hard ? "⚑ Hard deadline" + (inWarning(item) ? " · ⏰" : "") : "⚑ Hard?";
     hard.title = item.hard ? "Click to make it a normal date" : "Mark as a hard client or legal deadline";
     hard.onclick = () => { item.hard = !item.hard; onDateChange(item.date); };
     meta.append(hard);
@@ -3152,7 +3211,7 @@ function renderIncoming() {
       if (item.hard) {
         const hb = document.createElement("span");
         hb.className = "incoming-hard";
-        hb.textContent = "⚑ HARD ";
+        hb.textContent = "⚑ Hard ";
         tx.prepend(hb);
       }
       if (item.who) {
@@ -3291,7 +3350,7 @@ function renderHistory() {
     st.classList.toggle("warn", pct >= 70);
   }
 
-  title.textContent = "📚 HISTORY (" + days.length + (days.length === 1 ? " day)" : " days)");
+  title.textContent = "📚 History (" + days.length + (days.length === 1 ? " day)" : " days)");
   list.innerHTML = "";
 
   if (!days.length) {
@@ -3901,13 +3960,13 @@ function renderSearch() {
       });
     });
   });
-  groups.push(["ON THE PLANNER NOW", now]);
+  groups.push(["On the planner now", now]);
 
   const notes = Object.entries(data.notes || {})
     .filter(([, v]) => v && v.toLowerCase().includes(q))
     .sort((a, b) => (a[0] < b[0] ? 1 : -1))
     .map(([k, v]) => ({ icon: "📅", text: v.replace(/\s+/g, " ").slice(0, 90), where: dayFirst(parseYmd(k), "short"), go: () => openNoteDay(k) }));
-  groups.push(["DAY NOTES", notes]);
+  groups.push(["Day notes", notes]);
 
   const past = [];
   getArchive().filter(e => e && e.tracker && e.kind !== "restore-point").reverse().forEach(e => {
@@ -3918,7 +3977,7 @@ function renderSearch() {
       });
     });
   });
-  groups.push(["HISTORY", past]);
+  groups.push(["History", past]);
 
   let total = 0;
   groups.forEach(([title, list]) => {
@@ -4288,7 +4347,7 @@ function buildColumnLabels() {
       bar.appendChild(span);
     };
     if (tick) add("cl-tick", "");
-    add("cl-whowhat", "WHO / WHAT");
+    add("cl-whowhat", "Who / What");
 
     container.parentNode.insertBefore(bar, container);
   });
