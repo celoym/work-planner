@@ -106,6 +106,21 @@ header {
   color: var(--ink);
 }
 .quote-own:focus { outline: 0; border-bottom-color: var(--accent); }
+.quote-laugh {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .15s;
+}
+.quote-laugh:hover { transform: rotate(-12deg) scale(1.1); border-color: var(--accent); }
+.quote-laugh.spin { animation: laugh .4s ease; }
+@keyframes laugh { 0% { transform: rotate(0); } 30% { transform: rotate(-18deg) scale(1.15); } 60% { transform: rotate(14deg) scale(1.1); } 100% { transform: rotate(0); } }
 .quote-modes { display: inline-flex; gap: 2px; flex-shrink: 0; }
 .quote-modes button {
   width: 28px;
@@ -1148,13 +1163,7 @@ input[type="checkbox"]:focus-visible {
       </div>
       <div class="quote">
         <button type="button" class="quote-text" id="quoteText" title="Click for another"></button>
-        <input type="text" id="quoteOwn" class="quote-own" placeholder="Type your own quote or motto..." aria-label="Your own quote" hidden>
-        <span class="quote-modes" role="group" aria-label="Kind of quote">
-          <button type="button" data-mode="inspiring" title="Inspiring" aria-label="Inspiring">✨</button>
-          <button type="button" data-mode="funny" title="Funny" aria-label="Funny">😂</button>
-          <button type="button" data-mode="calm" title="Calm" aria-label="Calm">🌿</button>
-          <button type="button" data-mode="own" title="My own" aria-label="My own">✏️</button>
-        </span>
+        <button type="button" class="quote-laugh" id="quoteLaugh" title="Another one" aria-label="Show another quote">😂</button>
       </div>
     </div>
   </div>
@@ -2764,71 +2773,47 @@ function buildColumnLabels() {
 
 // ---------- PERSONAL: random greeting + name, random quote ----------
 const quotes = {
-  inspiring: [
-    "Small things done well are how big things get done.",
-    "You don't have to see the whole staircase. Just tick the next box.",
-    "Calm is a skill, and you're practising it right now.",
-    "Progress loves a list.",
-    "One clear step beats ten worried ones.",
-    "The details you catch today are the problems nobody has tomorrow.",
-    "Done is a kind of calm.",
-    "Keep things running smoothly, then let yourself rest.",
-    "Every closed loop gives you room to breathe.",
-    "Steady beats rushed, every single time.",
-    "You're allowed to do one thing at a time.",
-    "Good work is often quiet. It still counts.",
-    "Today's effort is tomorrow's easy morning.",
-    "Clarity first, speed second.",
-    "Very little slips past a person with a plan.",
-    "Start where you are. Use what's on the list.",
-    "The best follow-up is the one you actually send.",
-    "You've made it through every hard day so far.",
-    "Being organised isn't luck. It's a habit, and you have it.",
-    "A finished task is a gift to your future self."
-  ],
   funny: [
-    "Coffee first. Spreadsheets second. People third.",
-    "I'm not ignoring your email. I'm letting it marinate.",
-    "My to-do list has its own to-do list.",
-    "Per my last email, I am a delight.",
-    "Plan A: be productive. Plan B: look productive.",
-    "If at first you don't succeed, rename the file FINAL_v2.",
-    "Inbox zero? I've heard lovely things about it. Never been.",
-    "This meeting could have been a sticky note.",
-    "My spirit animal is a well-labelled folder.",
-    "Some people run marathons. I run follow-ups.",
-    "Ctrl+S is my love language.",
-    "Today I will adult. Results may vary.",
-    "Behind every calm admin is a browser with 47 tabs open.",
-    "I don't need a hug. I need everyone to reply to my email.",
-    "Nap time is not on the calendar. Yet.",
-    "Let me check my calendar... ah yes, other people's emergencies.",
-    "Running on coffee, colour-coding and good intentions.",
-    "Approved. Signed. Filed. Fabulous.",
-    "I'm not bossy. I just know where the files are.",
-    "Out of office: mentally. In office: physically."
-  ],
-  calm: [
-    "Breathe in. Tick one box. Breathe out.",
-    "Nothing on this list is bigger than you.",
-    "Slow is smooth, and smooth gets things done.",
-    "You can only do today's work today.",
-    "Let the list hold it, so your mind doesn't have to.",
-    "A quiet mind finds the missing detail.",
-    "It's okay to pause between tasks.",
-    "Not everything urgent is important.",
-    "A tea break counts as strategy.",
-    "You're doing better than your inbox suggests.",
-    "Rest is part of the work.",
-    "One thing at a time, all the way through.",
-    "Whatever happens today, it will get filed eventually.",
-    "Leave the day tidier than you found it, then let it go.",
-    "Deadlines move. Kindness to yourself shouldn't.",
-    "Unclench your shoulders. Yes, now.",
-    "The planner remembers, so you can relax.",
-    "Good enough and sent beats perfect and stuck.",
-    "Your pace is allowed to be your own.",
-    "Close a tab. Open a window. Carry on."
+    "Per my last email, which you clearly didn't read.",
+    "I'm not saying it's your fault. I'm just saying it's not mine.",
+    "Sure, I'll add your 'quick favour' to the list. Right at the bottom.",
+    "My patience has a due date too. It's overdue.",
+    "I don't have an attitude. I have a personality you can't handle before 10am.",
+    "Let me check my calendar... nope, still not my problem.",
+    "I love deadlines. Especially the sound they make as they fly past other people.",
+    "As previously mentioned. Twice. In bold.",
+    "Reply all? Bold choice. Wrong, but bold.",
+    "I'm smiling because I've already filed my complaint mentally.",
+    "Yes, I can do that. No, it won't be today.",
+    "Your emergency is not my urgency. Check the colour of the pill.",
+    "I'm not ignoring you. I'm prioritising. You lost.",
+    "Friendly reminder: this is my third friendly reminder.",
+    "I'd agree with you, but then we'd both be wrong.",
+    "Thanks for your feedback. It has been noted. In the bin.",
+    "Sorry, I only respond to requests that come with a due date.",
+    "Resending in case it got lost in your 'I'll do it later' folder.",
+    "I'm not bossy. I just already know what you should be doing.",
+    "Running on coffee, sarcasm and a colour-coded planner.",
+    "I was told to be nicer in emails. So: hope this finally finds you well.",
+    "Every 'just checking in' email is a small act of war.",
+    "My to-do list is long, and yet somehow you've found a way onto it.",
+    "Could this meeting have been an email? Yes. Will I say it? Also yes.",
+    "I don't need a hug. I need you to open the attachment.",
+    "Please hold while I pretend that's a reasonable request.",
+    "Approved. Signed. Filed. Ignored by everyone else. Classic.",
+    "I'm not always right. I'm just never wrong.",
+    "Today's mood: polite in emails, petty in the planner.",
+    "You needed it yesterday? Fascinating. Let me find my time machine.",
+    "If ignoring emails was a sport, some people would be world champions.",
+    "I'll get back to you. Emotionally, I already have. The answer is no.",
+    "Gentle reminder that 'ASAP' is not a project plan.",
+    "I'm in my 'it's in the shared drive' era.",
+    "My calendar says busy. My face says don't.",
+    "Not to be dramatic, but I will remember this follow-up forever.",
+    "Out of office: emotionally. Back when you send the documents.",
+    "Love that for you. Now please send it.",
+    "Bold of you to assume I didn't save the whole email thread.",
+    "I'm a delight. It's in writing. Per my last email."
   ]
 };
 
@@ -2865,27 +2850,17 @@ function dayNumber() {
   return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 }
 
-let quotePick = null; // index picked by clicking; otherwise today's
+let quotePick = null;
+let quoteDeck = []; // index picked by clicking; otherwise today's
 function renderQuote() {
   const q = data.quote;
-  if (!quotes[q.mode] && q.mode !== "own") q.mode = "inspiring";
-  document.querySelectorAll(".quote-modes button").forEach(b => {
-    const on = b.dataset.mode === q.mode;
-    b.classList.toggle("on", on);
-    b.setAttribute("aria-pressed", String(on));
-  });
+  q.mode = "funny";
   const text = document.getElementById("quoteText");
-  const own = document.getElementById("quoteOwn");
-  if (q.mode === "own") {
-    text.hidden = true;
-    own.hidden = false;
-    if (document.activeElement !== own) own.value = q.own || "";
-  } else {
+  {
     const list = quotes[q.mode];
     const i = quotePick !== null ? quotePick : dayNumber() % list.length;
     text.textContent = "“" + list[i % list.length] + "”";
     text.hidden = false;
-    own.hidden = true;
   }
 }
 
@@ -2942,21 +2917,22 @@ function renderPersonal() {
   document.getElementById("quoteText").onclick = () => {
     const list = quotes[data.quote.mode]; if (!list) return;
     const cur = quotePick !== null ? quotePick : dayNumber() % list.length;
-    fadeSwap(document.getElementById("quoteText"), () => { quotePick = randomOther(list.length, cur); renderQuote(); });
+    // shuffled deck: every quote shows once before any repeats
+    if (!quoteDeck.length) {
+      quoteDeck = list.map((_, i) => i).filter(i => i !== cur);
+      for (let i = quoteDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [quoteDeck[i], quoteDeck[j]] = [quoteDeck[j], quoteDeck[i]];
+      }
+    }
+    const next = quoteDeck.shift();
+    fadeSwap(document.getElementById("quoteText"), () => { quotePick = next; renderQuote(); });
   };
-  document.querySelectorAll(".quote-modes button").forEach(b => {
-    b.onclick = () => {
-      data.quote.mode = b.dataset.mode;
-      quotePick = null;
-      renderQuote();
-      save();
-      if (b.dataset.mode === "own") document.getElementById("quoteOwn").focus();
-    };
-  });
-  document.getElementById("quoteOwn").addEventListener("input", (e) => {
-    data.quote.own = e.target.value;
-    save();
-  });
+  document.getElementById("quoteLaugh").onclick = () => {
+    const btn = document.getElementById("quoteLaugh");
+    btn.classList.remove("spin"); void btn.offsetWidth; btn.classList.add("spin");
+    document.getElementById("quoteText").click();
+  };
 
 })();
 
