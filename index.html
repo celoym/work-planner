@@ -1475,10 +1475,104 @@ body.easy-read .who-measure { font-size: 15px; }
 .auto-hint button { border:0; background:transparent; color:var(--accent); font:inherit; font-size:12px; cursor:pointer; text-decoration:underline; padding:0; }
 .actions button.on { border-color:var(--accent); color:var(--accent); font-weight:700; }
 .actions button[hidden] { display:none; }
+
+/* ================= DARK MODE ================= */
+body.easy-read.dark {
+  --ink: #e8e4da;
+  --muted: #a9b0ad;
+  --line: #3b4448;
+  --paper: #20272a;
+  --bg: #161b1d;
+  --soft: #2b3337;
+  --accent: #86ad9f;
+  --card: #283135;
+  color-scheme: dark;
+}
+/* cards, rows, inputs and buttons that were white */
+body.dark .task-row:not(.overdue), body.dark .incoming-day, body.dark .cal-cell, body.dark .tasks > section .add,
+body.dark .search input, body.dark .quick-add input, body.dark .quick-add select, body.dark .tasks > section.settings,
+body.dark .cal-nav button, body.dark #wcZone, body.dark .dc-row input, body.dark .fb-start input, body.dark .fb-line input,
+body.dark .fb-line select, body.dark .repeat-select, body.dark .move-select, body.dark .set-btn:not(.primary),
+body.dark .set-line input, body.dark .view-switch button.on, body.dark .calc-tabs button.active, body.dark .seg button.on,
+body.dark .dc-sign button:not(.active), body.dark .actions button, body.dark .backup-banner button, body.dark .alert-head button,
+body.dark .cal-day, body.dark #dayNote, body.dark .search-results, body.dark .list-tag, body.dark .chase-btn,
+body.dark .fb-actions button:not(:first-child), body.dark .theme-btn, body.dark .pc-num, body.dark .hol-chip button {
+  background: var(--card) !important;
+  color: var(--ink);
+  border-color: var(--line);
+}
+body.dark .tasks > section { background: #1d2427; border-color: var(--line); }
+body.dark .incoming { background: #1d2427; border-color: var(--line); }
+body.dark .wc-card { background: var(--soft); border-color: var(--line); }
+body.dark .cal-cell.other { background: #1b2124 !important; color: #5f696c; }
+body.dark .cal-cell:hover, body.dark .incoming-item:hover, body.dark .sr-item:hover { background: var(--soft) !important; }
+body.dark .tasks > section .add { border-color: #4a5559; color: var(--accent); }
+body.dark .task-row input::placeholder, body.dark input::placeholder, body.dark textarea::placeholder { color: #6f797c; }
+body.dark .task-row.done input[type="text"], body.dark .cal-chip.done, body.dark .cal-day li.done { color: #6f797c; }
+body.dark .task-note { background: var(--soft); color: var(--ink); border-color: var(--line); }
+body.dark input[type="checkbox"] { background: var(--card); border-color: #5d6b6f; }
+body.dark input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+body.dark input[type="checkbox"]:checked::after { color: #161b1d; }
+body.dark .section-help:not([hidden]), body.dark .day-counter .section-help:not([hidden]), body.dark .incoming-help:not([hidden]) { background: var(--card); color: var(--muted); border-color: var(--line); border-left-color: var(--accent); }
+body.dark .cf-rim { fill: var(--card); }
+body.dark header { border-bottom-color: #4f7166; }
+
+/* overdue, warnings and banners */
+body.dark .task-row.overdue { background: #3a2527 !important; border-color: #6b3b3d; border-left-color: #c96a6a; }
+body.dark .task-row.overdue input[type="date"], body.dark .ov-box li.overdue, body.dark .cal-day li.overdue, body.dark .overdue-tag { color: #ff9c90; }
+body.dark .tasks > section.overdue-box { background: #2c2123; border-color: #5a3537; }
+body.dark .overdue-box .section-title { color: #f2958a; }
+body.dark .ov-help { color: #d9a39d; }
+body.dark .task-row.warn:not(.overdue) { background: #33291c !important; }
+body.dark .task-row.hard { border-left-color: #e0675c; }
+body.dark .cal-chip { background: var(--soft); color: var(--ink); }
+body.dark .cal-chip.overdue { background: #4a2a2b; color: #ffb3aa; }
+body.dark .backup-banner { background: #31291a; border-color: #6b5627; color: #f0d59c; }
+body.dark .backup-banner button { color: #f0d59c !important; border-color: #6b5627; }
+body.dark .alert-banner { background: #33291a; border-color: #6e5428; }
+body.dark .alert-head, body.dark .alert-item, body.dark .alert-item b { color: #f3d7a4; }
+body.dark .alert-item .alert-time, body.dark .alert-item button { color: #c7a873; }
+
+/* pills and chips */
+body.dark .p-overdue { background: #4a2324; color: #ff9c90; }
+body.dark .p-urgent  { background: #48301f; color: #ffb47c; }
+body.dark .p-soon    { background: #4a2627; color: #ff9191; }
+body.dark .p-near    { background: #3f3022; color: #f0bb8c; }
+body.dark .p-later   { background: #24392f; color: #9fd0b8; }
+body.dark .p-done    { background: #30383b; color: #9aa3a5; }
+body.dark .chase-count { background: #3f3022; color: #f0bb8c; }
+body.dark .chase-count.many { background: #b9443c; color: #fff; }
+body.dark .dep-chip.wait { background: #30383b; color: #c3cbce; border-color: var(--line); }
+body.dark .dep-chip.ready { background: #24392f; color: #9fd0b8; border-color: #3d5a4c; }
+body.dark .src-chip.set { background: var(--soft); color: var(--ink); border-color: var(--line); }
+body.dark .hard-btn.on { background: #b9443c; }
+body.dark .incoming-hard { color: #ff9c90; }
+body.dark .chase-btn { color: #ff9c90 !important; border-color: #b9443c !important; }
+body.dark .sr-item mark { background: #6b5a1a; color: #fff; }
+body.dark .ti { background: var(--soft); border-color: var(--line); color: var(--accent); }
+
+/* buttons with colour */
+body.dark .finish-btn { background: #d9655d; border-color: #d9655d; }
+body.dark .quick-add button, body.dark .set-btn.primary, body.dark .dc-sign button.active, body.dark .fb-actions button:first-child { background: #5f8a7c; border-color: #5f8a7c; color: #fff; }
+body.dark .toast { background: #0e1214; border: 1px solid var(--line); color: #eee; }
+body.dark .toast .toast-act { border-color: #4f5c63; }
+
+/* light / dark switch */
+.theme-btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+.saved-row { display: flex; align-items: center; gap: 10px; justify-content: flex-end; margin-top: 4px; }
+.saved-row #saved { margin-top: 0; }
+@media (max-width: 560px) { .saved-row { justify-content: flex-start; } }
 </style>
 </head>
 
 <body class="easy-read">
+<script>
+try {
+  const t = ((JSON.parse(localStorage.getItem("dailyWorkTracker_v1")) || {}).settings || {}).theme;
+  if (t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches)) document.body.classList.add("dark");
+} catch (e) {}
+</script>
 <main>
 
 <header>
@@ -1516,7 +1610,10 @@ body.easy-read .who-measure { font-size: 15px; }
       </svg>
       <div class="clock-digital" id="clockDigital"></div>
     </div>
-    <div id="saved"></div>
+    <div class="saved-row">
+      <div id="saved"></div>
+      <button type="button" class="theme-btn" id="themeBtn" title="Switch between light and dark">🌙 Dark</button>
+    </div>
     <div class="wc-card">
       <div class="world-clock">
         <span class="wc-globe" aria-hidden="true">🌍</span>
@@ -1710,6 +1807,17 @@ body.easy-read .who-measure { font-size: 15px; }
   <div class="dc-help" style="margin:-6px 0 4px">Saved in this planner and included in your backup.</div>
 
   <div class="set-row">
+    <div class="set-label">Light or dark</div>
+    <div class="set-line">
+      <span class="seg" role="group" aria-label="Theme">
+        <button type="button" data-theme="light">☀ Light</button>
+        <button type="button" data-theme="dark">🌙 Dark</button>
+        <button type="button" data-theme="auto">💻 Match my computer</button>
+      </span>
+    </div>
+  </div>
+
+  <div class="set-row">
     <label class="set-check"><input type="checkbox" id="setQuotes"> Show the funny quote and sign-off at the top</label>
   </div>
 
@@ -1799,7 +1907,7 @@ const listNames = { finish: "Tasks", follow: "Needs follow-up", waiting: "Waitin
 const sourceOptions = [["", "＋ Source"], ["email", "📧 Email"], ["chat", "💬 Chat"], ["meeting", "👥 Meeting"], ["leader", "⭐ Leader"]];
 
 /* ---------- SETTINGS (kept inside the planner data, so they go in the backup) ---------- */
-const settingDefaults = { easy: false, quotes: true, fuDays: [2, 3, 5], fuMode: "work", holidays: [], alerts: false, alertTime: "09:00", view: "all" };
+const settingDefaults = { theme: "light", easy: false, quotes: true, fuDays: [2, 3, 5], fuMode: "work", holidays: [], alerts: false, alertTime: "09:00", view: "all" };
 
 function S() {
   if (!data.settings || typeof data.settings !== "object") data.settings = {};
@@ -2034,7 +2142,21 @@ async function enableAlerts() {
 function applyQuotes() {
   document.body.classList.toggle("no-quotes", !S().quotes);
   // the easy-reading look is the planner's only look
+  applyTheme();
 }
+
+function isDark() {
+  const t = S().theme;
+  return t === "dark" || (t === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+}
+function applyTheme() {
+  const dark = isDark();
+  document.body.classList.toggle("dark", dark);
+  const b = document.getElementById("themeBtn");
+  if (b) b.textContent = dark ? "☀ Light" : "🌙 Dark";
+  document.querySelectorAll("[data-theme]").forEach(x => x.classList.toggle("on", x.dataset.theme === S().theme));
+}
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (S().theme === "auto") applyTheme(); }); } catch {}
 
 function renderSettings() {
   const st = S();
@@ -2086,6 +2208,8 @@ function renderSettings() {
     if (!panel.hidden) { renderSettings(); panel.scrollIntoView({ behavior: "smooth", block: "start" }); }
   });
   document.getElementById("setQuotes").addEventListener("change", (e) => { S().quotes = e.target.checked; applyQuotes(); save(); });
+  document.querySelectorAll("[data-theme]").forEach(b => b.addEventListener("click", () => { S().theme = b.dataset.theme; applyTheme(); save(); }));
+  document.getElementById("themeBtn").addEventListener("click", () => { S().theme = isDark() ? "light" : "dark"; applyTheme(); save(); });
 
   ["fu1", "fu2", "fu3"].forEach((id, i) => document.getElementById(id).addEventListener("change", (e) => {
     const n = Math.max(1, Math.min(90, parseInt(e.target.value, 10) || settingDefaults.fuDays[i]));
