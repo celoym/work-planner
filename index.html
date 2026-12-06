@@ -1321,6 +1321,11 @@ body .help-toggle.title-btn.incoming-title { font-weight: 800; }
 body.easy-read .who-measure { font-size: 15px; }
 .rows .task-row input[type="text"].who { transition: width .12s, flex-basis .12s; }
 
+/* editable title and tagline */
+.editable { border-radius: 6px; outline: 1px dashed transparent; outline-offset: 3px; cursor: text; transition: outline-color .15s; }
+.editable:hover { outline-color: var(--line); }
+.editable:focus { outline: 2px solid var(--accent); }
+
 /* phone: lists first, calendar and tools after */
 @media (max-width: 900px) {
   .layout > .tasks { order: 1; }
@@ -1709,8 +1714,8 @@ try {
 
 <header>
   <div>
-    <h1>Daily Work Planner</h1>
-    <div class="tagline">Capture it. Track it. Close it.</div>
+    <h1 id="plannerTitle" class="editable" contenteditable="true" spellcheck="false" title="Click to rename your planner">Daily Work Planner</h1>
+    <div class="tagline editable" id="plannerTag" contenteditable="true" spellcheck="false" title="Click to change the tagline">Capture it. Track it. Close it.</div>
 
     <div class="personal">
       <div class="note-block">
@@ -2027,7 +2032,7 @@ try {
   <div class="status" id="status">
     Changes save automatically in this browser. "Done and Save Day" clears ticked items, keeps the rest, and saves the day to Past Tasks.
   </div>
-  <div class="version" title="Check this matches the newest copy you were sent">Version: 6 Dec 2026 (b)</div>
+  <div class="version" title="Check this matches the newest copy you were sent">Version: 6 Dec 2026 (c)</div>
 </div>
 
 <div class="card-modal" id="cardModal" hidden>
@@ -2144,11 +2149,14 @@ function showInToday(item) {
 }
 
 // tab title shows how many things need you today, e.g. "(4) Daily Work Planner"
+const DEFAULT_TITLE = "Daily Work Planner", DEFAULT_TAG = "Capture it. Track it. Close it.";
+function plannerName() { return (S().title || "").trim() || DEFAULT_TITLE; }
+
 function titleText() {
   const today = ymd(new Date());
   const n = allItems().filter(({ item }) => !isDoneItem(item) && item.date && item.date <= today).length
     + allItems().reduce((t, { item }) => t + (isDoneItem(item) ? 0 : stepProgress(item).dueNow), 0);
-  return (n ? "(" + n + ") " : "") + "Daily Work Planner";
+  return (n ? "(" + n + ") " : "") + plannerName();
 }
 function updateTitle() {
   if (!flashTimer) document.title = titleText();
@@ -2325,7 +2333,38 @@ function applyTheme() {
 }
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (S().theme === "auto") applyTheme(); }); } catch {}
 
+function renderTitleTag() {
+  const h = document.getElementById("plannerTitle"), t = document.getElementById("plannerTag");
+  if (h && document.activeElement !== h) h.textContent = plannerName();
+  if (t && document.activeElement !== t) t.textContent = (S().tagline || "").trim() || DEFAULT_TAG;
+}
+
+// click the title or tagline to change it; Enter saves, Esc cancels, empty goes back to the default
+[["plannerTitle", "title", () => DEFAULT_TITLE], ["plannerTag", "tagline", () => DEFAULT_TAG]].forEach(([elId, key, def]) => {
+  const e = document.getElementById(elId);
+  let before = "";
+  e.addEventListener("focus", () => { before = e.textContent; });
+  e.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") { ev.preventDefault(); e.blur(); }
+    if (ev.key === "Escape") { ev.preventDefault(); e.textContent = before; e.blur(); }
+  });
+  e.addEventListener("paste", (ev) => {
+    ev.preventDefault();
+    const text = (ev.clipboardData || window.clipboardData).getData("text").replace(/\s+/g, " ");
+    document.execCommand("insertText", false, text);
+  });
+  e.addEventListener("blur", () => {
+    const v = e.textContent.replace(/\s+/g, " ").trim().slice(0, 80);
+    S()[key] = v && v !== def() ? v : "";
+    e.textContent = v || def();
+    save();
+    updateTitle();
+  });
+});
+
 function renderSettings() {
+  renderTitleTag();
+  updateTitle();
   const st = S();
   document.getElementById("setQuotes").checked = !!st.quotes;
   ["fu1", "fu2", "fu3"].forEach((id, i) => { document.getElementById(id).value = st.fuDays[i] || ""; });
