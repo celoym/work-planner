@@ -1139,6 +1139,73 @@ input[type="checkbox"]:focus-visible {
 .toast .toast-act { border: 1px solid #5d6b73; border-radius: 999px; padding: 3px 10px; color: #fff; font-weight: 700; }
 .toast .toast-act:hover { background: #46525a; }
 
+/* row tools appear only on the row you clicked */
+.task-row:not(.active) .ctl-hide { display: none !important; }
+.task-row.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.task-row.warn:not(.overdue) { background: #fff8ef !important; }
+.task-row.blocked .task-text { color: #8a959a; }
+
+/* overdue box */
+.tasks > section.overdue-box { background: #fff6f6; border-color: #f3cccc; }
+.overdue-box .section-title { color: #b03a2e; }
+.ov-count { background: #d64545; color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 8px; letter-spacing: 0; }
+.ov-help { margin: -6px 0 10px; font-size: 12.5px; color: #9a5b55; }
+.list-tag { font-size: 11px; font-weight: 700; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; }
+
+/* chase count, waiting-on link, warning */
+.chase-count { font-size: 11px; font-weight: 800; color: #a0622d; background: #fdebdc; border-radius: 999px; padding: 3px 8px; }
+.chase-count.many { color: #fff; background: #d64545; }
+.dep-chip, .warn-sel { -webkit-appearance: none; appearance: none; border: 1px solid transparent; background: transparent; color: #a7b0b2; font: inherit; font-size: 11.5px; padding: 1px 2px; border-radius: 999px; cursor: pointer; max-width: 260px; }
+.dep-chip:hover, .warn-sel:hover { border-color: var(--line); color: var(--ink); }
+.dep-chip.wait { background: #eef1f1; color: #5b6870; border-color: var(--line); padding: 2px 8px; font-weight: 700; }
+.dep-chip.ready { background: #e3efe9; color: #2f6b55; border-color: #bcd9cc; padding: 2px 8px; font-weight: 800; }
+
+/* search bar with All / Today switch */
+.search-bar { display: flex; gap: 8px; align-items: stretch; }
+.search-bar input { flex: 1 1 auto; }
+.view-switch { display: inline-flex; background: var(--soft); border-radius: 10px; padding: 3px; gap: 3px; flex-shrink: 0; }
+.view-switch button { border: 0; background: transparent; border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.view-switch button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.task-row.tv-hide { display: none; }
+body.today-view .tasks .add { display: none; }
+.today-empty { font-size: 13px; color: var(--muted); padding: 4px 2px; }
+
+/* settings */
+.tasks > section.settings { background: #fff; }
+.set-row { border-top: 1px solid var(--line); padding: 12px 0; display: grid; gap: 8px; font-size: 13.5px; }
+.set-row:first-of-type { border-top: 0; }
+.set-label { font-weight: 800; font-size: 13px; }
+.set-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.set-line input[type="number"] { width: 58px; border: 1px solid var(--line); border-radius: 6px; padding: 5px 6px; font: inherit; font-size: 13px; text-align: center; }
+.set-line input[type="date"], .set-line input[type="time"] { border: 1px solid var(--line); border-radius: 6px; padding: 5px 6px; font: inherit; font-size: 13px; }
+.set-btn { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 6px 11px; font: inherit; font-size: 13px; cursor: pointer; color: var(--ink); }
+.set-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.set-check { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.hol-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.hol-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--soft); border-radius: 999px; padding: 2px 4px 2px 10px; font-size: 12px; }
+.hol-chip button { border: 0; background: transparent; color: #a1aaaa; cursor: pointer; font-size: 14px; }
+.seg { display: inline-flex; background: var(--soft); border-radius: 8px; padding: 3px; gap: 3px; }
+.seg button { border: 0; background: transparent; border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+body.no-quotes .quote, body.no-quotes #signoffText { display: none; }
+
+/* in-page alerts */
+.alert-banner { background: #fff4e5; border: 1px solid #f2c98a; border-radius: 12px; padding: 10px 14px; margin: 0 0 18px; }
+.alert-banner[hidden] { display: none; }
+.alert-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; color: #7a4a0c; }
+.alert-head button { margin-left: auto; border: 1px solid #e6b56a; background: #fff; color: #7a4a0c; border-radius: 6px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+.alert-list { display: grid; gap: 4px; }
+.alert-item { display: flex; gap: 8px; align-items: baseline; font-size: 13.5px; color: #5b3a0a; }
+.alert-item b { font-weight: 800; }
+.alert-item .alert-time { margin-left: auto; font-size: 11px; color: #a07a45; white-space: nowrap; }
+.alert-item button { border: 0; background: transparent; color: #a07a45; cursor: pointer; font-size: 15px; }
+
+/* phone: lists first, calendar and tools after */
+@media (max-width: 900px) {
+  .layout > .tasks { order: 1; }
+  .layout > .cal-side { order: 2; margin-top: 10px; }
+}
+
 /* short how-to line under each list title */
 .section-help {
   margin: -6px 0 12px;
@@ -1351,6 +1418,14 @@ input[type="checkbox"]:focus-visible {
   <button type="button" onclick="dismissSaveReminder()">Dismiss</button>
 </div>
 
+<div class="alert-banner" id="alertBanner" hidden>
+  <div class="alert-head">
+    <strong>🔔 Alerts</strong>
+    <button type="button" id="alertClear">Dismiss all</button>
+  </div>
+  <div class="alert-list" id="alertList"></div>
+</div>
+
 <div class="backup-banner" id="backupBanner">
   <span id="backupMsg"></span>
   <button type="button" onclick="exportBackup()">Export backup now</button>
@@ -1380,6 +1455,10 @@ input[type="checkbox"]:focus-visible {
         </span>
         <input type="number" id="dcDays" min="0" step="1" inputmode="numeric" placeholder="180" aria-label="Number of days">
         <span class="dc-unit">days</span>
+      </div>
+      <div class="seg dc-mode" role="group" aria-label="Count" style="margin-top:8px">
+        <button type="button" id="dcCal" class="on">Calendar days</button>
+        <button type="button" id="dcWork">Work days</button>
       </div>
       <div class="dc-result" id="dcResult"></div>
     </div>
@@ -1443,20 +1522,32 @@ input[type="checkbox"]:focus-visible {
 </div>
 
 <div class="search">
-  <input type="search" id="searchBox" placeholder="🔍 Search tasks, people, notes and history" aria-label="Search" autocomplete="off">
+  <div class="search-bar">
+    <input type="search" id="searchBox" placeholder="🔍 Search tasks, people, notes and history" aria-label="Search" autocomplete="off">
+    <div class="view-switch" role="group" aria-label="Show">
+      <button type="button" data-view="all" class="on">All</button>
+      <button type="button" data-view="today" id="viewToday" title="Only what's due today, overdue, coming up on a hard deadline, or added today">Today</button>
+    </div>
+  </div>
   <div class="search-results" id="searchResults" hidden></div>
 </div>
 
+<section class="overdue-box" id="overdueBox" hidden>
+  <div class="section-title">⚠️ OVERDUE <span class="ov-count" id="overdueCount"></span></div>
+  <div class="ov-help">Past their date and not done, from every list. Tick it, change the date, or chase it.</div>
+  <div class="rows" id="overdueRows"></div>
+</section>
+
 <section>
   <div class="section-title">📝 TASKS <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
-  <div class="section-help" hidden>Things <b>you</b> need to do. Tick the circle when it's done. Add a due date and it shows on the calendar and in INCOMING. At <b>Done and Save Day</b>, ticked tasks are cleared and the rest carry over to tomorrow.</div>
+  <div class="section-help" hidden>Things <b>you</b> need to do. Tick the circle when it's done. Add a due date and it shows on the calendar and in INCOMING. At <b>Done and Save Day</b>, ticked tasks are cleared and the rest carry over to tomorrow. If a task can't start until something arrives, click the row and use <b>🔗 Waiting on…</b> to link it to a Waiting-for item. When that item is ticked Received, you'll be told the task is ready.</div>
   <div class="rows" id="finish"></div>
   <button class="add" onclick="addRow('finish')">+ Add task</button>
 </section>
 
 <section>
   <div class="section-title">🔔 NEEDS FOLLOW-UP <button type="button" class="help-toggle" aria-expanded="false" title="How this list works">ⓘ How it works</button></div>
-  <div class="section-help" hidden>Things you need to <b>chase or check on</b>. Put the person or company in Who/What and the date you'll follow up. Tick it once you've followed up. Unticked items carry over.</div>
+  <div class="section-help" hidden>Things you need to <b>chase or check on</b>. Put the person or company in Who/What and the date you'll follow up. Tick it once you've followed up and you can book the next chase in one click. The planner counts the chases (<b>↻ 2nd chase</b>, then red from the 3rd). Unticked items carry over.</div>
   <div class="rows" id="follow"></div>
   <button class="add" onclick="addRow('follow')">+ Add follow-up</button>
 </section>
@@ -1476,7 +1567,7 @@ input[type="checkbox"]:focus-visible {
 </section>
 
 <div class="row-tips"><button type="button" class="help-toggle" aria-expanded="false">ⓘ Tips for every row</button></div>
-<div class="section-help" style="margin:0 0 18px" hidden>On any row: <b>⚑ Hard?</b> marks a client or legal deadline (it goes to the top of its day), <b>＋ Source</b> notes where it came from, <b>⇄</b> moves it to another list, <b>🗒 Add note</b> adds a detail or link, <b>×</b> deletes it (you get a few seconds to Undo). Press <b>Enter</b> to jump to the next row.</div>
+<div class="section-help" style="margin:0 0 18px" hidden><b>Click a row to show its tools.</b> <b>⚑ Hard?</b> marks a client or legal deadline (it goes to the top of its day) and <b>⏰</b> sets how early it warns you, <b>＋ Source</b> notes where it came from, <b>⇄</b> moves it to another list, <b>🗒 Add note</b> adds a detail or link, <b>×</b> deletes it (you get a few seconds to Undo). Press <b>Enter</b> to jump to the next row.</div>
 
 <section class="history">
   <details>
@@ -1488,12 +1579,56 @@ input[type="checkbox"]:focus-visible {
 
 <div class="actions">
   <button onclick="copyDaySummary()">📋 Copy day summary</button>
+  <button onclick="copyWeekSummary()">📋 Copy week summary</button>
   <button onclick="exportBackup()">↓ Export backup</button>
   <button onclick="document.getElementById('importFile').click()">↑ Restore from backup</button>
   <button type="button" id="autoBtn" hidden>⚙ Set up auto-backup</button>
   <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <button type="button" id="settingsBtn" aria-expanded="false">⚙ Settings</button>
   <div class="auto-hint" id="autoHint"></div>
 </div>
+
+<section class="settings" id="settingsPanel" hidden>
+  <div class="section-title">⚙ SETTINGS</div>
+  <div class="dc-help" style="margin:-6px 0 4px">Saved in this planner and included in your backup.</div>
+
+  <div class="set-row">
+    <label class="set-check"><input type="checkbox" id="setQuotes"> Show the funny quote and sign-off at the top</label>
+  </div>
+
+  <div class="set-row">
+    <div class="set-label">🔔 Desktop alerts</div>
+    <div class="set-line">
+      <button type="button" class="set-btn primary" id="alertBtn">Turn on alerts</button>
+      <span>Morning summary at</span>
+      <input type="time" id="alertTime" aria-label="Morning summary time">
+    </div>
+    <div class="dc-help" id="alertNote">A summary each morning, plus an alert for each hard deadline in its warning time and each follow-up due today. Works while the planner is open in a browser tab.</div>
+  </div>
+
+  <div class="set-row">
+    <div class="set-label">Follow-up choices after ticking</div>
+    <div class="set-line">
+      <input type="number" id="fu1" min="1" max="90" aria-label="First choice">
+      <input type="number" id="fu2" min="1" max="90" aria-label="Second choice">
+      <input type="number" id="fu3" min="1" max="90" aria-label="Third choice">
+      <span class="seg" role="group" aria-label="Count as">
+        <button type="button" data-fumode="work">Work days</button>
+        <button type="button" data-fumode="cal">Calendar days</button>
+      </span>
+    </div>
+  </div>
+
+  <div class="set-row">
+    <div class="set-label">Public holidays</div>
+    <div class="dc-help" style="margin:0">Skipped when counting work days (weekends, Saturday and Sunday, are always skipped). Add UAE holidays once they're announced.</div>
+    <div class="set-line">
+      <input type="date" id="holDate" aria-label="Holiday date">
+      <button type="button" class="set-btn" id="holAdd">Add holiday</button>
+    </div>
+    <div class="hol-list" id="holList"></div>
+  </div>
+</section>
 
 </div><!-- /tasks -->
 
@@ -1533,18 +1668,345 @@ const openNotes = new Set();                        // tasks whose note box was 
 const listNames = { finish: "Tasks", follow: "Needs follow-up", waiting: "Waiting for", recurring: "Recurring" };
 const sourceOptions = [["", "＋ Source"], ["email", "📧 Email"], ["chat", "💬 Chat"], ["meeting", "👥 Meeting"], ["leader", "⭐ Leader"]];
 
-// today plus a number of working days (Monday to Friday)
-function addWorkdays(n) {
-  const d = new Date();
-  while (n > 0) {
-    d.setDate(d.getDate() + 1);
-    if (d.getDay() !== 0 && d.getDay() !== 6) n--;
+/* ---------- SETTINGS (kept inside the planner data, so they go in the backup) ---------- */
+const settingDefaults = { quotes: true, fuDays: [2, 3, 5], fuMode: "work", holidays: [], alerts: false, alertTime: "09:00", view: "all" };
+
+function S() {
+  if (!data.settings || typeof data.settings !== "object") data.settings = {};
+  for (const [k, v] of Object.entries(settingDefaults)) {
+    if (data.settings[k] === undefined) data.settings[k] = Array.isArray(v) ? [...v] : v;
   }
-  return ymd(d);
+  return data.settings;
 }
+
+// Monday to Friday, and not a public holiday from Settings
+function isWorkday(d) {
+  return d.getDay() !== 0 && d.getDay() !== 6 && !(S().holidays || []).includes(ymd(d));
+}
+
+// move a date by n days; mode "work" skips weekends and holidays
+function shiftDays(start, n, mode) {
+  const d = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  if (mode !== "work") { d.setDate(d.getDate() + n); return d; }
+  const step = n < 0 ? -1 : 1;
+  let left = Math.abs(n);
+  while (left > 0) {
+    d.setDate(d.getDate() + step);
+    if (isWorkday(d)) left--;
+  }
+  return d;
+}
+
+// today plus n days, counted the way Settings says (work or calendar days)
+function addWorkdays(n) {
+  return ymd(shiftDays(new Date(), n, S().fuMode));
+}
+
+// every item gets a short id so links and alerts can find it
+function uidOf(item) {
+  if (!item.uid) item.uid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  return item.uid;
+}
+
+function daysUntil(key) {
+  return Math.round((parseYmd(key) - parseYmd(ymd(new Date()))) / 86400000);
+}
+
+// a hard deadline inside its warning time
+function inWarning(item) {
+  if (!item.hard || !item.date || !item.text || !item.text.trim() || item.checked || item.received) return false;
+  const d = daysUntil(item.date);
+  return d >= 0 && d <= (Number(item.warn) || 7);
+}
+
+// the Waiting-for item this one is linked to (if it still exists)
+function depTarget(item) {
+  if (!item.dep) return null;
+  return (data.waiting || []).find(w => w.uid === item.dep && w.text && w.text.trim()) || null;
+}
+
+function allItems() {
+  const out = [];
+  Object.keys(sections).forEach(id => (data[id] || []).forEach((item, index) => {
+    if (item.text && item.text.trim()) out.push({ id, index, item });
+  }));
+  return out;
+}
+
+const isDoneItem = (item) => !!(item.checked || item.received);
+
+// would this row show in the "Today" view?
+function showInToday(item) {
+  if (!item.text || !item.text.trim()) return false;
+  const today = ymd(new Date());
+  if (isOverdue(item) || inWarning(item)) return true;
+  if (item.date && item.date <= today) return true;
+  if (item.created === today) return true;
+  if (item.doneOn === today) return true;
+  return false;
+}
+
+// tab title shows how many things need you today, e.g. "(4) Daily Work Planner"
+function titleText() {
+  const today = ymd(new Date());
+  const n = allItems().filter(({ item }) => !isDoneItem(item) && item.date && item.date <= today).length;
+  return (n ? "(" + n + ") " : "") + "Daily Work Planner";
+}
+function updateTitle() {
+  if (!flashTimer) document.title = titleText();
+}
+
+/* ---------- DESKTOP ALERTS ---------- */
+const notifiedKey = "dailyWorkTracker_notified";
+
+function systemAlertsAllowed() {
+  try { return "Notification" in window && Notification.permission === "granted"; } catch { return false; }
+}
+
+// a pop-up on the computer if the browser allows it; otherwise an alert at the top of the planner,
+// a soft chime and a flashing tab title
+function notifyNow(title, body, tag) {
+  if (!S().alerts) return false;
+  if (systemAlertsAllowed()) {
+    try {
+      const n = new Notification(title, { body, tag });
+      n.onclick = () => { window.focus(); n.close(); };
+      return true;
+    } catch {}
+  }
+  inPageAlert(title, body);
+  return true;
+}
+
+function inPageAlert(title, body) {
+  const list = document.getElementById("alertList");
+  const row = document.createElement("div");
+  row.className = "alert-item";
+  const b = document.createElement("b");
+  b.textContent = title;
+  const t = document.createElement("span");
+  t.textContent = body;
+  const time = document.createElement("span");
+  time.className = "alert-time";
+  time.textContent = new Date().toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
+  const x = document.createElement("button");
+  x.type = "button";
+  x.textContent = "×";
+  x.setAttribute("aria-label", "Dismiss");
+  x.onclick = () => { row.remove(); if (!list.children.length) document.getElementById("alertBanner").hidden = true; };
+  row.append(b, t, time, x);
+  list.prepend(row);
+  document.getElementById("alertBanner").hidden = false;
+  chime();
+  flashTitle(title);
+}
+
+let flashTimer = null;
+function flashTitle(msg) {
+  if (document.hasFocus() && !document.hidden) return;
+  clearInterval(flashTimer);
+  let on = false;
+  flashTimer = setInterval(() => { on = !on; document.title = on ? "🔔 " + msg : titleText(); }, 1200);
+}
+window.addEventListener("focus", () => { clearInterval(flashTimer); flashTimer = null; updateTitle(); });
+
+function chime() {
+  try {
+    const C = window.AudioContext || window.webkitAudioContext;
+    const ctx = new C();
+    [660, 880].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), at = ctx.currentTime + i * 0.18;
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(0.12, at + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.3);
+      o.connect(g).connect(ctx.destination);
+      o.start(at);
+      o.stop(at + 0.32);
+    });
+    setTimeout(() => ctx.close(), 1200);
+  } catch {}
+}
+
+document.getElementById("alertClear").addEventListener("click", () => {
+  document.getElementById("alertList").innerHTML = "";
+  document.getElementById("alertBanner").hidden = true;
+});
+
+function dueWords(key) {
+  const d = daysUntil(key);
+  return d < 0 ? "Overdue" : d === 0 ? "Due today" : d === 1 ? "Due tomorrow" : "Due in " + d + " days";
+}
+
+function checkAlerts() {
+  updateTitle();
+  if (!S().alerts) return;
+  const now = new Date();
+  const today = ymd(now);
+  const hm = pad(now.getHours()) + ":" + pad(now.getMinutes());
+  if (hm < (S().alertTime || "09:00")) return;
+
+  let log = {};
+  try { log = JSON.parse(localStorage.getItem(notifiedKey)) || {}; } catch {}
+  if (log.day !== today || !Array.isArray(log.keys)) log = { day: today, keys: [] };
+  const once = (key, fn) => { if (!log.keys.includes(key) && fn()) log.keys.push(key); };
+
+  const items = allItems();
+  const open = items.filter(({ item }) => !isDoneItem(item));
+  const dueToday = open.filter(({ item }) => item.date === today);
+  const overdue = open.filter(({ item }) => isOverdue(item));
+  const hard = open.filter(({ item }) => inWarning(item));
+
+  once("digest", () => notifyNow("☀ Your day",
+    dueToday.length + " due today · " + overdue.length + " overdue · " + hard.length
+    + (hard.length === 1 ? " hard deadline" : " hard deadlines") + " coming up", "digest"));
+
+  hard.forEach(({ item }) => once("hard:" + uidOf(item), () =>
+    notifyNow("⚑ " + shortText(item.text), dueWords(item.date) + " · " + niceDate(item.date), "hard-" + item.uid)));
+
+  const fus = dueToday.filter(x => x.id === "follow");
+  if (fus.length > 4) {
+    once("fu-group", () => notifyNow("🔔 " + fus.length + " follow-ups due today",
+      fus.slice(0, 4).map(x => (x.item.who ? x.item.who + ": " : "") + shortText(x.item.text)).join(" · ") + " …", "fu-group"));
+  } else {
+    fus.forEach(({ item }) => once("fu:" + uidOf(item), () =>
+      notifyNow("🔔 Follow up today", (item.who ? item.who + ": " : "") + shortText(item.text), "fu-" + item.uid)));
+  }
+  try { localStorage.setItem(notifiedKey, JSON.stringify(log)); } catch {}
+}
+
+async function enableAlerts() {
+  const note = document.getElementById("alertNote");
+  if (S().alerts) {
+    S().alerts = false;
+    save();
+    renderSettings();
+    toast("Alerts turned off");
+    return;
+  }
+  // ask for pop-ups on the computer; if the browser says no, alerts still show inside the planner
+  let perm = "denied";
+  try {
+    if ("Notification" in window) {
+      perm = Notification.permission;
+      if (perm === "default") perm = await Notification.requestPermission();
+    }
+  } catch {}
+  S().alerts = true;
+  save();
+  renderSettings();
+  notifyNow("Alerts are on ✓", "Morning summary, hard-deadline warnings and follow-ups due today.", "test");
+  try { localStorage.removeItem(notifiedKey); } catch {}
+  setTimeout(checkAlerts, 1500);
+}
+
+/* ---------- SETTINGS PANEL ---------- */
+function applyQuotes() {
+  document.body.classList.toggle("no-quotes", !S().quotes);
+}
+
+function renderSettings() {
+  const st = S();
+  document.getElementById("setQuotes").checked = !!st.quotes;
+  ["fu1", "fu2", "fu3"].forEach((id, i) => { document.getElementById(id).value = st.fuDays[i] || ""; });
+  document.querySelectorAll("[data-fumode]").forEach(b => b.classList.toggle("on", b.dataset.fumode === st.fuMode));
+  document.getElementById("alertTime").value = st.alertTime || "09:00";
+  const ab = document.getElementById("alertBtn");
+  ab.textContent = st.alerts ? "✓ Alerts on (turn off)" : "Turn on alerts";
+  ab.classList.toggle("primary", !st.alerts);
+  document.getElementById("alertNote").textContent = !st.alerts
+    ? "A summary each morning, plus an alert for each hard deadline in its warning time and each follow-up due today. Works while the planner is open in a browser tab."
+    : systemAlertsAllowed()
+      ? "On: alerts pop up on your computer, even when you're in another window."
+      : "On: alerts appear at the top of the planner with a soft chime, and the browser tab flashes so you notice from another tab. (Browsers don't allow pop-ups outside the browser for a planner opened as a file.)";
+
+  const list = document.getElementById("holList");
+  list.innerHTML = "";
+  (st.holidays || []).slice().sort().forEach(h => {
+    const chip = document.createElement("span");
+    chip.className = "hol-chip";
+    chip.append(dayFirst(parseYmd(h), "short"));
+    const x = document.createElement("button");
+    x.type = "button";
+    x.textContent = "×";
+    x.setAttribute("aria-label", "Remove holiday");
+    x.onclick = () => { st.holidays = st.holidays.filter(d => d !== h); save(); renderSettings(); updateDayCounter(); };
+    chip.appendChild(x);
+    list.appendChild(chip);
+  });
+  if (!(st.holidays || []).length) {
+    const e = document.createElement("span");
+    e.className = "dc-help";
+    e.textContent = "No holidays added yet.";
+    list.appendChild(e);
+  }
+
+  document.querySelectorAll(".view-switch button").forEach(b => b.classList.toggle("on", b.dataset.view === st.view));
+  document.body.classList.toggle("today-view", st.view === "today");
+  applyQuotes();
+}
+
+(function setupSettings() {
+  const panel = document.getElementById("settingsPanel");
+  const btn = document.getElementById("settingsBtn");
+  btn.addEventListener("click", () => {
+    panel.hidden = !panel.hidden;
+    btn.setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden) { renderSettings(); panel.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  });
+  document.getElementById("setQuotes").addEventListener("change", (e) => { S().quotes = e.target.checked; applyQuotes(); save(); });
+  ["fu1", "fu2", "fu3"].forEach((id, i) => document.getElementById(id).addEventListener("change", (e) => {
+    const n = Math.max(1, Math.min(90, parseInt(e.target.value, 10) || settingDefaults.fuDays[i]));
+    S().fuDays[i] = n;
+    e.target.value = n;
+    save();
+  }));
+  document.querySelectorAll("[data-fumode]").forEach(b => b.addEventListener("click", () => { S().fuMode = b.dataset.fumode; save(); renderSettings(); }));
+  document.getElementById("alertTime").addEventListener("change", (e) => { S().alertTime = e.target.value || "09:00"; save(); });
+  document.getElementById("alertBtn").addEventListener("click", enableAlerts);
+  document.getElementById("holAdd").addEventListener("click", () => {
+    const v = document.getElementById("holDate").value;
+    if (!v) return;
+    if (!S().holidays.includes(v)) S().holidays.push(v);
+    document.getElementById("holDate").value = "";
+    save();
+    renderSettings();
+    updateDayCounter();
+  });
+  // All / Today switch
+  document.querySelectorAll(".view-switch button").forEach(b => b.addEventListener("click", () => {
+    S().view = b.dataset.view;
+    renderSettings();
+    render();
+    save();
+  }));
+})();
+
+/* ---------- ROW TOOLS: shown only on the row you clicked ---------- */
+let activeRowId = null;
+function setActiveRow(row) {
+  document.querySelectorAll(".task-row.active").forEach(r => { if (r !== row) r.classList.remove("active"); });
+  if (row) { row.classList.add("active"); activeRowId = row.id; } else activeRowId = null;
+}
+// tools appear after the click is finished, so nothing moves under the mouse mid-click
+let pointerIsDown = false;
+document.addEventListener("pointerdown", () => { pointerIsDown = true; }, true);
+document.addEventListener("pointerup", () => { setTimeout(() => { pointerIsDown = false; }, 0); }, true);
+document.addEventListener("click", (e) => {
+  if (e.target.closest(".toast")) return;
+  setActiveRow(e.target.closest(".task-row"));
+}, true);
+// moving with the Tab key also shows the tools
+document.addEventListener("focusin", (e) => {
+  if (pointerIsDown) return;
+  const row = e.target.closest && e.target.closest(".task-row");
+  if (row) setActiveRow(row);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") setActiveRow(null); });
 
 // put an item into a list (first empty row, else a new row) and show it
 function placeItem(toId, item) {
+  uidOf(item);
   const empty = data[toId].findIndex(i => !i.text || !i.text.trim());
   if (empty >= 0) data[toId][empty] = item; else data[toId].push(item);
   data[toId] = sortByDate(data[toId]);
@@ -1553,8 +2015,8 @@ function placeItem(toId, item) {
   jumpToRow(toId, data[toId].indexOf(item), "nearest");
 }
 
-// after ticking: create a follow-up in a few working days
-function addFollowUp(from, days) {
+// after ticking: create the next follow-up (again = chasing the same thing once more)
+function addFollowUp(from, days, again) {
   const snap = snapshot();
   const fu = {
     ...blankItem(),
@@ -1562,16 +2024,20 @@ function addFollowUp(from, days) {
     who: from.who || "",
     date: addWorkdays(days),
     created: ymd(new Date()),
-    src: from.src || ""
+    src: from.src || "",
+    hard: !!from.hard,
+    warn: from.warn || 0,
+    chase: again ? (Number(from.chase) || 1) + 1 : 1
   };
   placeItem("follow", fu);
-  toast("Follow-up added for " + dayFirst(parseYmd(fu.date), "short", false), snap);
+  toast("Follow-up added for " + dayFirst(parseYmd(fu.date), "short", false)
+    + (fu.chase >= 2 ? " (" + ordinal(fu.chase) + " chase)" : ""), snap);
 }
 
 /* ---------- DATA ---------- */
 
 function blankItem() {
-  return { text: "", who: "", checked: false, date: "", received: false, carried: false, repeat: 7, created: "", doneOn: "", note: "", hard: false, src: "" };
+  return { text: "", who: "", checked: false, date: "", received: false, carried: false, repeat: 7, created: "", doneOn: "", note: "", hard: false, src: "", chase: 0, uid: "", dep: "", warn: 0 };
 }
 
 function blankData() {
@@ -1614,6 +2080,8 @@ function load() {
   if (!data.quote || typeof data.quote !== "object") data.quote = { mode: "inspiring", own: "", offset: 0 };
   if (typeof data.greeting !== "string") data.greeting = "";
   if (typeof data.name !== "string") data.name = "";
+  S();
+  Object.keys(sections).forEach(id => (data[id] || []).forEach(i => { if (i && i.text && i.text.trim()) uidOf(i); }));
 
   for (const [id, config] of Object.entries(sections)) {
     if (!Array.isArray(data[id])) data[id] = [];
@@ -1676,6 +2144,7 @@ function save() {
   updateBackupBanner();
   const sb = document.getElementById("searchBox");
   if (sb && sb.value.trim().length >= 2 && typeof renderSearch === "function") renderSearch();
+  updateTitle();
 }
 
 /* ---------- ROWS ---------- */
@@ -1793,7 +2262,7 @@ function buildMeta(id, config, item, onDateChange, opts) {
     if (!config.repeat) {
       const clear = document.createElement("button");
       clear.type = "button";
-      clear.className = "meta-clear";
+      clear.className = "meta-clear ctl-hide";
       clear.textContent = "×";
       clear.title = "Remove date";
       clear.setAttribute("aria-label", "Remove date");
@@ -1802,7 +2271,7 @@ function buildMeta(id, config, item, onDateChange, opts) {
     }
   } else {
     btn.textContent = "+ Add " + dateLabels[id].toLowerCase();
-    btn.classList.add("meta-add");
+    btn.classList.add("meta-add", "ctl-hide");
     meta.append(btn);
   }
 
@@ -1810,11 +2279,28 @@ function buildMeta(id, config, item, onDateChange, opts) {
   if (item.date) {
     const hard = document.createElement("button");
     hard.type = "button";
-    hard.className = "hard-btn" + (item.hard ? " on" : "");
-    hard.textContent = item.hard ? "⚑ HARD DEADLINE" : "⚑ Hard?";
+    hard.className = "hard-btn" + (item.hard ? " on" : " ctl-hide");
+    hard.textContent = item.hard ? "⚑ HARD DEADLINE" + (inWarning(item) ? " · ⏰" : "") : "⚑ Hard?";
     hard.title = item.hard ? "Click to make it a normal date" : "Mark as a hard client or legal deadline";
     hard.onclick = () => { item.hard = !item.hard; onDateChange(item.date); };
     meta.append(hard);
+
+    // how early a hard deadline starts warning you
+    if (item.hard) {
+      const warn = document.createElement("select");
+      warn.className = "warn-sel ctl-hide";
+      warn.title = "When should this start warning you?";
+      warn.setAttribute("aria-label", "Warn me before");
+      [[3, "⏰ Warn 3 days before"], [7, "⏰ Warn 1 week before"], [14, "⏰ Warn 2 weeks before"], [30, "⏰ Warn 1 month before"]].forEach(([v, t]) => {
+        const o = document.createElement("option");
+        o.value = v;
+        o.textContent = t;
+        warn.appendChild(o);
+      });
+      warn.value = String(Number(item.warn) || 7);
+      warn.addEventListener("change", () => { item.warn = Number(warn.value); onDateChange(item.date); });
+      meta.append(warn);
+    }
   }
 
   // waiting item past its date: one click turns it into a follow-up
@@ -1835,8 +2321,44 @@ function buildMeta(id, config, item, onDateChange, opts) {
     meta.append(tag);
   }
 
+  // how many times this has been chased
+  if (id === "follow" && Number(item.chase) >= 2) {
+    const cc = document.createElement("span");
+    cc.className = "chase-count" + (Number(item.chase) >= 3 ? " many" : "");
+    cc.textContent = "↻ " + ordinal(Number(item.chase)) + " chase";
+    meta.append(cc);
+  }
+
+  // linked to a Waiting-for item ("can't start until this arrives")
+  if (id !== "waiting") {
+    const open = (data.waiting || []).filter(w => w.text && w.text.trim());
+    const target = depTarget(item);
+    if (item.dep && !target) item.dep = "";
+    if (open.length) {
+      const dep = document.createElement("select");
+      dep.className = "dep-chip" + (target ? (target.received ? " ready" : " wait") : " ctl-hide");
+      dep.title = "Can't start until something arrives? Link it to a Waiting-for item";
+      dep.setAttribute("aria-label", "Waiting on");
+      const none = document.createElement("option");
+      none.value = "";
+      none.textContent = target ? "✕ Not waiting on anything" : "🔗 Waiting on…";
+      dep.appendChild(none);
+      open.forEach(w => {
+        const o = document.createElement("option");
+        o.value = uidOf(w);
+        const label = (w.who ? w.who + ": " : "") + shortText(w.text);
+        o.textContent = w === target ? (w.received ? "▶ Ready: " + label + " received" : "⏸ Waiting on: " + label)
+          : label + (w.received ? " (received)" : "");
+        dep.appendChild(o);
+      });
+      dep.value = target ? target.uid : "";
+      dep.addEventListener("change", () => { item.dep = dep.value; render(); save(); });
+      meta.append(dep);
+    }
+  }
+
   const srcSel = document.createElement("select");
-  srcSel.className = "src-chip" + (item.src ? " set" : "");
+  srcSel.className = "src-chip" + (item.src ? " set" : " ctl-hide");
   srcSel.title = "Where did this come from?";
   srcSel.setAttribute("aria-label", "Source");
   sourceOptions.forEach(([v, label]) => {
@@ -1855,7 +2377,7 @@ function buildMeta(id, config, item, onDateChange, opts) {
 
   const noteBtn = document.createElement("button");
   noteBtn.type = "button";
-  noteBtn.className = "meta-btn note-add";
+  noteBtn.className = "meta-btn note-add ctl-hide";
   noteBtn.textContent = "🗒 Add note";
   noteBtn.hidden = !!(item.note && item.note.trim()) || !!opts.noteOpen;
   if (opts.onNoteOpen) noteBtn.onclick = opts.onNoteOpen;
@@ -1894,7 +2416,7 @@ function nextDue(item) {
 
   if (r === "wd") {
     const d = parseYmd(today);
-    do { d.setDate(d.getDate() + 1); } while (d.getDay() === 0 || d.getDay() === 6);
+    do { d.setDate(d.getDate() + 1); } while (!isWorkday(d));
     return ymd(d);
   }
 
@@ -2004,7 +2526,11 @@ function moveItem(fromId, index, toId, opts) {
     created: item.created || today,
     note: item.note || "",
     hard: !!item.hard,
-    src: item.src || ""
+    src: item.src || "",
+    chase: Number(item.chase) || 0,
+    uid: item.uid || "",
+    dep: item.dep || "",
+    warn: Number(item.warn) || 0
   };
   if (toId === "recurring") {
     moved.repeat = 7;
@@ -2051,17 +2577,27 @@ function enterNext(e, id, index) {
 }
 
 function render() {
+  const ovBox = document.getElementById("overdueRows");
+  const ovRows = [];
+  const todayView = S().view === "today";
+  let todayCount = 0;
+  const listIcons = { finish: "📝", follow: "🔔", waiting: "⏳", recurring: "🔁" };
+
   for (const [id, config] of Object.entries(sections)) {
     const container = document.getElementById(id);
     container.innerHTML = "";
+    let shown = 0;
 
     data[id].forEach((item, index) => {
       const row = document.createElement("div");
       row.className = "task-row"
         + (config.tick && item.checked ? " done" : "")
         + (config.date && isOverdue(item) ? " overdue" : "")
-        + (item.hard && !item.checked && !item.received ? " hard" : "");
+        + (item.hard && !item.checked && !item.received ? " hard" : "")
+        + (inWarning(item) ? " warn" : "")
+        + (depTarget(item) && !depTarget(item).received && !item.checked ? " blocked" : "");
       row.id = "row-" + id + "-" + index;
+      if (row.id === activeRowId) row.classList.add("active");
 
       if (config.tick) {
         const check = document.createElement("input");
@@ -2071,6 +2607,7 @@ function render() {
 
         check.addEventListener("change", () => {
           item.checked = check.checked;
+          if (!config.repeat) item.doneOn = item.checked ? ymd(new Date()) : "";
           if (config.repeat) {
             if (item.checked) {
               item.doneOn = ymd(new Date());
@@ -2088,10 +2625,9 @@ function render() {
           save();
           // just finished a task or a follow-up: offer to book the next follow-up
           if (item.checked && (id === "finish" || id === "follow") && item.text && item.text.trim()) {
-            toast("Done ✓ Follow up in", null, 10000, [2, 3, 5].map(n => ({
-              label: n + " work days",
-              fn: () => addFollowUp(item, n)
-            })));
+            const unit = S().fuMode === "work" ? " work days" : " days";
+            toast(id === "follow" ? "Followed up ✓ Chase again in" : "Done ✓ Follow up in", null, 10000,
+              S().fuDays.map(n => ({ label: n + unit, fn: () => addFollowUp(item, n, id === "follow") })));
           }
         });
 
@@ -2107,6 +2643,7 @@ function render() {
       input.addEventListener("input", () => {
         item.text = input.value;
         if (!item.created && input.value.trim()) item.created = ymd(new Date());
+        if (input.value.trim()) uidOf(item);
         if (config.repeat && !item.date && input.value.trim()) {
           item.date = ymd(new Date());
           item.mday = new Date().getDate();
@@ -2238,8 +2775,19 @@ function render() {
 
         received.addEventListener("change", () => {
           item.received = received.checked;
+          item.doneOn = item.received ? ymd(new Date()) : "";
           render();
           save();
+          // anything that was waiting on this can start now
+          if (item.received && item.uid) {
+            const ready = ["finish", "follow", "recurring"].flatMap(k => (data[k] || [])
+              .filter(x => x.dep === item.uid && x.text && x.text.trim() && !x.checked));
+            if (ready.length) {
+              const names = ready.map(x => "“" + shortText(x.text) + "”").join(", ");
+              toast("Received ✓ Ready to start: " + names, null, 10000);
+              notifyNow("▶ Ready to start", names + " (" + shortText(item.text) + " arrived)", "ready-" + item.uid);
+            }
+          }
         });
 
         label.appendChild(received);
@@ -2249,7 +2797,7 @@ function render() {
 
       if (item.text && item.text.trim()) {
         const mv = document.createElement("select");
-        mv.className = "move-select";
+        mv.className = "move-select ctl-hide";
         mv.title = "Move to another list";
         mv.setAttribute("aria-label", "Move to another list");
         const ph = document.createElement("option");
@@ -2268,7 +2816,7 @@ function render() {
 
       if (data[id].length > config.count || (item.text && item.text.trim())) {
         const remove = document.createElement("button");
-        remove.className = "remove";
+        remove.className = "remove ctl-hide";
         remove.type = "button";
         remove.textContent = "×";
         remove.title = "Delete";
@@ -2292,9 +2840,38 @@ function render() {
         row.appendChild(sp);
       }
 
-      container.appendChild(row);
+      const hasText = item.text && item.text.trim();
+      if (todayView && !showInToday(item)) row.classList.add("tv-hide");
+      if (hasText && showInToday(item)) todayCount++;
+
+      if (config.date && isOverdue(item)) {
+        // overdue rows move up into the Overdue box
+        const tag = document.createElement("span");
+        tag.className = "list-tag";
+        tag.textContent = listIcons[id] + " " + listNames[id];
+        const meta = main.querySelector(".task-meta");
+        if (meta) meta.prepend(tag);
+        ovRows.push([item.date, row]);
+      } else {
+        container.appendChild(row);
+        if (hasText && !row.classList.contains("tv-hide")) shown++;
+      }
     });
+
+    if (todayView && !shown) {
+      const e = document.createElement("div");
+      e.className = "today-empty";
+      e.textContent = "Nothing for today here.";
+      container.appendChild(e);
+    }
   }
+
+  ovBox.innerHTML = "";
+  ovRows.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).forEach(([, row]) => ovBox.appendChild(row));
+  document.getElementById("overdueBox").hidden = !ovRows.length;
+  document.getElementById("overdueCount").textContent = ovRows.length;
+  const tb = document.getElementById("viewToday");
+  if (tb) tb.textContent = "Today (" + todayCount + ")";
 }
 
 function addRow(id) {
@@ -2621,7 +3198,7 @@ function renderIncoming() {
 // keep only what History needs for one day: filled rows, short fields, that day's note
 function compactTracker(t, dayKey) {
   const out = {};
-  const keep = ["text", "who", "date", "checked", "received", "repeat", "mday", "created", "doneOn", "note", "hard", "src"];
+  const keep = ["text", "who", "date", "checked", "received", "repeat", "mday", "created", "doneOn", "note", "hard", "src", "chase"];
   ["finish", "follow", "waiting", "recurring", "newtasks", "tomorrow"].forEach(id => {
     if (!Array.isArray(t && t[id])) return;
     const rows = t[id]
@@ -3062,8 +3639,11 @@ document.getElementById("importFile").addEventListener("change", (e) => {
       restored.greeting = typeof tracker.greeting === "string" ? tracker.greeting : (data.greeting || "");
       restored.quote = tracker.quote && typeof tracker.quote === "object" ? { ...tracker.quote } : (data.quote || { mode: "inspiring", own: "", offset: 0 });
       restored.signoff = tracker.signoff && typeof tracker.signoff === "object" ? { ...tracker.signoff } : (data.signoff || {});
+      restored.settings = tracker.settings && typeof tracker.settings === "object" ? { ...tracker.settings } : (data.settings || {});
 
       data = restored;
+      S();
+      renderSettings();
       openNotes.clear();
       applySettings(parsed.settings);
       sortAll(data);
@@ -3113,6 +3693,10 @@ function finishDay(forDay) {
     note: i.note || "",
     hard: !!i.hard,
     src: i.src || "",
+    chase: Number(i.chase) || 0,
+    uid: i.uid || "",
+    dep: i.dep || "",
+    warn: Number(i.warn) || 0,
     carried: true
   });
 
@@ -3126,7 +3710,8 @@ function finishDay(forDay) {
     name: data.name || "",
     greeting: data.greeting || "",
     quote: data.quote || { mode: "inspiring", own: "", offset: 0 },
-    signoff: data.signoff || {}
+    signoff: data.signoff || {},
+    settings: data.settings || {}
   };
 
   sortAll(fresh);
@@ -3198,7 +3783,8 @@ function daySummaryText() {
     ...(data.recurring || []).filter(i => has(i) && i.doneOn === today).map(i => i.text.trim())
   ]);
   block("Received", data.waiting.filter(i => has(i) && i.received).map(i => who(i) + i.text.trim()));
-  block("Still open", data.finish.filter(i => has(i) && !i.checked).map(i => i.text.trim() + when(i, "due")));
+  const waitingOn = i => { const t = depTarget(i); return t && !t.received ? " — waiting on " + (t.who ? t.who + ": " : "") + t.text.trim() : ""; };
+  block("Still open", data.finish.filter(i => has(i) && !i.checked).map(i => i.text.trim() + when(i, "due") + waitingOn(i)));
   block("To follow up", data.follow.filter(i => has(i) && !i.checked).map(i => who(i) + i.text.trim() + when(i, "on")));
   block("Waiting for", data.waiting.filter(i => has(i) && !i.received).map(i => who(i) + i.text.trim() + when(i, "expected")));
 
@@ -3206,6 +3792,49 @@ function daySummaryText() {
   if (note && note.trim()) L.push("", "Notes", note.trim());
   if (data.name && data.name.trim()) L.push("", "— " + data.name.trim());
   return L.join("\n");
+}
+
+function weekSummaryText() {
+  const today = ymd(new Date());
+  const from = ymd(shiftDays(new Date(), -6, "cal"));
+  const to = ymd(shiftDays(new Date(), 7, "cal"));
+  const has = i => i && i.text && i.text.trim();
+  const short = k => dayFirst(parseYmd(k), "short", false);
+  const who = i => (i.who && i.who.trim()) ? i.who.trim() + ": " : "";
+  const L = ["Week summary — " + dayFirst(parseYmd(from), "short", false, false) + " to " + dayFirst(new Date(), "short", true, false)];
+  const block = (title, arr) => { if (!arr.length) return; L.push("", title); arr.forEach(x => L.push("• " + x)); };
+
+  // done this week: saved days in History, plus anything ticked today
+  const done = [], seen = new Set();
+  const addDone = (txt) => { if (!seen.has(txt)) { seen.add(txt); done.push(txt); } };
+  const fromDay = (t, day) => {
+    (t.finish || []).filter(i => has(i) && i.checked).forEach(i => addDone(i.text.trim()));
+    (t.follow || []).filter(i => has(i) && i.checked).forEach(i => addDone("Followed up — " + who(i) + i.text.trim()));
+    (t.waiting || []).filter(i => has(i) && i.received).forEach(i => addDone("Received — " + who(i) + i.text.trim()));
+    (t.recurring || []).filter(i => has(i) && i.doneOn === day).forEach(i => addDone(i.text.trim()));
+  };
+  getArchive().filter(e => e && e.tracker && e.kind !== "restore-point").forEach(e => {
+    const day = ymd(new Date(e.date));
+    if (day >= from && day <= today) fromDay(e.tracker, day);
+  });
+  fromDay(data, today);
+  block("Done this week", done);
+
+  const open = allItems().filter(({ item }) => !isDoneItem(item));
+  block("Overdue", open.filter(({ item }) => isOverdue(item))
+    .map(({ item }) => who(item) + item.text.trim() + " (was " + short(item.date) + ")"));
+  block("Coming up in the next 7 days", open.filter(({ item }) => item.date && item.date >= today && item.date <= to)
+    .sort((a, b) => (a.item.date < b.item.date ? -1 : 1))
+    .map(({ item }) => short(item.date) + " — " + (item.hard ? "⚑ HARD: " : "") + who(item) + item.text.trim()));
+  block("Still waiting for", (data.waiting || []).filter(i => has(i) && !i.received)
+    .map(i => who(i) + i.text.trim() + (i.date ? " (expected " + short(i.date) + ")" : "")));
+  if (data.name && data.name.trim()) L.push("", "— " + data.name.trim());
+  return L.join("\n");
+}
+
+function copyWeekSummary() {
+  copyText(weekSummaryText()).then(ok =>
+    toast(ok ? "Week summary copied ✓ Paste it into an email or chat." : "Couldn't copy. The browser blocked it."));
 }
 
 function copyDaySummary() {
@@ -3624,7 +4253,7 @@ function tick() {
   turn("sHand", sec * 6);
 
   tickWorld();
-  if (sec === 0) renderGreeting();
+  if (sec === 0) { renderGreeting(); checkAlerts(); }
 
   document.getElementById("clockDigital").textContent =
     now.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
@@ -4164,6 +4793,7 @@ function renderPersonal() {
 
 // day counter: start date + number of days
 let dcSign = 1; // 1 = add, -1 = subtract
+let dcMode = "cal"; // "cal" = calendar days, "work" = work days (skips weekends and holidays)
 
 function setDcSign(sign) {
   dcSign = sign;
@@ -4186,15 +4816,14 @@ function updateDayCounter() {
     return;
   }
 
-  const result = parseYmd(start);
-  result.setDate(result.getDate() + dcSign * n);
+  const result = shiftDays(parseYmd(start), dcSign * n, dcMode);
 
 
   out.innerHTML = "";
   const strong = document.createElement("strong");
   strong.textContent = dayFirst(result, "long");
   out.appendChild(strong);
-  out.append(n + (n === 1 ? " day" : " days") + (dcSign === 1 ? " after " : " before ")
+  out.append(n + (dcMode === "work" ? " work" : "") + (n === 1 ? " day" : " days") + (dcSign === 1 ? " after " : " before ")
     + dayFirst(parseYmd(start), "short"));
 }
 
@@ -4203,6 +4832,13 @@ document.getElementById("dcStart").addEventListener("input", updateDayCounter);
 document.getElementById("dcDays").addEventListener("input", updateDayCounter);
 document.getElementById("dcAdd").addEventListener("click", () => setDcSign(1));
 document.getElementById("dcSub").addEventListener("click", () => setDcSign(-1));
+["dcCal", "dcWork"].forEach(idd => document.getElementById(idd).addEventListener("click", () => {
+  dcMode = idd === "dcWork" ? "work" : "cal";
+  document.getElementById("dcCal").classList.toggle("on", dcMode === "cal");
+  document.getElementById("dcWork").classList.toggle("on", dcMode === "work");
+  document.querySelector(".dc-unit").textContent = dcMode === "work" ? "work days" : "days";
+  updateDayCounter();
+}));
 updateDayCounter();
 
 // percent calculator (e.g. VAT)
@@ -4553,6 +5189,9 @@ renderIncoming();
 updateBackupBanner();
 renderHistory();
 renderAutoStatus();
+renderSettings();
+render();
+setTimeout(checkAlerts, 1500);
 </script>
 </body>
 </html>
