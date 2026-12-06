@@ -79,6 +79,30 @@ h1 {
   font-weight: bold;
 }
 
+.clock {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+.clock-face { width: 58px; height: 58px; flex-shrink: 0; }
+.cf-rim { fill: #fff; stroke: var(--ink); stroke-width: 3; }
+.cf-tick { stroke: var(--muted); stroke-width: 1.5; }
+.cf-tick.major { stroke: var(--ink); stroke-width: 3; }
+.cf-hour { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+.cf-min { stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; }
+.cf-sec { stroke: #d64545; stroke-width: 1.5; stroke-linecap: round; }
+.cf-pin { fill: #d64545; }
+.clock-digital {
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .5px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
 #saved {
   font-size: 12px;
   color: var(--muted);
@@ -467,6 +491,7 @@ input[type="checkbox"]:focus-visible {
 /* notes under the calendar */
 .cal-notes { margin-top: 14px; }
 .cal-notes-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+.cal-notes-date { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
 #dayNote {
   width: 100%;
   min-height: 120px;
@@ -748,6 +773,15 @@ input[type="checkbox"]:focus-visible {
     padding: 0 6px;
   }
 }
+/* phone: title on top, then date and clock on their own line */
+@media (max-width: 560px) {
+  header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .date { max-width: none; text-align: left; }
+  #today { font-size: 18px; }
+  .clock { justify-content: flex-start; margin-top: 6px; }
+  .clock-face { width: 48px; height: 48px; }
+  .clock-digital { font-size: 20px; }
+}
 </style>
 </head>
 
@@ -762,6 +796,17 @@ input[type="checkbox"]:focus-visible {
 
   <div class="date">
     <div id="today"></div>
+    <div class="clock">
+      <svg class="clock-face" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" class="cf-rim"/>
+        <g id="clockTicks"></g>
+        <line id="hHand" x1="50" y1="50" x2="50" y2="28" class="cf-hour"/>
+        <line id="mHand" x1="50" y1="50" x2="50" y2="16" class="cf-min"/>
+        <line id="sHand" x1="50" y1="56" x2="50" y2="12" class="cf-sec"/>
+        <circle cx="50" cy="50" r="3.5" class="cf-pin"/>
+      </svg>
+      <div class="clock-digital" id="clockDigital"></div>
+    </div>
     <div id="saved"></div>
   </div>
 </header>
@@ -773,6 +818,12 @@ input[type="checkbox"]:focus-visible {
   </div>
   <div class="incoming-track" id="incomingTrack"></div>
 </section>
+
+<div class="backup-banner save-reminder" id="saveReminder">
+  <span id="saveReminderMsg"></span>
+  <button type="button" onclick="finishDay(pendingDay)">Done and save that day now</button>
+  <button type="button" onclick="dismissSaveReminder()">Dismiss</button>
+</div>
 
 <div class="backup-banner" id="backupBanner">
   <span id="backupMsg"></span>
@@ -805,7 +856,8 @@ input[type="checkbox"]:focus-visible {
     </div>
 
     <div class="cal-notes">
-      <div class="cal-notes-title" id="noteTitle">Notes</div>
+      <div class="cal-notes-date" id="noteTitle"></div>
+      <div class="cal-notes-title">Notes:</div>
       <textarea id="dayNote" placeholder="Anything to note?"></textarea>
     </div>
     <div class="cal-hint">
@@ -878,6 +930,9 @@ const storageKey = "dailyWorkTracker_v1";
 const archiveKey = "dailyWorkTracker_archive";
 const backupKey = "dailyWorkTracker_lastBackup";
 const finishKey = "dailyWorkTracker_lastFinish";
+const activeKey = "dailyWorkTracker_lastActive";   // last day anything was changed
+const dismissKey = "dailyWorkTracker_reminderDismissed";
+let pendingDay = null;                              // a past day that was used but never saved
 let data = {};
 
 /* ---------- DATA ---------- */
@@ -963,6 +1018,7 @@ function isOverdue(item) {
 function save() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(data));
+    localStorage.setItem(activeKey, ymd(new Date()));
     document.getElementById("saved").textContent = "Saved ✓";
     document.getElementById("status").textContent =
       "Last saved: " + new Date().toLocaleTimeString();
@@ -983,6 +1039,16 @@ const dateLabels = {
   recurring: "Next due"
 };
 
+// dates always day first: "Sunday, 6 December 2026" / "Sun, 6 Dec 2026"
+function dayFirst(d, style = "long", withYear = true, withWeekday = true) {
+  const longStyle = style === "long";
+  const wd = d.toLocaleDateString("en-GB", { weekday: longStyle ? "long" : "short" });
+  const mo = d.toLocaleDateString("en-GB", { month: longStyle ? "long" : "short" });
+  let out = d.getDate() + " " + mo;
+  if (withYear) out += " " + d.getFullYear();
+  return withWeekday ? wd + ", " + out : out;
+}
+
 function parseYmd(key) {
   const [y, m, d] = key.split("-").map(Number);
   return new Date(y, m - 1, d);
@@ -991,9 +1057,7 @@ function parseYmd(key) {
 // "4 December" (adds the year if it is not this year)
 function niceDate(key) {
   const d = parseYmd(key);
-  const opts = { day: "numeric", month: "long" };
-  if (d.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
-  return d.toLocaleDateString("en-GB", opts);
+  return dayFirst(d, "long", d.getFullYear() !== new Date().getFullYear(), false);
 }
 
 // "Overdue", "Today", "Tomorrow", "In 6 days"
@@ -1087,7 +1151,7 @@ function render() {
       const row = document.createElement("div");
       row.className = "task-row"
         + (config.tick && item.checked ? " done" : "")
-        + (config.date && !config.repeat && isOverdue(item) ? " overdue" : "");
+        + (config.date && isOverdue(item) ? " overdue" : "");
       row.id = "row-" + id + "-" + index;
 
       if (config.tick) {
@@ -1293,7 +1357,7 @@ function renderCalendar() {
   const todayKey = ymd(new Date());
 
   document.getElementById("calTitle").textContent =
-    calMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    calMonth.toLocaleDateString("en-GB", { month: "long" }) + " " + calMonth.getFullYear();
 
   grid.innerHTML = "";
 
@@ -1374,9 +1438,7 @@ function renderCalendar() {
 
   const [sy, sm, sd] = selectedDate.split("-").map(Number);
   const heading = document.createElement("h3");
-  heading.textContent = new Date(sy, sm - 1, sd).toLocaleDateString(undefined, {
-    weekday: "long", day: "numeric", month: "long", year: "numeric"
-  });
+  heading.textContent = dayFirst(new Date(sy, sm - 1, sd), "long");
   panel.appendChild(heading);
 
   const list = map[selectedDate] || [];
@@ -1408,7 +1470,7 @@ function renderCalendar() {
   const noteBox = document.getElementById("dayNote");
   if (noteBox && (noteDate !== selectedDate || noteObj !== data.notes)) {
     noteBox.value = (data.notes && data.notes[selectedDate]) || "";
-    document.getElementById("noteTitle").textContent = "Notes — " + heading.textContent;
+    document.getElementById("noteTitle").textContent = heading.textContent;
     noteDate = selectedDate;
     noteObj = data.notes;
   }
@@ -1468,7 +1530,7 @@ function renderIncoming() {
     const meta = document.createElement("span");
     meta.className = "incoming-meta" + (st.cls ? " " + st.cls : "");
     meta.textContent = dateLabels[id] + ": "
-      + parseYmd(item.date).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long" })
+      + dayFirst(parseYmd(item.date), "short", parseYmd(item.date).getFullYear() !== new Date().getFullYear())
       + " · " + st.text;
 
     const cat = document.createElement("span");
@@ -1560,9 +1622,7 @@ function renderHistory() {
 
     const summary = document.createElement("summary");
     summary.textContent =
-      new Date(entry.date).toLocaleDateString(undefined, {
-        weekday: "short", day: "numeric", month: "short", year: "numeric"
-      }) + "  —  " + added + " added · " + done + " done · " + carried + " carried over";
+      dayFirst(new Date(entry.date), "short") + "  —  " + added + " added · " + done + " done · " + carried + " carried over";
     details.appendChild(summary);
 
     const body = document.createElement("div");
@@ -1582,7 +1642,7 @@ function renderHistory() {
         const li = document.createElement("li");
         li.textContent = i.text
           + (i.who ? "  — " + i.who : "")
-          + (i.date && id !== "recurring" ? "  (due " + i.date + ")" : "")
+          + (i.date && id !== "recurring" ? "  (due " + dayFirst(parseYmd(i.date), "long", true, false) + ")" : "")
           + (id === "waiting" && i.received ? "  (received)" : "");
         if (id !== "tomorrow" && isDone(id, i)) li.className = "done";
         ul.appendChild(li);
@@ -1750,15 +1810,18 @@ document.getElementById("importFile").addEventListener("change", (e) => {
    - Unticked items stay in their own section
    - "For tomorrow" items move to the top of Finish today
 */
-function finishDay() {
+// forDay = "YYYY-MM-DD" when saving a day that was missed
+function finishDay(forDay) {
+  const label = forDay ? dayFirst(parseYmd(forDay), "long") : "today";
   if (!confirm(
-    "Done and save the day?\n\nTicked items will be cleared and saved to History, along with what you added and finished today. Everything unticked stays."
+    "Done and save " + (forDay ? label : "the day") + "?\n\nTicked items will be cleared and saved to History, along with what you added and finished. Everything unticked stays."
   )) return;
 
-  // keep a copy of the day that just ended
+  // keep a copy of the day that just ended (dated midday so it lands on the right day)
+  const savedAt = forDay ? new Date(parseYmd(forDay).getTime() + 12 * 3600000) : new Date();
   try {
     const archive = JSON.parse(localStorage.getItem(archiveKey) || "[]");
-    archive.push({ date: new Date().toISOString(), kind: "day", tracker: data });
+    archive.push({ date: savedAt.toISOString(), kind: "day", tracker: data });
     localStorage.setItem(archiveKey, JSON.stringify(archive));
   } catch {}
 
@@ -1793,6 +1856,8 @@ function finishDay() {
   }
 
   try { localStorage.setItem(finishKey, String(Date.now())); } catch {}
+  pendingDay = null;
+  showSaveReminder();
 
   data = fresh;
   render();
@@ -1803,13 +1868,88 @@ function finishDay() {
 
 /* ---------- START ---------- */
 
-document.getElementById("today").textContent =
-  new Date().toLocaleDateString(undefined, {
-    weekday: "long",
-    day: "numeric",
-    month: "short",
-    year: "numeric"
-  });
+/* ---------- FORGOT "DONE AND SAVE DAY" REMINDER ---------- */
+
+// work out, before today's changes, whether an earlier day was used but never saved
+function checkMissedSave() {
+  const today = ymd(new Date());
+  let lastActive = "", lastFinishDay = "", dismissed = "";
+  try {
+    lastActive = localStorage.getItem(activeKey) || "";
+    const lf = Number(localStorage.getItem(finishKey) || 0);
+    lastFinishDay = lf ? ymd(new Date(lf)) : "";
+    dismissed = localStorage.getItem(dismissKey) || "";
+  } catch {}
+
+  pendingDay = (lastActive && lastActive < today && lastFinishDay < lastActive && dismissed !== lastActive)
+    ? lastActive : null;
+  showSaveReminder();
+}
+
+function showSaveReminder() {
+  const box = document.getElementById("saveReminder");
+  if (!box) return;
+  if (pendingDay) {
+    document.getElementById("saveReminderMsg").textContent =
+      "You didn't press Done and save day on " + dayFirst(parseYmd(pendingDay), "long") + ".";
+    box.style.display = "block";
+  } else {
+    box.style.display = "none";
+  }
+}
+
+function dismissSaveReminder() {
+  try { if (pendingDay) localStorage.setItem(dismissKey, pendingDay); } catch {}
+  pendingDay = null;
+  showSaveReminder();
+}
+
+/* ---------- CLOCK (analogue + digital), date in the header ---------- */
+
+(function buildTicks() {
+  const g = document.getElementById("clockTicks");
+  for (let i = 0; i < 60; i++) {
+    const major = i % 5 === 0;
+    const a = i * 6 * Math.PI / 180;
+    const r1 = major ? 36 : 40, r2 = 43;
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", 50 + r1 * Math.sin(a));
+    line.setAttribute("y1", 50 - r1 * Math.cos(a));
+    line.setAttribute("x2", 50 + r2 * Math.sin(a));
+    line.setAttribute("y2", 50 - r2 * Math.cos(a));
+    line.setAttribute("class", "cf-tick" + (major ? " major" : ""));
+    g.appendChild(line);
+  }
+})();
+
+let shownDay = ymd(new Date());
+
+function tick() {
+  const now = new Date();
+  const h = now.getHours(), m = now.getMinutes(), sec = now.getSeconds();
+
+  const turn = (id, deg) =>
+    document.getElementById(id).setAttribute("transform", "rotate(" + deg + " 50 50)");
+  turn("hHand", (h % 12) * 30 + m * 0.5);
+  turn("mHand", m * 6 + sec * 0.1);
+  turn("sHand", sec * 6);
+
+  document.getElementById("clockDigital").textContent =
+    now.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
+
+  document.getElementById("today").textContent = dayFirst(now, "long");
+
+  // a new day started while the page was open: refresh overdue, INCOMING and recurring
+  const key = ymd(now);
+  if (key !== shownDay) {
+    shownDay = key;
+    checkMissedSave();
+    refreshRecurring();
+    render();
+    renderCalendar();
+    renderIncoming();
+  }
+}
 
 // small Who / What / Date labels above Needs follow-up and Waiting for
 function buildColumnLabels() {
@@ -1847,15 +1987,13 @@ function updateDayCounter() {
   const result = parseYmd(start);
   result.setDate(result.getDate() + n);
 
-  const full = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
-  const short = { weekday: "short", day: "numeric", month: "short", year: "numeric" };
 
   out.innerHTML = "";
   const strong = document.createElement("strong");
-  strong.textContent = result.toLocaleDateString("en-GB", full);
+  strong.textContent = dayFirst(result, "long");
   out.appendChild(strong);
   out.append(n + (Math.abs(n) === 1 ? " day" : " days") + " from "
-    + parseYmd(start).toLocaleDateString("en-GB", short));
+    + dayFirst(parseYmd(start), "short"));
 }
 
 document.getElementById("dcStart").value = ymd(new Date());
@@ -1884,9 +2022,12 @@ try {
 } catch {}
 
 buildColumnLabels();
+checkMissedSave();
 load();
 render();
 renderCalendar();
+tick();
+setInterval(tick, 1000);
 renderIncoming();
 updateBackupBanner();
 renderHistory();
