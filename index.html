@@ -1057,10 +1057,21 @@ input[type="checkbox"]:focus-visible {
 }
 
 .actions button.primary {
-  background: var(--accent);
+  background: #c0392b;
   color: white;
-  border-color: var(--accent);
+  border-color: #c0392b;
+  font-weight: 800;
 }
+.actions button.primary:hover { background: #a93226; border-color: #a93226; }
+
+/* short how-to line under each list title */
+.section-help {
+  margin: -6px 0 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.section-help b { color: var(--ink); font-weight: 700; }
 
 .status {
   color: var(--muted);
@@ -1161,6 +1172,46 @@ input[type="checkbox"]:focus-visible {
 @media (max-width: 560px) {
   .tasks > section { padding: 14px 12px 14px; border-radius: 12px; }
 }
+
+/* search */
+.search { margin: 0 0 18px; }
+.search input { width:100%; border:1px solid var(--line); border-radius:10px; padding:10px 14px; font:inherit; font-size:14px; color:var(--ink); background:#fff; }
+.search input:focus { outline:2px solid var(--accent); outline-offset:1px; }
+.search-results { margin-top:8px; border:1px solid var(--line); border-radius:10px; background:#fff; padding:6px; display:grid; gap:2px; max-height:360px; overflow-y:auto; }
+.search-results[hidden] { display:none; }
+.sr-group { font-size:10px; font-weight:800; letter-spacing:.8px; color:var(--muted); padding:6px 8px 2px; }
+.sr-item { display:flex; gap:8px; align-items:baseline; width:100%; border:0; background:transparent; text-align:left; padding:6px 8px; border-radius:6px; font:inherit; font-size:13px; color:var(--ink); cursor:pointer; }
+.sr-item:hover, .sr-item:focus { background:var(--soft); outline:0; }
+.sr-text { min-width:0; }
+.sr-where { margin-left:auto; padding-left:8px; font-size:11px; color:var(--muted); white-space:nowrap; }
+.sr-item mark { background:#fbe7a1; color:inherit; border-radius:2px; }
+.sr-empty { font-size:13px; color:var(--muted); padding:6px 8px; }
+
+/* move between lists + chase */
+.move-select { flex:0 0 auto; width:42px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--muted); font-size:14px; padding:4px 2px; cursor:pointer; }
+.move-select:hover { border-color:var(--accent); color:var(--ink); }
+.chase-btn { border:1px solid #d64545; background:#fff; color:#c0392b; border-radius:999px; font:inherit; font-size:11px; font-weight:800; padding:3px 9px; cursor:pointer; }
+.chase-btn:hover { background:#fdeeee; }
+
+/* notes on a task */
+.note-add { color:#9aa6a3; }
+.note-add[hidden] { display:none; }
+.task-note { width:100%; margin-top:4px; border:1px dashed var(--line); border-radius:6px; padding:5px 8px; font:inherit; font-size:12.5px; color:var(--ink); background:#fbfcfc; resize:none; overflow:hidden; line-height:1.4; min-height:30px; }
+.task-note:focus { outline:0; border-style:solid; border-color:var(--accent); background:#fff; }
+.hist-tnote { display:block; font-size:12px; color:var(--muted); white-space:pre-wrap; text-decoration:none; }
+
+/* undo message at the bottom */
+.toast { position:fixed; left:50%; bottom:22px; transform:translate(-50%, 20px); opacity:0; pointer-events:none; display:flex; align-items:center; gap:12px; max-width:calc(100% - 24px); background:var(--ink); color:#fff; padding:11px 12px 11px 16px; border-radius:10px; box-shadow:0 6px 24px rgba(0,0,0,.18); font-size:14px; z-index:50; transition:opacity .2s, transform .2s; }
+.toast.show { opacity:1; transform:translate(-50%, 0); pointer-events:auto; }
+.toast button { border:0; background:transparent; color:#bfe0d4; font:inherit; font-weight:800; cursor:pointer; padding:2px 6px; }
+.toast button[hidden] { display:none; }
+.toast .toast-x { color:#9aa3a5; font-weight:400; font-size:18px; line-height:1; }
+
+/* auto-backup */
+.auto-hint { font-size:12px; color:var(--muted); width:100%; }
+.auto-hint button { border:0; background:transparent; color:var(--accent); font:inherit; font-size:12px; cursor:pointer; text-decoration:underline; padding:0; }
+.actions button.on { border-color:var(--accent); color:var(--accent); font-weight:700; }
+.actions button[hidden] { display:none; }
 </style>
 </head>
 
@@ -1218,7 +1269,7 @@ input[type="checkbox"]:focus-visible {
 
 <div class="backup-banner save-reminder" id="saveReminder">
   <span id="saveReminderMsg"></span>
-  <button type="button" onclick="finishDay(pendingDay)">Done and save that day now</button>
+  <button type="button" onclick="finishDay(pendingDay)">Done and Save Day for that day</button>
   <button type="button" onclick="dismissSaveReminder()">Dismiss</button>
 </div>
 
@@ -1302,30 +1353,40 @@ input[type="checkbox"]:focus-visible {
 
 <div class="tasks">
 
+<div class="search">
+  <input type="search" id="searchBox" placeholder="🔍 Search tasks, people, notes and history" aria-label="Search" autocomplete="off">
+  <div class="search-results" id="searchResults" hidden></div>
+</div>
+
 <section>
   <div class="section-title">📝 TASKS</div>
+  <div class="section-help">Things <b>you</b> need to do. Tick the circle when it's done. Add a due date and it shows on the calendar and in INCOMING. At <b>Done and Save Day</b>, ticked tasks are cleared and the rest carry over to tomorrow.</div>
   <div class="rows" id="finish"></div>
   <button class="add" onclick="addRow('finish')">+ Add task</button>
 </section>
 
 <section>
   <div class="section-title">🔔 NEEDS FOLLOW-UP</div>
+  <div class="section-help">Things you need to <b>chase or check on</b>. Put the person or company in Who/What and the date you'll follow up. Tick it once you've followed up. Unticked items carry over.</div>
   <div class="rows" id="follow"></div>
   <button class="add" onclick="addRow('follow')">+ Add follow-up</button>
 </section>
 
 <section>
   <div class="section-title">⏳ WAITING FOR</div>
+  <div class="section-help">Things <b>someone else</b> owes you. Tick <b>Received</b> when it arrives. If the expected date passes, it turns red: press <b>→ Chase it</b> to move it to Needs follow-up.</div>
   <div class="rows" id="waiting"></div>
   <button class="add" onclick="addRow('waiting')">+ Add waiting item</button>
 </section>
 
 <section>
   <div class="section-title">🔁 RECURRING TASKS</div>
+  <div class="section-help">Tasks that <b>repeat</b>. Choose how often on the right (daily, weekdays, weekly, monthly on a set day, every 3 months or yearly). Tick it when done and it comes back on its next date. These are never cleared.</div>
   <div class="rows" id="recurring"></div>
   <button class="add" onclick="addRow('recurring')">+ Add recurring task</button>
-  <div class="cal-hint">Tick it when done. It comes back after the number of days you choose.</div>
 </section>
+
+<div class="section-help" style="margin:-6px 0 18px">On any row: <b>⇄</b> moves it to another list, <b>🗒 Add note</b> adds a detail or link, <b>×</b> deletes it (you get a few seconds to Undo). Press <b>Enter</b> to jump to the next row.</div>
 
 <section class="history">
   <details>
@@ -1336,10 +1397,13 @@ input[type="checkbox"]:focus-visible {
 </section>
 
 <div class="actions">
-  <button class="primary" onclick="finishDay()">✔ Done and save day</button>
+  <button class="primary" onclick="finishDay()">✔ Done and Save Day</button>
+  <button onclick="copyDaySummary()">📋 Copy day summary</button>
   <button onclick="exportBackup()">↓ Export backup</button>
   <button onclick="document.getElementById('importFile').click()">↑ Restore from backup</button>
+  <button type="button" id="autoBtn" hidden>⚙ Set up auto-backup</button>
   <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <div class="auto-hint" id="autoHint"></div>
 </div>
 
 </div><!-- /tasks -->
@@ -1347,7 +1411,13 @@ input[type="checkbox"]:focus-visible {
 </div><!-- /layout -->
 
 <div class="status" id="status">
-  Changes save automatically in this browser. "Done and save day" clears ticked items, keeps the rest, and saves the day to History.
+  Changes save automatically in this browser. "Done and Save Day" clears ticked items, keeps the rest, and saves the day to History.
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastMsg"></span>
+  <button type="button" id="toastUndo">Undo</button>
+  <button type="button" class="toast-x" id="toastX" aria-label="Close">×</button>
 </div>
 
 </main>
@@ -1368,11 +1438,14 @@ const activeKey = "dailyWorkTracker_lastActive";   // last day anything was chan
 const dismissKey = "dailyWorkTracker_reminderDismissed";
 let pendingDay = null;                              // a past day that was used but never saved
 let data = {};
+const openNotes = new Set();                        // tasks whose note box was just opened
+
+const listNames = { finish: "Tasks", follow: "Needs follow-up", waiting: "Waiting for", recurring: "Recurring" };
 
 /* ---------- DATA ---------- */
 
 function blankItem() {
-  return { text: "", who: "", checked: false, date: "", received: false, carried: false, repeat: 7, created: "", doneOn: "" };
+  return { text: "", who: "", checked: false, date: "", received: false, carried: false, repeat: 7, created: "", doneOn: "", note: "" };
 }
 
 function blankData() {
@@ -1475,6 +1548,8 @@ function save() {
   renderCalendar();
   renderIncoming();
   updateBackupBanner();
+  const sb = document.getElementById("searchBox");
+  if (sb && sb.value.trim().length >= 2 && typeof renderSearch === "function") renderSearch();
 }
 
 /* ---------- ROWS ---------- */
@@ -1558,7 +1633,8 @@ function openPicker(input) {
 }
 
 // the small line under a task: "Due date: 4 December · Overdue"
-function buildMeta(id, config, item, onDateChange) {
+function buildMeta(id, config, item, onDateChange, opts) {
+  opts = opts || {};
   const meta = document.createElement("div");
   meta.className = "task-meta";
 
@@ -1578,7 +1654,6 @@ function buildMeta(id, config, item, onDateChange) {
   const done = id === "waiting" ? !!item.received : !!item.checked;
 
   if (item.date) {
-    // the whole line is one coloured pill; click it to change the date
     const prefix = dateLabels[id] + ": " + niceDate(item.date);
     const pill = (config.repeat && item.checked) ? donePill(prefix + " (done, comes back then)", "button")
       : done ? donePill(prefix + " (done)", "button")
@@ -1605,6 +1680,17 @@ function buildMeta(id, config, item, onDateChange) {
     meta.append(btn);
   }
 
+  // waiting item past its date: one click turns it into a follow-up
+  if (opts.onChase && id === "waiting" && isOverdue(item)) {
+    const chase = document.createElement("button");
+    chase.type = "button";
+    chase.className = "chase-btn";
+    chase.textContent = "→ Chase it";
+    chase.title = "Move to Needs follow-up as \"Chase: …\", due today";
+    chase.onclick = opts.onChase;
+    meta.append(chase);
+  }
+
   if (item.carried && item.text && !done) {
     const tag = document.createElement("span");
     tag.className = "carried";
@@ -1612,9 +1698,189 @@ function buildMeta(id, config, item, onDateChange) {
     meta.append(tag);
   }
 
+  const noteBtn = document.createElement("button");
+  noteBtn.type = "button";
+  noteBtn.className = "meta-btn note-add";
+  noteBtn.textContent = "🗒 Add note";
+  noteBtn.hidden = !!(item.note && item.note.trim()) || !!opts.noteOpen;
+  if (opts.onNoteOpen) noteBtn.onclick = opts.onNoteOpen;
+  meta.append(noteBtn);
+
   meta.append(date);
   meta.hidden = !(item.text && item.text.trim());
   return meta;
+}
+
+/* ---------- RECURRING: when does it come back? ---------- */
+
+function ordinal(n) {
+  const s = ["th", "st", "nd", "rd"], v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+function repeatDay(item) {
+  return item.mday || (item.date ? parseYmd(item.date).getDate() : new Date().getDate());
+}
+
+function repeatText(item) {
+  const r = item.repeat || 7, md = repeatDay(item);
+  if (r === "wd") return "every weekday";
+  if (r === "m") return "monthly on the " + ordinal(md);
+  if (r === "q") return "every 3 months on the " + ordinal(md);
+  if (r === "y") return "every year";
+  return Number(r) === 1 ? "every day" : "every " + Number(r) + " days";
+}
+
+// next date after today (or after the current due date, if ticked early)
+function nextDue(item) {
+  const today = ymd(new Date());
+  const r = item.repeat || 7;
+  const base = item.date && item.date > today ? item.date : today;
+
+  if (r === "wd") {
+    const d = parseYmd(today);
+    do { d.setDate(d.getDate() + 1); } while (d.getDay() === 0 || d.getDay() === 6);
+    return ymd(d);
+  }
+
+  const step = { m: 1, q: 3, y: 12 }[r];
+  if (step) {
+    const anchor = parseYmd(item.date || today);
+    const day = repeatDay(item);
+    const y = anchor.getFullYear();
+    let m = anchor.getMonth();
+    // same day each month; the 31st becomes the last day in shorter months
+    const at = mm => ymd(new Date(y, mm, Math.min(day, new Date(y, mm + 1, 0).getDate())));
+    let cand = at(m), guard = 0;
+    while (cand <= base && guard++ < 2000) { m += step; cand = at(m); }
+    return cand;
+  }
+
+  const d = new Date();
+  d.setDate(d.getDate() + (Number(r) || 7));
+  return ymd(d);
+}
+
+/* ---------- UNDO ---------- */
+
+const undoKeys = [storageKey, archiveKey, finishKey, activeKey, dismissKey];
+
+function snapshot() {
+  const store = {};
+  undoKeys.forEach(k => { try { store[k] = localStorage.getItem(k); } catch {} });
+  return { store, data: JSON.stringify(data), pending: pendingDay };
+}
+
+function restoreSnapshot(s) {
+  undoKeys.forEach(k => {
+    try {
+      if (s.store[k] === null || s.store[k] === undefined) localStorage.removeItem(k);
+      else localStorage.setItem(k, s.store[k]);
+    } catch {}
+  });
+  data = JSON.parse(s.data);
+  pendingDay = s.pending;
+  openNotes.clear();
+  showSaveReminder();
+  render();
+  save();
+  renderHistory();
+}
+
+let toastTimer = null, toastSnap = null;
+
+function toast(msg, snap, ms) {
+  const el = document.getElementById("toast");
+  document.getElementById("toastMsg").textContent = msg;
+  toastSnap = snap || null;
+  document.getElementById("toastUndo").hidden = !snap;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, ms || (snap ? 8000 : 3500));
+}
+
+function hideToast() {
+  document.getElementById("toast").classList.remove("show");
+  toastSnap = null;
+}
+
+document.getElementById("toastUndo").addEventListener("click", () => {
+  if (!toastSnap) return;
+  const s = toastSnap;
+  hideToast();
+  restoreSnapshot(s);
+  toast("Undone ✓");
+});
+document.getElementById("toastX").addEventListener("click", hideToast);
+
+function shortText(t) {
+  t = (t || "").trim();
+  return t.length > 40 ? t.slice(0, 38) + "…" : t;
+}
+
+/* ---------- MOVE BETWEEN LISTS ---------- */
+
+function moveItem(fromId, index, toId, opts) {
+  opts = opts || {};
+  const item = data[fromId][index];
+  if (!item || !item.text || !item.text.trim()) return;
+  const snap = snapshot();
+  const today = ymd(new Date());
+
+  let text = (opts.prefix || "") + item.text.trim();
+  // Tasks and Recurring have no Who box, so the name goes in front of the text
+  if (!sections[toId].who && item.who && item.who.trim()) text = item.who.trim() + ": " + text;
+
+  const moved = {
+    ...blankItem(),
+    text,
+    who: sections[toId].who ? (item.who || "") : "",
+    date: opts.date !== undefined ? opts.date : (item.date || ""),
+    created: item.created || today,
+    note: item.note || ""
+  };
+  if (toId === "recurring") {
+    moved.repeat = 7;
+    if (!moved.date) moved.date = today;
+    moved.mday = parseYmd(moved.date).getDate();
+  }
+
+  data[fromId].splice(index, 1);
+  while (data[fromId].length < sections[fromId].count) data[fromId].push(blankItem());
+
+  const empty = data[toId].findIndex(i => !i.text || !i.text.trim());
+  if (empty >= 0) data[toId][empty] = moved; else data[toId].push(moved);
+  data[toId] = sortByDate(data[toId]);
+
+  render();
+  save();
+  jumpToRow(toId, data[toId].indexOf(moved), "nearest");
+  toast("Moved “" + shortText(moved.text) + "” to " + listNames[toId], snap);
+}
+
+// jump to a row and flash it
+function jumpToRow(id, index, block) {
+  const row = document.getElementById("row-" + id + "-" + index);
+  if (!row) return;
+  row.scrollIntoView({ behavior: "smooth", block: block || "center" });
+  row.classList.remove("flash");
+  void row.offsetWidth;
+  row.classList.add("flash");
+  const field = row.querySelector("input.task-text");
+  if (field) field.focus({ preventScroll: true });
+}
+
+// Enter: go to the next row (or make one)
+function enterNext(e, id, index) {
+  if (e.key !== "Enter" || e.isComposing) return;
+  e.preventDefault();
+  let next = document.getElementById("row-" + id + "-" + (index + 1));
+  if (!next) {
+    addRow(id);
+    next = document.getElementById("row-" + id + "-" + (index + 1));
+  }
+  const f = next && (next.querySelector("input.who") || next.querySelector("input.task-text"));
+  if (f) f.focus();
 }
 
 function render() {
@@ -1640,11 +1906,13 @@ function render() {
           if (config.repeat) {
             if (item.checked) {
               item.doneOn = ymd(new Date());
-              const next = new Date();
-              next.setDate(next.getDate() + (Number(item.repeat) || 7));
-              item.date = ymd(next); // it comes back on this date
+              item.mday = repeatDay(item);
+              item.prevDate = item.date;          // so unticking puts it back
+              item.date = nextDue(item);          // it comes back on this date
             } else {
               item.doneOn = "";
+              if (item.prevDate) item.date = item.prevDate;
+              delete item.prevDate;
             }
             data[id] = sortByDate(data[id]);
           }
@@ -1657,6 +1925,7 @@ function render() {
 
       const input = document.createElement("input");
       input.type = "text";
+      input.className = "task-text";
       input.placeholder = config.placeholder;
       input.value = item.text || "";
 
@@ -1665,25 +1934,63 @@ function render() {
         if (!item.created && input.value.trim()) item.created = ymd(new Date());
         if (config.repeat && !item.date && input.value.trim()) {
           item.date = ymd(new Date());
-          const fresh = buildMeta(id, config, item, setDate);
+          item.mday = new Date().getDate();
+          const fresh = buildMeta(id, config, item, setDate, metaOpts);
           main.replaceChild(fresh, main.querySelector(".task-meta"));
         }
         const meta = main.querySelector(".task-meta");
         if (meta) meta.hidden = !input.value.trim();
         save();
       });
+      input.addEventListener("keydown", (e) => enterNext(e, id, index));
 
       const setDate = (value) => {
         item.date = value;
+        if (config.repeat && value) item.mday = parseYmd(value).getDate();
         data[id] = sortByDate(data[id]);
         render();
         save();
       };
 
+      const metaOpts = {
+        onChase: () => moveItem("waiting", index, "follow", { prefix: "Chase: ", date: ymd(new Date()) }),
+        noteOpen: openNotes.has(item),
+        onNoteOpen: () => {
+          openNotes.add(item);
+          render();
+          const r = document.getElementById("row-" + id + "-" + index);
+          const ta = r && r.querySelector(".task-note");
+          if (ta) ta.focus();
+        }
+      };
+
       const main = document.createElement("div");
       main.className = "task-main";
       main.appendChild(input);
-      if (config.date) main.appendChild(buildMeta(id, config, item, setDate));
+      if (config.date) main.appendChild(buildMeta(id, config, item, setDate, metaOpts));
+
+      // a short note under the task
+      if ((item.note && item.note.trim()) || openNotes.has(item)) {
+        const ta = document.createElement("textarea");
+        ta.className = "task-note";
+        ta.rows = 1;
+        ta.placeholder = "Note, reference number or link…";
+        ta.value = item.note || "";
+        ta.setAttribute("aria-label", "Note for this item");
+        const grow = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; };
+        ta.addEventListener("input", () => { item.note = ta.value; grow(); save(); });
+        ta.addEventListener("blur", () => {
+          if (ta.value.trim()) return;
+          item.note = "";
+          openNotes.delete(item);
+          ta.remove();
+          const nb = main.querySelector(".note-add");
+          if (nb) nb.hidden = false;
+          save();
+        });
+        main.appendChild(ta);
+        requestAnimationFrame(grow);
+      }
 
       if (!config.who) row.appendChild(main);
 
@@ -1699,6 +2006,11 @@ function render() {
           item.who = who.value;
           save();
         });
+        who.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" || e.isComposing) return;
+          e.preventDefault();
+          input.focus();
+        });
 
         row.appendChild(who);
         row.appendChild(main);
@@ -1708,19 +2020,37 @@ function render() {
         const sel = document.createElement("select");
         sel.className = "repeat-select";
         sel.setAttribute("aria-label", "Repeat");
-        [[1, "Every 1 day"], [7, "Every 7 days"], [30, "Every 30 days"]].forEach(([v, label]) => {
+        const md = repeatDay(item);
+        const choices = [
+          ["1", "Every day"],
+          ["wd", "Weekdays (Mon–Fri)"],
+          ["7", "Every 7 days"],
+          ["30", "Every 30 days"],
+          ["m", "Monthly on the " + ordinal(md)],
+          ["q", "Every 3 months on the " + ordinal(md)],
+          ["y", "Every year"]
+        ];
+        const current = String(item.repeat || 7);
+        choices.forEach(([v, label]) => {
           const o = document.createElement("option");
           o.value = v;
           o.textContent = label;
-          if (Number(item.repeat || 7) === v) o.selected = true;
+          if (current === v) o.selected = true;
           sel.appendChild(o);
         });
         sel.addEventListener("change", () => {
-          item.repeat = Number(sel.value);
+          item.repeat = /^\d+$/.test(sel.value) ? Number(sel.value) : sel.value;
+          item.mday = md;
+          // already ticked: work out its comeback date again with the new rule
+          if (item.checked) {
+            item.date = item.prevDate || item.doneOn || ymd(new Date());
+            item.date = nextDue(item);
+            data[id] = sortByDate(data[id]);
+          }
+          render();
           save();
         });
         row.appendChild(sel);
-
       }
 
       if (id === "waiting") {
@@ -1742,6 +2072,25 @@ function render() {
         row.appendChild(label);
       }
 
+      if (item.text && item.text.trim()) {
+        const mv = document.createElement("select");
+        mv.className = "move-select";
+        mv.title = "Move to another list";
+        mv.setAttribute("aria-label", "Move to another list");
+        const ph = document.createElement("option");
+        ph.value = "";
+        ph.textContent = "⇄";
+        mv.appendChild(ph);
+        Object.keys(sections).filter(k => k !== id).forEach(k => {
+          const o = document.createElement("option");
+          o.value = k;
+          o.textContent = "Move to " + listNames[k];
+          mv.appendChild(o);
+        });
+        mv.addEventListener("change", () => { if (mv.value) moveItem(id, index, mv.value); });
+        row.appendChild(mv);
+      }
+
       if (data[id].length > config.count || (item.text && item.text.trim())) {
         const remove = document.createElement("button");
         remove.className = "remove";
@@ -1751,11 +2100,14 @@ function render() {
         remove.setAttribute("aria-label", "Delete");
 
         remove.onclick = () => {
-          if (item.text && item.text.trim() && !confirm("Delete this item?")) return;
+          const had = item.text && item.text.trim();
+          const snap = snapshot();
           data[id].splice(index, 1);
           while (data[id].length < config.count) data[id].push(blankItem());
+          openNotes.delete(item);
           render();
           save();
+          if (had) toast("Deleted “" + shortText(item.text) + "”", snap);
         };
 
         row.appendChild(remove);
@@ -1781,7 +2133,8 @@ function addRow(id) {
 const calSections = {
   finish: "📝 Tasks",
   follow: "🔔 Follow-up",
-  waiting: "⏳ Waiting for"
+  waiting: "⏳ Waiting for",
+  recurring: "🔁 Recurring"
 };
 
 function pad(n) { return String(n).padStart(2, "0"); }
@@ -1804,7 +2157,8 @@ function datedItems() {
           id,
           text: item.text,
           who: item.who || "",
-          checked: !!(item.checked || item.received),
+          // a ticked recurring task's date is its next turn, so it shows as open
+          checked: id === "recurring" ? false : !!(item.checked || item.received),
           overdue: isOverdue(item)
         });
       }
@@ -2032,8 +2386,7 @@ function renderIncoming() {
       const it = document.createElement("button");
       it.type = "button";
       it.className = "incoming-item" + (n >= SHOW ? " extra" : "");
-      it.title = incomingSources[id] + (id === "recurring"
-        ? " · every " + (Number(item.repeat) === 1 ? "day" : (Number(item.repeat) || 7) + " days") : "");
+      it.title = incomingSources[id] + (id === "recurring" ? " · " + repeatText(item) : "");
 
       const ic = document.createElement("span");
       ic.className = "incoming-item-icon";
@@ -2053,16 +2406,7 @@ function renderIncoming() {
       it.append(ic, tx);
 
       // jump to the real task (no duplicate is created)
-      it.onclick = () => {
-        const row = document.getElementById("row-" + id + "-" + index);
-        if (!row) return;
-        row.scrollIntoView({ behavior: "smooth", block: "center" });
-        row.classList.remove("flash");
-        void row.offsetWidth;
-        row.classList.add("flash");
-        const field = row.querySelector("input[type=text]:not(.who)");
-        if (field) field.focus({ preventScroll: true });
-      };
+      it.onclick = () => jumpToRow(id, index);
 
       list.appendChild(it);
     });
@@ -2095,7 +2439,7 @@ function renderIncoming() {
 // keep only what History needs for one day: filled rows, short fields, that day's note
 function compactTracker(t, dayKey) {
   const out = {};
-  const keep = ["text", "who", "date", "checked", "received", "repeat", "created", "doneOn"];
+  const keep = ["text", "who", "date", "checked", "received", "repeat", "mday", "created", "doneOn", "note"];
   ["finish", "follow", "waiting", "recurring", "newtasks", "tomorrow"].forEach(id => {
     if (!Array.isArray(t && t[id])) return;
     const rows = t[id]
@@ -2103,7 +2447,7 @@ function compactTracker(t, dayKey) {
       .map(i => {
         const r = {};
         keep.forEach(k => { if (i[k] !== undefined && i[k] !== "" && i[k] !== false) r[k] = i[k]; });
-        if (id !== "recurring") delete r.repeat;
+        if (id !== "recurring") { delete r.repeat; delete r.mday; }
         return r;
       });
     if (rows.length) out[id] = rows;
@@ -2221,6 +2565,7 @@ function renderHistory() {
 
     const details = document.createElement("details");
     details.className = "hist-day";
+    details.dataset.day = entry.date;
 
     const summary = document.createElement("summary");
     summary.textContent =
@@ -2251,6 +2596,12 @@ function renderHistory() {
             + (i.who ? "  — " + i.who : "")
             + (i.date && id !== "recurring" ? "  (due " + dayFirst(parseYmd(i.date), "long", true, false) + ")" : "")
             + (id === "waiting" && i.received ? "  (received)" : "");
+          if (i.note && i.note.trim()) {
+            const nt = document.createElement("span");
+            nt.className = "hist-tnote";
+            nt.textContent = "🗒 " + i.note.trim();
+            li.appendChild(nt);
+          }
           if (id !== "tomorrow" && isDone(id, i)) li.className = "done";
           ul.appendChild(li);
         });
@@ -2276,15 +2627,46 @@ function renderHistory() {
 
 /* ---------- ACTIONS ---------- */
 
-function exportBackup() {
-  const backup = {
-    exportedAt: new Date().toISOString(),
-    tracker: data,
-    history: getArchive()
-  };
+// settings kept outside the main data (calculators, world clock)
+const settingKeys = {
+  worldZone: "dailyWorkTracker_worldZone",
+  pctRate: "dailyWorkTracker_pctRate",
+  feeBreakdown: "dailyWorkTracker_feeBreakdown",
+  calcTab: "dailyWorkTracker_calcTab"
+};
 
+function buildBackup() {
+  const settings = {};
+  Object.entries(settingKeys).forEach(([name, key]) => {
+    try { const v = localStorage.getItem(key); if (v !== null) settings[name] = v; } catch {}
+  });
+  return { exportedAt: new Date().toISOString(), tracker: data, history: getArchive(), settings };
+}
+
+function applySettings(s) {
+  if (!s || typeof s !== "object") return;
+  Object.entries(settingKeys).forEach(([name, key]) => {
+    if (typeof s[name] === "string") { try { localStorage.setItem(key, s[name]); } catch {} }
+  });
+  if (s.worldZone) { document.getElementById("wcZone").value = s.worldZone; tickWorld(); }
+  if (s.pctRate) { document.getElementById("pcRate").value = s.pctRate; updatePercent(); }
+  if (s.feeBreakdown) {
+    try {
+      const f = JSON.parse(s.feeBreakdown);
+      if (f && f.start && Array.isArray(f.lines)) {
+        fb = f;
+        fbSeq = 1;
+        fb.lines.forEach(l => { const n = parseInt(String(l.id).slice(1), 10); if (n >= fbSeq) fbSeq = n + 1; });
+        fbRender();
+      }
+    } catch {}
+  }
+  if (s.calcTab) document.getElementById(s.calcTab === "fees" ? "tabFees" : "tabQuick").click();
+}
+
+function exportBackup() {
   const blob = new Blob(
-    [JSON.stringify(backup, null, 2)],
+    [JSON.stringify(buildBackup(), null, 2)],
     { type: "application/json" }
   );
 
@@ -2299,6 +2681,99 @@ function exportBackup() {
 
   try { localStorage.setItem(backupKey, String(Date.now())); } catch {}
   updateBackupBanner();
+}
+
+/* ---------- AUTO-BACKUP to a file you choose (Chrome and Edge) ---------- */
+
+const canAuto = typeof window.showSaveFilePicker === "function";
+
+function idbOpen() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("dailyWorkTracker_files", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("h");
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbDo(mode, fn) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const q = fn(db.transaction("h", mode).objectStore("h"));
+    q.onsuccess = () => res(q.result);
+    q.onerror = () => rej(q.error);
+  });
+}
+const idbGet = k => idbDo("readonly", s => s.get(k));
+const idbSet = (k, v) => idbDo("readwrite", s => s.put(v, k));
+const idbDel = k => idbDo("readwrite", s => s.delete(k));
+
+async function writeAuto(handle) {
+  let p = await handle.queryPermission({ mode: "readwrite" });
+  if (p !== "granted") p = await handle.requestPermission({ mode: "readwrite" });
+  if (p !== "granted") throw new Error("no permission");
+  const w = await handle.createWritable();
+  await w.write(JSON.stringify(buildBackup(), null, 2));
+  await w.close();
+  try { localStorage.setItem(backupKey, String(Date.now())); } catch {}
+  updateBackupBanner();
+}
+
+async function chooseAutoBackup() {
+  try {
+    const handle = await window.showSaveFilePicker({
+      suggestedName: "daily-work-tracker-backup.json",
+      types: [{ description: "Planner backup", accept: { "application/json": [".json"] } }]
+    });
+    await idbSet("backup", handle);
+    await writeAuto(handle);
+    renderAutoStatus();
+    toast("Auto-backup is on ✓ Saved to “" + handle.name + "”");
+  } catch (e) {
+    if (e && e.name !== "AbortError") toast("Auto-backup could not be set up. Use Export backup instead.");
+  }
+}
+
+// runs after Done and Save Day; returns true if the file was written
+async function autoBackup() {
+  if (!canAuto) return false;
+  let handle = null;
+  try { handle = await idbGet("backup"); } catch { return false; }
+  if (!handle) return false;
+  try {
+    await writeAuto(handle);
+    return true;
+  } catch {
+    toast("Auto-backup didn't run. Press Export backup to keep a copy.");
+    return false;
+  }
+}
+
+async function renderAutoStatus() {
+  const btn = document.getElementById("autoBtn");
+  const hint = document.getElementById("autoHint");
+  if (!btn || !hint) return;
+  if (!canAuto) { btn.hidden = true; hint.textContent = ""; return; }
+  btn.hidden = false;
+  btn.onclick = chooseAutoBackup;
+  let handle = null;
+  try { handle = await idbGet("backup"); } catch {}
+  hint.innerHTML = "";
+  if (handle) {
+    btn.textContent = "✓ Auto-backup on";
+    btn.classList.add("on");
+    btn.title = "Choose a different file";
+    hint.append("Each time you press Done and Save Day, a backup is also saved to “" + handle.name + "”. ");
+    const off = document.createElement("button");
+    off.type = "button";
+    off.textContent = "Turn off";
+    off.onclick = async () => { try { await idbDel("backup"); } catch {} renderAutoStatus(); toast("Auto-backup turned off"); };
+    hint.append(off);
+  } else {
+    btn.textContent = "⚙ Set up auto-backup";
+    btn.classList.remove("on");
+    btn.title = "";
+    hint.textContent = "Tip: set up auto-backup to save a copy to a file you choose (for example in OneDrive) every time you press Done and Save Day.";
+  }
 }
 
 // remind her to back up if there is content and no recent backup
@@ -2407,6 +2882,8 @@ document.getElementById("importFile").addEventListener("change", (e) => {
       restored.signoff = tracker.signoff && typeof tracker.signoff === "object" ? { ...tracker.signoff } : (data.signoff || {});
 
       data = restored;
+      openNotes.clear();
+      applySettings(parsed.settings);
       sortAll(data);
       render();
       save();
@@ -2421,16 +2898,14 @@ document.getElementById("importFile").addEventListener("change", (e) => {
 });
 
 /* FINISH DAY
-   - Ticked (completed) items are cleared
+   - Ticked (completed) items are cleared and saved to History
    - Unticked items stay in their own section
-   - "For tomorrow" items move to the top of Finish today
+   - Undo is offered for a few seconds afterwards
 */
 // forDay = "YYYY-MM-DD" when saving a day that was missed
 function finishDay(forDay) {
   const label = forDay ? dayFirst(parseYmd(forDay), "long") : "today";
-  if (!confirm(
-    "Done and save " + (forDay ? label : "the day") + "?\n\nTicked items will be cleared and saved to History, along with what you added and finished. Everything unticked stays."
-  )) return;
+  const snap = snapshot();
 
   // keep a copy of the day that just ended (dated midday so it lands on the right day)
   const savedAt = forDay ? new Date(parseYmd(forDay).getTime() + 12 * 3600000) : new Date();
@@ -2443,6 +2918,9 @@ function finishDay(forDay) {
 
   const hasText = (i) => i.text && i.text.trim();
   const isOpen = (i) => hasText(i) && !i.checked;
+  const cleared = data.finish.filter(i => hasText(i) && i.checked).length
+    + data.follow.filter(i => hasText(i) && i.checked).length
+    + data.waiting.filter(i => hasText(i) && i.received).length;
 
   const carry = (i) => ({
     ...blankItem(),
@@ -2450,6 +2928,7 @@ function finishDay(forDay) {
     who: i.who || "",
     date: i.date || "",
     created: i.created || "",
+    note: i.note || "",
     carried: true
   });
 
@@ -2468,7 +2947,6 @@ function finishDay(forDay) {
 
   sortAll(fresh);
 
-  // pad each section back up to its minimum number of rows
   for (const [id, config] of Object.entries(sections)) {
     while (fresh[id].length < config.count) {
       fresh[id].push(blankItem());
@@ -2480,11 +2958,193 @@ function finishDay(forDay) {
   showSaveReminder();
 
   data = fresh;
+  openNotes.clear();
   render();
   save();
   renderHistory();
   window.scrollTo({ top: 0, behavior: "smooth" });
+
+  toast("Saved " + (forDay ? label : "today") + " to History · " + cleared
+    + (cleared === 1 ? " finished item" : " finished items") + " cleared", snap, 12000);
+  autoBackup().then(ok => {
+    if (ok && toastSnap === snap) document.getElementById("toastMsg").textContent += " · Backed up ✓";
+  });
 }
+
+/* ---------- COPY DAY SUMMARY ---------- */
+
+function fallbackCopy(t) {
+  const ta = document.createElement("textarea");
+  ta.value = t;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch {}
+  ta.remove();
+  return ok;
+}
+
+function copyText(t) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(t).then(() => true, () => fallbackCopy(t));
+    }
+  } catch {}
+  return Promise.resolve(fallbackCopy(t));
+}
+
+function daySummaryText() {
+  const today = ymd(new Date());
+  const has = i => i.text && i.text.trim();
+  const short = k => dayFirst(parseYmd(k), "short", false, false);
+  const who = i => (i.who && i.who.trim()) ? i.who.trim() + ": " : "";
+  const when = (i, word) => i.date ? " (" + word + " " + short(i.date) + (isOverdue(i) ? ", overdue" : "") + ")" : "";
+  const L = ["Daily update — " + dayFirst(new Date(), "long")];
+  const block = (title, arr) => {
+    if (!arr.length) return;
+    L.push("", title);
+    arr.forEach(x => L.push("• " + x));
+  };
+
+  block("Done", [
+    ...data.finish.filter(i => has(i) && i.checked).map(i => i.text.trim()),
+    ...data.follow.filter(i => has(i) && i.checked).map(i => "Followed up — " + who(i) + i.text.trim()),
+    ...(data.recurring || []).filter(i => has(i) && i.doneOn === today).map(i => i.text.trim())
+  ]);
+  block("Received", data.waiting.filter(i => has(i) && i.received).map(i => who(i) + i.text.trim()));
+  block("Still open", data.finish.filter(i => has(i) && !i.checked).map(i => i.text.trim() + when(i, "due")));
+  block("To follow up", data.follow.filter(i => has(i) && !i.checked).map(i => who(i) + i.text.trim() + when(i, "on")));
+  block("Waiting for", data.waiting.filter(i => has(i) && !i.received).map(i => who(i) + i.text.trim() + when(i, "expected")));
+
+  const note = data.notes && data.notes[today];
+  if (note && note.trim()) L.push("", "Notes", note.trim());
+  if (data.name && data.name.trim()) L.push("", "— " + data.name.trim());
+  return L.join("\n");
+}
+
+function copyDaySummary() {
+  copyText(daySummaryText()).then(ok =>
+    toast(ok ? "Day summary copied ✓ Paste it into an email or chat." : "Couldn't copy. The browser blocked it."));
+}
+
+/* ---------- SEARCH ---------- */
+
+function highlight(el, text, q) {
+  const low = text.toLowerCase();
+  let pos = 0, at;
+  while ((at = low.indexOf(q, pos)) !== -1) {
+    el.append(text.slice(pos, at));
+    const m = document.createElement("mark");
+    m.textContent = text.slice(at, at + q.length);
+    el.append(m);
+    pos = at + q.length;
+  }
+  el.append(text.slice(pos));
+}
+
+function openHistoryDay(date) {
+  const outer = document.querySelector(".history > details");
+  if (outer) outer.open = true;
+  const d = [...document.querySelectorAll(".hist-day")].find(x => x.dataset.day === date);
+  if (!d) return;
+  d.open = true;
+  d.scrollIntoView({ behavior: "smooth", block: "start" });
+  d.classList.remove("flash"); void d.offsetWidth; d.classList.add("flash");
+}
+
+function openNoteDay(key) {
+  selectedDate = key;
+  const d = parseYmd(key);
+  calMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+  renderCalendar();
+  const box = document.getElementById("dayNote");
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
+  box.focus({ preventScroll: true });
+}
+
+function renderSearch() {
+  const box = document.getElementById("searchBox");
+  const out = document.getElementById("searchResults");
+  const q = box.value.trim().toLowerCase();
+  out.innerHTML = "";
+  if (q.length < 2) { out.hidden = true; return; }
+  out.hidden = false;
+
+  const hit = i => [i.text, i.who, i.note].some(v => v && v.toLowerCase().includes(q));
+  const has = i => i.text && i.text.trim();
+  const icons = { finish: "📝", follow: "🔔", waiting: "⏳", recurring: "🔁", newtasks: "💡", tomorrow: "⭐" };
+  const label = i => (i.who ? i.who + ": " : "") + i.text + (i.note && i.note.toLowerCase().includes(q) ? " 🗒 " + i.note : "");
+  const groups = [];
+
+  const now = [];
+  Object.keys(sections).forEach(id => {
+    data[id].forEach((i, index) => {
+      if (has(i) && hit(i)) now.push({
+        icon: icons[id], text: label(i),
+        where: listNames[id] + (i.date ? " · " + dayFirst(parseYmd(i.date), "short", false, false) : ""),
+        go: () => jumpToRow(id, index)
+      });
+    });
+  });
+  groups.push(["ON THE PLANNER NOW", now]);
+
+  const notes = Object.entries(data.notes || {})
+    .filter(([, v]) => v && v.toLowerCase().includes(q))
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([k, v]) => ({ icon: "📅", text: v.replace(/\s+/g, " ").slice(0, 90), where: dayFirst(parseYmd(k), "short"), go: () => openNoteDay(k) }));
+  groups.push(["DAY NOTES", notes]);
+
+  const past = [];
+  getArchive().filter(e => e && e.tracker && e.kind !== "restore-point").reverse().forEach(e => {
+    const t = e.tracker, when = dayFirst(new Date(e.date), "short");
+    Object.keys(historyLabels).forEach(id => {
+      (t[id] || []).forEach(i => {
+        if (has(i) && hit(i)) past.push({ icon: icons[id], text: label(i), where: when, go: () => openHistoryDay(e.date) });
+      });
+    });
+  });
+  groups.push(["HISTORY", past]);
+
+  let total = 0;
+  groups.forEach(([title, list]) => {
+    if (!list.length) return;
+    total += list.length;
+    const g = document.createElement("div");
+    g.className = "sr-group";
+    g.textContent = title + (list.length > 15 ? " (showing 15 of " + list.length + ")" : "");
+    out.appendChild(g);
+    list.slice(0, 15).forEach(r => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "sr-item";
+      const ic = document.createElement("span");
+      ic.textContent = r.icon;
+      const tx = document.createElement("span");
+      tx.className = "sr-text";
+      highlight(tx, r.text, q);
+      const wh = document.createElement("span");
+      wh.className = "sr-where";
+      wh.textContent = r.where;
+      b.append(ic, tx, wh);
+      b.onclick = r.go;
+      out.appendChild(b);
+    });
+  });
+
+  if (!total) {
+    const e = document.createElement("div");
+    e.className = "sr-empty";
+    e.textContent = "Nothing found for “" + box.value.trim() + "”.";
+    out.appendChild(e);
+  }
+}
+
+document.getElementById("searchBox").addEventListener("input", renderSearch);
+document.getElementById("searchBox").addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { e.target.value = ""; renderSearch(); }
+});
 
 /* ---------- START ---------- */
 
@@ -2511,7 +3171,7 @@ function showSaveReminder() {
   if (!box) return;
   if (pendingDay) {
     document.getElementById("saveReminderMsg").textContent =
-      "You didn't press Done and save day on " + dayFirst(parseYmd(pendingDay), "long") + ".";
+      "You didn't press Done and Save Day on " + dayFirst(parseYmd(pendingDay), "long") + ".";
     box.style.display = "block";
   } else {
     box.style.display = "none";
@@ -3663,6 +4323,7 @@ setInterval(tick, 1000);
 renderIncoming();
 updateBackupBanner();
 renderHistory();
+renderAutoStatus();
 </script>
 </body>
 </html>
