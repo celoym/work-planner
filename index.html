@@ -694,6 +694,7 @@ input[type="checkbox"]:focus-visible {
 .col-labels span { flex: 0 0 auto; }
 .col-labels .cl-tick { width: 24px; }
 .col-labels .cl-who { width: 130px; }
+.col-labels .cl-whowhat { flex: 1 1 auto; }
 .col-labels .cl-what { flex: 1 1 160px; min-width: 120px; }
 .col-labels .cl-recv { width: 90px; }
 .col-labels .cl-date { width: 135px; }
@@ -1035,6 +1036,11 @@ input[type="checkbox"]:focus-visible {
   .world-clock { justify-content: flex-start; }
   .clock-face { width: 48px; height: 48px; }
   .clock-digital { font-size: 20px; }
+}
+/* Who box: fixed width so the task text gets the rest of the row */
+.rows .task-row input[type="text"].who { flex: 0 0 140px; width: 140px; min-width: 0; }
+@media (max-width: 560px) {
+  .rows .task-row input[type="text"].who { flex: 0 0 90px; width: 90px; }
 }
 </style>
 </head>
@@ -2632,8 +2638,7 @@ function buildColumnLabels() {
       bar.appendChild(span);
     };
     if (tick) add("cl-tick", "");
-    add("cl-who", "WHO");
-    add("cl-what", "WHAT");
+    add("cl-whowhat", "WHO / WHAT");
 
     container.parentNode.insertBefore(bar, container);
   });
