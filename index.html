@@ -1316,6 +1316,11 @@ body .help-toggle.title-btn.incoming-title { font-weight: 800; }
 .tips-btn { font-size: 13px; font-weight: 700; color: var(--muted); }
 .row-tips { margin: 0 0 8px; }
 
+/* measures Who/What text so the box can grow to fit */
+.who-measure { position: absolute; left: -9999px; top: 0; visibility: hidden; white-space: pre; font-size: 13px; }
+body.easy-read .who-measure { font-size: 15px; }
+.rows .task-row input[type="text"].who { transition: width .12s, flex-basis .12s; }
+
 /* phone: lists first, calendar and tools after */
 @media (max-width: 900px) {
   .layout > .tasks { order: 1; }
@@ -2703,6 +2708,29 @@ function enterNext(e, id, index) {
   if (f) f.focus();
 }
 
+// Who/What box grows with the names (up to a limit); pointing at it shows the full text
+let whoMeasure = null;
+function fitWho(input) {
+  if (!whoMeasure) {
+    whoMeasure = document.createElement("span");
+    whoMeasure.className = "who-measure";
+    whoMeasure.setAttribute("aria-hidden", "true");
+    document.body.appendChild(whoMeasure);
+  }
+  const phone = window.innerWidth <= 560;
+  const min = phone ? 90 : 140, max = phone ? 170 : 300;
+  // every Who box in the same list gets the width of the longest name, so the task text lines up
+  const group = input.closest(".rows");
+  const boxes = group ? [...group.querySelectorAll("input.who")] : [input];
+  let widest = 0;
+  boxes.forEach(b => {
+    whoMeasure.textContent = b.value || b.placeholder || "";
+    widest = Math.max(widest, Math.ceil(whoMeasure.getBoundingClientRect().width) + 22);
+  });
+  const w = Math.max(min, Math.min(max, widest));
+  boxes.forEach(b => { b.style.width = w + "px"; b.style.flexBasis = w + "px"; b.title = b.value || ""; });
+}
+
 function render() {
   const ovBox = document.getElementById("overdueRows");
   const ovRows = [];
@@ -2840,9 +2868,11 @@ function render() {
         who.placeholder = "Who/What?";
         who.value = item.who || "";
         who.setAttribute("aria-label", "Who or what");
+        fitWho(who);
 
         who.addEventListener("input", () => {
           item.who = who.value;
+          fitWho(who);
           save();
         });
         who.addEventListener("keydown", (e) => {
@@ -2996,6 +3026,10 @@ function render() {
   ovBox.innerHTML = "";
   ovRows.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).forEach(([, row]) => ovBox.appendChild(row));
   document.getElementById("overdueBox").hidden = !ovRows.length;
+  ["follow", "waiting", "overdueRows"].forEach(cid => {
+    const first = document.querySelector("#" + cid + " input.who");
+    if (first) fitWho(first);
+  });
   document.getElementById("overdueCount").textContent = ovRows.length;
   const tb = document.getElementById("viewToday");
   if (tb) tb.textContent = "Today (" + todayCount + ")";
