@@ -2813,7 +2813,32 @@ const quotes = {
     "Out of office: emotionally. Back when you send the documents.",
     "Love that for you. Now please send it.",
     "Bold of you to assume I didn't save the whole email thread.",
-    "I'm a delight. It's in writing. Per my last email."
+    "I'm a delight. It's in writing. Per my last email.",
+    "Love your hair. Hope you win.",
+    "Love your email signature. Hope you read the email above it.",
+    "Love your confidence. Hope the numbers match it.",
+    "Love the enthusiasm. Hope it comes with attachments.",
+    "Love your calendar invite. Hope there's an agenda.",
+    "Love your energy. Hope it survives the 3pm meeting.",
+    "Love that you replied. Hope you answered the question.",
+    "Love your vision. Hope you have a budget for it.",
+    "Love your 'quick question'. Hope you've cleared your afternoon.",
+    "Love the new process. Hope someone follows it.",
+    "Love your optimism about that deadline. Truly. Stunning.",
+    "Love your out-of-office. Hope it explains the last three weeks too.",
+    "Love your spreadsheet. Hope the formulas are real.",
+    "Love your presentation. Hope it gets to the point by slide 40.",
+    "Love your follow-up. Hope it's the last one.",
+    "Love your filing system. Hope you can find things in it.",
+    "Love your 'I'll look into it'. Hope you find it.",
+    "Love your idea. Hope you're the one doing it.",
+    "Love your inbox. Hope you open it someday.",
+    "Love the urgency. Hope it was there last week too.",
+    "Love your status update. Hope the project agrees.",
+    "Love that you're early to the meeting. Hope the rest of us aren't.",
+    "Love your 'per my last email'. Hope you meant it, queen.",
+    "Love your new password. Hope you remember it this time.",
+    "Love your to-do list. Hope it's not just decorative."
   ]
 };
 
@@ -2852,16 +2877,37 @@ function dayNumber() {
 
 let quotePick = null;
 let quoteDeck = []; // index picked by clicking; otherwise today's
+// a remembered shuffled deck: every quote shows once before any repeats,
+// across clicks, days and browser restarts
+function nextQuoteIndex() {
+  const q = data.quote, n = quotes.funny.length;
+  let deck = Array.isArray(q.deck) ? q.deck.filter(i => Number.isInteger(i) && i >= 0 && i < n) : [];
+  if (!deck.length) {
+    deck = [...Array(n).keys()].filter(i => i !== q.cur);
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+  }
+  q.cur = deck.shift();
+  q.deck = deck;
+  return q.cur;
+}
+
 function renderQuote() {
   const q = data.quote;
   q.mode = "funny";
-  const text = document.getElementById("quoteText");
-  {
-    const list = quotes[q.mode];
-    const i = quotePick !== null ? quotePick : dayNumber() % list.length;
-    text.textContent = "“" + list[i % list.length] + "”";
-    text.hidden = false;
+  const list = quotes.funny;
+  const today = ymd(new Date());
+  // a fresh quote each new day
+  if (q.day !== today || !Number.isInteger(q.cur) || q.cur >= list.length) {
+    nextQuoteIndex();
+    q.day = today;
+    try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch {}
   }
+  const text = document.getElementById("quoteText");
+  text.textContent = "“" + list[q.cur] + "”";
+  text.hidden = false;
 }
 
 // swap text with a quick fade
@@ -2915,18 +2961,7 @@ function renderPersonal() {
 
   // quote: click for another, icons choose the kind
   document.getElementById("quoteText").onclick = () => {
-    const list = quotes[data.quote.mode]; if (!list) return;
-    const cur = quotePick !== null ? quotePick : dayNumber() % list.length;
-    // shuffled deck: every quote shows once before any repeats
-    if (!quoteDeck.length) {
-      quoteDeck = list.map((_, i) => i).filter(i => i !== cur);
-      for (let i = quoteDeck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [quoteDeck[i], quoteDeck[j]] = [quoteDeck[j], quoteDeck[i]];
-      }
-    }
-    const next = quoteDeck.shift();
-    fadeSwap(document.getElementById("quoteText"), () => { quotePick = next; renderQuote(); });
+    fadeSwap(document.getElementById("quoteText"), () => { nextQuoteIndex(); renderQuote(); save(); });
   };
   document.getElementById("quoteLaugh").onclick = () => {
     const btn = document.getElementById("quoteLaugh");
