@@ -422,7 +422,7 @@ input[type="checkbox"]:focus-visible {
 
 .incoming-card:hover { border-color: var(--accent); }
 .incoming-date { display: block; font-size: 12px; font-weight: 800; color: var(--accent); }
-.incoming-text { display: block; font-size: 13px; margin: 3px 0 5px; }
+.incoming-text { display: block; font-size: 14px; font-weight: 700; margin: 0 0 3px; }
 .incoming-cat {
   display: inline-block;
   font-size: 10px;
@@ -438,6 +438,31 @@ input[type="checkbox"]:focus-visible {
   0%, 60% { box-shadow: 0 0 0 3px rgba(102, 139, 128, .55); }
   100% { box-shadow: 0 0 0 3px rgba(102, 139, 128, 0); }
 }
+
+/* day counter */
+.day-counter {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.dc-help { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.dc-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dc-row input {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: #fff;
+}
+#dcStart { flex: 1 1 140px; min-width: 0; }
+#dcDays { width: 80px; }
+.dc-plus { font-weight: 800; font-size: 16px; color: var(--accent); }
+.dc-unit { font-size: 13px; color: var(--muted); }
+.dc-result { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.dc-result strong { display: block; font-size: 16px; color: var(--ink); margin-bottom: 2px; }
 
 /* notes under the calendar */
 .cal-notes { margin-top: 14px; }
@@ -500,6 +525,74 @@ input[type="checkbox"]:focus-visible {
   .col-labels { display: none; }
   .remove-spacer { display: none; }
 }
+
+/* task text with its due-date line underneath */
+.task-main {
+  flex: 1 1 160px;
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.task-row .task-main input[type="text"] { flex: none; width: 100%; min-width: 0; }
+
+.task-meta {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.task-meta[hidden] { display: none; }
+.task-meta.overdue { color: #d64545; }
+.task-meta.today { color: var(--accent); font-weight: 700; }
+
+.meta-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.meta-btn:hover { text-decoration: underline; }
+.meta-add { color: #9aa6a3; }
+.meta-clear {
+  border: 0;
+  background: transparent;
+  color: #a1aaaa;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0 2px;
+}
+.meta-clear:hover { color: #b34f4f; }
+.meta-date {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+}
+.meta-date.fallback {
+  position: static;
+  width: 140px;
+  height: auto;
+  opacity: 1;
+  pointer-events: auto;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+/* INCOMING cards: due-date line */
+.incoming-meta { display: block; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+.incoming-meta.today { color: var(--accent); font-weight: 700; }
 
 /* who box */
 .task-row input[type="text"].who {
@@ -699,9 +792,21 @@ input[type="checkbox"]:focus-visible {
     </div>
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-day" id="calDay"></div>
+    <div class="day-counter">
+      <div class="cal-notes-title">Day counter</div>
+      <div class="dc-help">Pick a start date, then type how many days to add. The answer shows below.</div>
+      <div class="dc-row">
+        <input type="date" id="dcStart" aria-label="Start date">
+        <span class="dc-plus">+</span>
+        <input type="number" id="dcDays" min="0" step="1" inputmode="numeric" placeholder="180" aria-label="Number of days">
+        <span class="dc-unit">days</span>
+      </div>
+      <div class="dc-result" id="dcResult"></div>
+    </div>
+
     <div class="cal-notes">
       <div class="cal-notes-title" id="noteTitle">Notes</div>
-      <textarea id="dayNote" placeholder="Write your thoughts, or anything special that happened this day..."></textarea>
+      <textarea id="dayNote" placeholder="Anything to note?"></textarea>
     </div>
     <div class="cal-hint">
       Add a date to a task, follow-up or waiting item and it appears here.
@@ -871,6 +976,108 @@ function save() {
 
 /* ---------- ROWS ---------- */
 
+const dateLabels = {
+  finish: "Due date",
+  follow: "Follow up on",
+  waiting: "Expected by",
+  recurring: "Next due"
+};
+
+function parseYmd(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+// "4 December" (adds the year if it is not this year)
+function niceDate(key) {
+  const d = parseYmd(key);
+  const opts = { day: "numeric", month: "long" };
+  if (d.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
+  return d.toLocaleDateString("en-GB", opts);
+}
+
+// "Overdue", "Today", "Tomorrow", "In 6 days"
+function dateStatus(key) {
+  const today = parseYmd(ymd(new Date()));
+  const diff = Math.round((parseYmd(key) - today) / 86400000);
+  if (diff < 0) return { text: "Overdue", cls: "overdue" };
+  if (diff === 0) return { text: "Today", cls: "today" };
+  if (diff === 1) return { text: "Tomorrow", cls: "" };
+  return { text: "In " + diff + " days", cls: "" };
+}
+
+function openPicker(input) {
+  try {
+    if (typeof input.showPicker === "function") { input.showPicker(); return; }
+  } catch {}
+  // older browsers: show the date box itself
+  input.classList.add("fallback");
+  input.focus();
+}
+
+// the small line under a task: "Due date: 4 December · Overdue"
+function buildMeta(id, config, item, onDateChange) {
+  const meta = document.createElement("div");
+  meta.className = "task-meta";
+
+  const date = document.createElement("input");
+  date.type = "date";
+  date.className = "meta-date";
+  date.value = item.date || "";
+  date.tabIndex = -1;
+  date.setAttribute("aria-label", dateLabels[id]);
+  date.addEventListener("change", () => onDateChange(date.value));
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "meta-btn";
+  btn.onclick = () => openPicker(date);
+
+  const done = id === "waiting" ? !!item.received : !!item.checked;
+
+  if (item.date) {
+    let text = dateLabels[id] + ": " + niceDate(item.date);
+    if (config.repeat && item.checked) {
+      text += " · Done, comes back then";
+    } else if (done) {
+      text += " · Done";
+    } else {
+      const st = dateStatus(item.date);
+      text += " · " + st.text;
+      if (st.cls) meta.classList.add(st.cls);
+    }
+    btn.textContent = text;
+    btn.title = "Change date";
+    meta.append(btn);
+
+    if (!config.repeat) {
+      const clear = document.createElement("button");
+      clear.type = "button";
+      clear.className = "meta-clear";
+      clear.textContent = "×";
+      clear.title = "Remove date";
+      clear.setAttribute("aria-label", "Remove date");
+      clear.onclick = () => onDateChange("");
+      meta.append(clear);
+    }
+  } else {
+    btn.textContent = "+ Add " + dateLabels[id].toLowerCase();
+    btn.classList.add("meta-add");
+    meta.append(btn);
+  }
+
+  if (item.carried && item.text && !done) {
+    const tag = document.createElement("span");
+    tag.className = "carried";
+    tag.textContent = "· ↩ carried over";
+    meta.append(tag);
+  }
+
+  meta.append(date);
+  meta.hidden = !(item.text && item.text.trim());
+  return meta;
+}
+
 function render() {
   for (const [id, config] of Object.entries(sections)) {
     const container = document.getElementById(id);
@@ -918,13 +1125,27 @@ function render() {
         if (!item.created && input.value.trim()) item.created = ymd(new Date());
         if (config.repeat && !item.date && input.value.trim()) {
           item.date = ymd(new Date());
-          const di = row.querySelector("input[type=date]");
-          if (di) di.value = item.date;
+          const fresh = buildMeta(id, config, item, setDate);
+          main.replaceChild(fresh, main.querySelector(".task-meta"));
         }
+        const meta = main.querySelector(".task-meta");
+        if (meta) meta.hidden = !input.value.trim();
         save();
       });
 
-      if (!config.who) row.appendChild(input);
+      const setDate = (value) => {
+        item.date = value;
+        if (id === "finish") data.finish = sortByDate(data.finish);
+        render();
+        save();
+      };
+
+      const main = document.createElement("div");
+      main.className = "task-main";
+      main.appendChild(input);
+      if (config.date) main.appendChild(buildMeta(id, config, item, setDate));
+
+      if (!config.who) row.appendChild(main);
 
       if (config.who) {
         const who = document.createElement("input");
@@ -940,14 +1161,7 @@ function render() {
         });
 
         row.appendChild(who);
-        row.appendChild(input);
-      }
-
-      if (item.carried && item.text && !config.who) {
-        const tag = document.createElement("span");
-        tag.className = "carried";
-        tag.textContent = "↩ carried over";
-        row.appendChild(tag);
+        row.appendChild(main);
       }
 
       if (config.repeat) {
@@ -967,20 +1181,6 @@ function render() {
         });
         row.appendChild(sel);
 
-        if (item.checked && item.date) {
-          const [by, bm, bd] = item.date.split("-").map(Number);
-          const back = document.createElement("span");
-          back.className = "carried";
-          back.textContent = "↻ back " + new Date(by, bm - 1, bd).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-          row.appendChild(back);
-        }
-      }
-
-      if (config.date && !config.repeat && !config.who && isOverdue(item)) {
-        const late = document.createElement("span");
-        late.className = "overdue-tag";
-        late.textContent = "overdue";
-        row.appendChild(late);
       }
 
       if (id === "waiting") {
@@ -993,32 +1193,13 @@ function render() {
 
         received.addEventListener("change", () => {
           item.received = received.checked;
+          render();
           save();
         });
 
         label.appendChild(received);
         label.append(" Received");
         row.appendChild(label);
-      }
-
-      if (config.date) {
-        const date = document.createElement("input");
-        date.type = "date";
-        date.value = item.date || "";
-        date.title = id === "recurring"
-          ? "Next due date"
-          : id === "follow"
-            ? "Next follow-up date (shows in calendar)"
-            : "Due date (shows in calendar)";
-
-        date.addEventListener("change", () => {
-          item.date = date.value;
-          if (id === "finish") data.finish = sortByDate(data.finish);
-          render();
-          save();
-        });
-
-        row.appendChild(date);
       }
 
       if (data[id].length > config.count || (item.text && item.text.trim())) {
@@ -1279,15 +1460,16 @@ function renderIncoming() {
     card.type = "button";
     card.className = "incoming-card";
 
-    const date = document.createElement("span");
-    date.className = "incoming-date";
-    date.textContent = new Date(y, m - 1, d).toLocaleDateString(undefined, {
-      weekday: "short", day: "numeric", month: "short"
-    });
-
     const text = document.createElement("span");
     text.className = "incoming-text";
     text.textContent = item.text + (item.who ? " — " + item.who : "");
+
+    const st = dateStatus(item.date);
+    const meta = document.createElement("span");
+    meta.className = "incoming-meta" + (st.cls ? " " + st.cls : "");
+    meta.textContent = dateLabels[id] + ": "
+      + parseYmd(item.date).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long" })
+      + " · " + st.text;
 
     const cat = document.createElement("span");
     cat.className = "incoming-cat";
@@ -1295,7 +1477,7 @@ function renderIncoming() {
       ? "Recurring · every " + (Number(item.repeat) === 1 ? "day" : (Number(item.repeat) || 7) + " days")
       : incomingSources[id];
 
-    card.append(date, text, cat);
+    card.append(text, meta, cat);
 
     // jump to the real task (no duplicate is created)
     card.onclick = () => {
@@ -1645,12 +1827,41 @@ function buildColumnLabels() {
     if (tick) add("cl-tick", "");
     add("cl-who", "WHO");
     add("cl-what", "WHAT");
-    if (recv) add("cl-recv", "RECEIVED");
-    add("cl-date", "DATE");
-    add("cl-x", "");
+
     container.parentNode.insertBefore(bar, container);
   });
 }
+
+// day counter: start date + number of days
+function updateDayCounter() {
+  const start = document.getElementById("dcStart").value;
+  const raw = document.getElementById("dcDays").value;
+  const out = document.getElementById("dcResult");
+  const n = parseInt(raw, 10);
+
+  if (!start || raw === "" || isNaN(n)) {
+    out.textContent = "Example: today + 180 days.";
+    return;
+  }
+
+  const result = parseYmd(start);
+  result.setDate(result.getDate() + n);
+
+  const full = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
+  const short = { weekday: "short", day: "numeric", month: "short", year: "numeric" };
+
+  out.innerHTML = "";
+  const strong = document.createElement("strong");
+  strong.textContent = result.toLocaleDateString("en-GB", full);
+  out.appendChild(strong);
+  out.append(n + (Math.abs(n) === 1 ? " day" : " days") + " from "
+    + parseYmd(start).toLocaleDateString("en-GB", short));
+}
+
+document.getElementById("dcStart").value = ymd(new Date());
+document.getElementById("dcStart").addEventListener("input", updateDayCounter);
+document.getElementById("dcDays").addEventListener("input", updateDayCounter);
+updateDayCounter();
 
 // notes for the selected calendar day
 document.getElementById("dayNote").addEventListener("input", (e) => {
