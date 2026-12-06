@@ -1464,7 +1464,7 @@ body.easy-read .who-measure { font-size: 15px; }
 .hist-tnote { display:block; font-size:12px; color:var(--muted); white-space:pre-wrap; text-decoration:none; }
 
 /* undo message at the bottom */
-.toast { position:fixed; left:50%; bottom:22px; transform:translate(-50%, 20px); opacity:0; pointer-events:none; display:flex; align-items:center; gap:12px; max-width:calc(100% - 24px); background:var(--ink); color:#fff; padding:11px 12px 11px 16px; border-radius:10px; box-shadow:0 6px 24px rgba(0,0,0,.18); font-size:14px; z-index:50; transition:opacity .2s, transform .2s; }
+.toast { position:fixed; left:50%; bottom:22px; transform:translate(-50%, 20px); opacity:0; pointer-events:none; display:flex; align-items:center; gap:12px; max-width:calc(100% - 24px); background:var(--ink); color:#fff; padding:11px 12px 11px 16px; border-radius:10px; box-shadow:0 6px 24px rgba(0,0,0,.18); font-size:14px; z-index:80; transition:opacity .2s, transform .2s; }
 .toast.show { opacity:1; transform:translate(-50%, 0); pointer-events:auto; }
 .toast button { border:0; background:transparent; color:#bfe0d4; font:inherit; font-weight:800; cursor:pointer; padding:2px 6px; }
 .toast button[hidden] { display:none; }
@@ -1563,6 +1563,138 @@ body.dark .toast .toast-act { border-color: #4f5c63; }
 .saved-row { display: flex; align-items: center; gap: 10px; justify-content: flex-end; margin-top: 4px; }
 .saved-row #saved { margin-top: 0; }
 @media (max-width: 560px) { .saved-row { justify-content: flex-start; } }
+
+/* add from the calendar */
+.cal-add { display: flex; gap: 6px; margin-top: 8px; }
+.cal-add input { flex: 1 1 auto; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px; color: var(--ink); background: #fff; }
+.cal-add input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cal-add select { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 8px; padding: 6px 4px; font: inherit; font-size: 13px; color: var(--ink); background: #fff; }
+body.dark .cal-add input, body.dark .cal-add select { background: var(--card); color: var(--ink); border-color: var(--line); }
+
+.incoming-head { flex-wrap: wrap; row-gap: 2px; }
+.incoming-head .title-btn { white-space: nowrap; }
+
+/* footer: status on the left, version on the right */
+.foot-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.foot-line .status { margin-top: 0; }
+.version { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+/* ---------- phone: a much shorter header ---------- */
+@media (max-width: 560px) {
+  header { gap: 8px; padding-bottom: 14px; margin-bottom: 16px; }
+  h1 { font-size: 19px; margin-bottom: 2px; }
+  .tagline { font-size: 12px; margin-bottom: 4px; }
+  .personal { margin-top: 8px; gap: 8px; }
+  .note-block { gap: 2px; padding-left: 10px; }
+  body.easy-read .personal .quote-text { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .signature .signoff { font-size: 13px; }
+  .signature .greet-name { font-size: 15px; }
+  .finish-btn { padding: 8px 14px; font-size: 13px; }
+  .date { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  #today { font-size: 14px; }
+  .date .clock { margin-top: 0; }
+  .date .clock-face { display: none; }
+  .date .clock-digital { font-size: 14px; }
+  .saved-row { margin-top: 0; margin-left: auto; }
+  .wc-card { display: none; }
+}
+
+/* calendar: side or big */
+.cal-head { display: flex; align-items: center; gap: 10px; }
+.cal-size-btn { margin-left: auto; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 3px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-transform: none; letter-spacing: 0; }
+.cal-size-btn:hover { border-color: var(--accent); color: var(--accent); }
+body.dark .cal-size-btn { background: var(--card); color: var(--ink); }
+body.cal-big .cal-big-slot .cal-grid { gap: 6px; }
+body.cal-big .cal-big-slot .cal-cell { min-height: 112px; padding: 6px 7px; }
+body.cal-big .cal-big-slot .cal-num { font-size: 14px; margin-bottom: 5px; }
+body.cal-big .cal-big-slot .cal-chip { display: block !important; font-size: 12.5px; padding: 2px 6px; margin-bottom: 3px; border-radius: 5px; }
+body.cal-big .cal-big-slot .cal-more { display: block !important; font-size: 12px; }
+body.cal-big .cal-big-slot .cal-count { display: none !important; }
+body.cal-big .cal-big-slot .cal-day { margin-top: 12px; }
+body.cal-big .cal-big-slot .cal-cell.today { box-shadow: inset 0 0 0 2px var(--accent); }
+.cal-day li.step-li { cursor: pointer; }
+.cal-day li.step-li:hover { color: var(--accent); }
+
+/* labels and card chips on a row */
+.label-chip { display: inline-flex; align-items: center; gap: 4px; color: #fff; font-size: 11.5px; font-weight: 800; border-radius: 6px; padding: 3px 9px; letter-spacing: .02em; }
+.label-chip button { border: 0; background: transparent; color: #fff; opacity: .8; cursor: pointer; font-size: 14px; padding: 0 0 0 2px; }
+.card-chip { border: 1px solid var(--line); background: var(--soft); color: var(--ink); border-radius: 999px; padding: 2px 9px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.card-chip.full { background: #e3efe9; color: #2f6b55; border-color: #bcd9cc; }
+.card-chip.late { background: #fbd5d5; color: #c0392b; border-color: #f1c9c9; }
+body.dark .card-chip.full { background: #24392f; color: #9fd0b8; border-color: #3d5a4c; }
+body.dark .card-chip.late { background: #4a2324; color: #ff9c90; border-color: #6b3b3d; }
+.open-card { color: var(--accent); font-weight: 700; }
+
+/* the card window */
+.card-modal { position: fixed; inset: 0; background: rgba(20, 25, 28, .55); z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: 4vh 16px; overflow-y: auto; }
+.card-modal[hidden] { display: none; }
+body.card-open { overflow: hidden; }
+.card-sheet { width: min(1120px, 100%); max-height: 92vh; overflow-y: auto; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.card-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 12px 22px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.card-list { font-size: 13px; font-weight: 800; color: var(--muted); background: var(--soft); border-radius: 999px; padding: 3px 12px; }
+.card-close { margin-left: auto; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 5px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.card-close:hover { border-color: var(--accent); color: var(--accent); }
+.card-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+.card-main { padding: 18px 26px 26px; }
+.card-side { padding: 18px 22px 26px; border-left: 1px solid var(--line); background: var(--soft); }
+.card-title { width: 100%; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 26px; font-weight: 800; padding: 4px 8px; margin-left: -8px; resize: none; overflow: hidden; line-height: 1.3; }
+.card-title:hover, .card-title:focus { border-color: var(--line); background: var(--card, #fff); outline: 0; }
+.card-facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 4px; }
+.card-fact { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.card-fact input { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 14px; color: var(--ink); background: var(--card, #fff); }
+.card-h { margin: 20px 0 8px; font-size: 15px; font-weight: 800; }
+.card-labels { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.card-labels .label-chip { font-size: 13px; padding: 5px 10px; }
+.card-add-label { border: 1px dashed var(--line); background: transparent; color: var(--muted); border-radius: 6px; padding: 5px 8px; font: inherit; font-size: 13px; cursor: pointer; }
+.card-new-label { display: inline-flex; gap: 6px; }
+.card-new-label[hidden] { display: none; }
+.card-new-label input, .card-new-label select, .tpl-form input, .link-form input { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 14px; color: var(--ink); background: var(--card, #fff); }
+.card-desc, .log-input { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 15px; line-height: 1.55; color: var(--ink); background: var(--card, #fff); resize: vertical; }
+.card-desc:focus, .log-input:focus, .card-fact input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cl-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; background: var(--card, #fff); }
+.cl-head { display: flex; align-items: center; gap: 8px; }
+.cl-icon { font-size: 18px; color: var(--accent); }
+.cl-title { flex: 1; border: 1px solid transparent; border-radius: 6px; background: transparent; font: inherit; font-size: 16px; font-weight: 800; color: var(--ink); padding: 4px 6px; }
+.cl-title:hover, .cl-title:focus { border-color: var(--line); outline: 0; }
+.cl-bar { display: flex; align-items: center; gap: 10px; margin: 8px 0 10px; }
+.cl-pct { font-size: 12px; color: var(--muted); width: 36px; }
+.cl-track { flex: 1; height: 8px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+.cl-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width .2s; }
+.cl-fill.full { background: #4f8a6b; }
+.cl-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; flex-wrap: wrap; }
+.cl-item input[type="checkbox"] { width: 20px; height: 20px; }
+.cl-text { flex: 1 1 220px; min-width: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; font: inherit; font-size: 15px; color: var(--ink); padding: 4px 6px; }
+.cl-text:hover, .cl-text:focus { border-color: var(--line); outline: 0; }
+.cl-item.done .cl-text { text-decoration: line-through; color: var(--muted); }
+.cl-when { flex-shrink: 0; }
+.cl-date { width: 132px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 12.5px; color: var(--muted); background: transparent; }
+.cl-who { width: 100px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 13px; color: var(--ink); background: transparent; }
+.cl-add { width: 100%; margin-top: 6px; border: 1px dashed var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 14px; color: var(--ink); background: transparent; }
+.cl-add:focus { outline: 2px solid var(--accent); border-style: solid; }
+.cl-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tpl-form { display: inline-flex; gap: 6px; }
+.tpl-form[hidden] { display: none; }
+.tpl-form input { width: 260px; }
+.card-links { display: grid; gap: 6px; }
+.link-row { display: flex; align-items: center; gap: 8px; font-size: 14.5px; }
+.link-row a { color: var(--accent); font-weight: 700; word-break: break-all; }
+.link-url { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40%; }
+.link-form { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.link-form input:first-child { flex: 2 1 260px; }
+.link-form input:nth-child(2) { flex: 1 1 160px; }
+.log-input { min-height: 80px; margin-bottom: 8px; }
+.log-entry { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.log-when { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.log-when button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.log-text { white-space: pre-wrap; font-size: 14.5px; line-height: 1.55; }
+body.dark .card-sheet { box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+body.dark .card-side { background: #1d2427; }
+@media (max-width: 800px) {
+  .card-body { grid-template-columns: 1fr; }
+  .card-side { border-left: 0; border-top: 1px solid var(--line); }
+  .card-modal { padding: 0; }
+  .card-sheet { max-height: 100vh; height: 100vh; border-radius: 0; }
+}
 </style>
 </head>
 
@@ -1668,7 +1800,9 @@ try {
 
 <aside class="cal-side">
   <section>
-    <div class="section-title">📅 Calendar</div>
+    <div id="calHome"></div>
+    <div id="calBlock">
+    <div class="section-title cal-head">📅 Calendar <button type="button" class="cal-size-btn" id="calSizeBtn">⤢ Make bigger</button></div>
     <div class="cal-nav">
       <button type="button" onclick="calStep(-1)" aria-label="Previous month">‹</button>
       <div class="cal-title" id="calTitle"></div>
@@ -1677,6 +1811,15 @@ try {
     </div>
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-day" id="calDay"></div>
+    <div class="cal-add">
+      <input type="text" id="calAddText" placeholder="＋ Add to this day" aria-label="Add an item on the selected day" autocomplete="off">
+      <select id="calAddList" aria-label="Add to which list">
+        <option value="finish">Task</option>
+        <option value="follow">Follow-up</option>
+        <option value="waiting">Waiting for</option>
+      </select>
+    </div>
+    </div>
     <div class="day-counter">
       <div class="cal-notes-title tool-head"><button type="button" class="help-toggle title-btn" aria-expanded="false" title="Click to see how this works">Day Counter <span class="ti" aria-hidden="true">ⓘ</span></button></div>
       <div class="dc-help section-help" hidden>Pick a start date, choose + to add or − to subtract, then type the number of days.</div>
@@ -1743,6 +1886,8 @@ try {
 
 <div class="tasks">
 
+<section class="cal-big-slot" id="calBigSlot" hidden></section>
+
 <div class="quick-add">
   <input type="text" id="qaText" placeholder="＋ Quick add: type and press Enter (e.g. Jane: follow up on KYC documents)" aria-label="Quick add" autocomplete="off">
   <select id="qaList" aria-label="Add to which list">
@@ -1763,7 +1908,7 @@ try {
 
 <section>
   <div class="section-title"><button type="button" class="help-toggle title-btn" aria-expanded="false" title="Click to see how this works">📝 Tasks <span class="ti" aria-hidden="true">ⓘ</span></button></div>
-  <div class="section-help" hidden>Things <b>you</b> need to do. Tick the circle when it's done. Add a due date and it shows on the calendar and in INCOMING. At <b>Done and Save Day</b>, ticked tasks are cleared and the rest carry over to tomorrow. If a task can't start until something arrives, click the row and use <b>🔗 Waiting on…</b> to link it to a Waiting-for item. When that item is ticked Received, you'll be told the task is ready.</div>
+  <div class="section-help" hidden>Things <b>you</b> need to do. Tick the circle when it's done. Add a due date and it shows on the calendar and in INCOMING. At <b>Done and Save Day</b>, ticked tasks are cleared and the rest carry over to tomorrow. If a task can't start until something arrives, click the row and use <b>🔗 Waiting on…</b> to link it to a Waiting-for item. When that item is ticked Received, you'll be told the task is ready. For bigger jobs (like a client setup), click the row and press <b>▤ Open card</b> to add checklists, labels, links and a notes log. Start from a template to get every step at once.</div>
   <div class="rows" id="finish"></div>
   <button class="add" onclick="addRow('finish')">+ Add task</button>
 </section>
@@ -1790,7 +1935,7 @@ try {
 </section>
 
 <div class="row-tips"><button type="button" class="help-toggle title-btn tips-btn" aria-expanded="false" title="Click to see tips">💡 Tips for every row <span class="ti" aria-hidden="true">ⓘ</span></button></div>
-<div class="section-help" style="margin:0 0 18px" hidden><b>Click a row to show its tools.</b> <b>⚑ Hard?</b> marks a client or legal deadline (it goes to the top of its day) and <b>⏰</b> sets how early it warns you, <b>＋ Source</b> notes where it came from, <b>⇄</b> moves it to another list, <b>🗒 Add note</b> adds a detail or link, <b>×</b> deletes it (you get a few seconds to Undo). Press <b>Enter</b> to jump to the next row.</div>
+<div class="section-help" style="margin:0 0 18px" hidden><b>Click a row to show its tools.</b> <b>⚑ Hard?</b> marks a client or legal deadline (it goes to the top of its day) and <b>⏰</b> sets how early it warns you, <b>＋ Source</b> notes where it came from, <b>⇄</b> moves it to another list, <b>🗒 Add note</b> adds a detail, <b>▤ Open card</b> opens the full card (checklists, labels, links, notes log), <b>×</b> deletes it (you get a few seconds to Undo). Press <b>Enter</b> to jump to the next row.</div>
 
 <section class="history">
   <details>
@@ -1845,6 +1990,12 @@ try {
   </div>
 
   <div class="set-row">
+    <div class="set-label">Checklist templates</div>
+    <div class="dc-help" style="margin:0">Make one by opening a task card and pressing <b>Save checklists as a template</b>.</div>
+    <div class="hol-list" id="tplList"></div>
+  </div>
+
+  <div class="set-row">
     <div class="set-label">Public holidays</div>
     <div class="dc-help" style="margin:0">Skipped when counting work days (weekends, Saturday and Sunday, are always skipped). Add UAE holidays once they're announced.</div>
     <div class="set-line">
@@ -1872,8 +2023,15 @@ try {
 <div class="auto-hint auto-hint-row" id="autoHint"></div>
 </footer>
 
-<div class="status" id="status">
-  Changes save automatically in this browser. "Done and Save Day" clears ticked items, keeps the rest, and saves the day to Past Tasks.
+<div class="foot-line">
+  <div class="status" id="status">
+    Changes save automatically in this browser. "Done and Save Day" clears ticked items, keeps the rest, and saves the day to Past Tasks.
+  </div>
+  <div class="version" title="Check this matches the newest copy you were sent">Version: 6 Dec 2026 (b)</div>
+</div>
+
+<div class="card-modal" id="cardModal" hidden>
+  <div class="card-sheet" id="cardSheet" role="dialog" aria-modal="true" aria-label="Task card"></div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite">
@@ -1981,13 +2139,15 @@ function showInToday(item) {
   if (item.date && item.date <= today) return true;
   if (item.created === today) return true;
   if (item.doneOn === today) return true;
+  if (!isDoneItem(item) && stepProgress(item).dueNow) return true;
   return false;
 }
 
 // tab title shows how many things need you today, e.g. "(4) Daily Work Planner"
 function titleText() {
   const today = ymd(new Date());
-  const n = allItems().filter(({ item }) => !isDoneItem(item) && item.date && item.date <= today).length;
+  const n = allItems().filter(({ item }) => !isDoneItem(item) && item.date && item.date <= today).length
+    + allItems().reduce((t, { item }) => t + (isDoneItem(item) ? 0 : stepProgress(item).dueNow), 0);
   return (n ? "(" + n + ") " : "") + "Daily Work Planner";
 }
 function updateTitle() {
@@ -2095,6 +2255,13 @@ function checkAlerts() {
   const overdue = open.filter(({ item }) => isOverdue(item));
   const hard = open.filter(({ item }) => inWarning(item));
 
+  // checklist steps due today
+  open.forEach(({ item }) => stepsOf(item).forEach(st => {
+    if (!st.done && st.date === today && st.text) {
+      once("step:" + (st.id || st.text), () => notifyNow("☑ Step due today", st.text + " · " + shortText(item.text), "step-" + (st.id || "")));
+    }
+  }));
+
   once("digest", () => notifyNow("☀ Your day",
     dueToday.length + " due today · " + overdue.length + " overdue · " + hard.length
     + (hard.length === 1 ? " hard deadline" : " hard deadlines") + " coming up", "digest"));
@@ -2194,6 +2361,23 @@ function renderSettings() {
     list.appendChild(e);
   }
 
+  const tl = document.getElementById("tplList");
+  if (tl) {
+    tl.innerHTML = "";
+    templatesList().forEach(tp => {
+      const chip = document.createElement("span");
+      chip.className = "hol-chip";
+      chip.append(tp.name + " (" + tp.lists.reduce((t, l) => t + l.items.length, 0) + " steps)");
+      const x = document.createElement("button");
+      x.type = "button";
+      x.textContent = "×";
+      x.title = "Delete template";
+      x.onclick = () => { data.templates = templatesList().filter(z => z !== tp); save(); renderSettings(); toast("Template deleted"); };
+      chip.appendChild(x);
+      tl.appendChild(chip);
+    });
+  }
+
   document.querySelectorAll(".view-switch button").forEach(b => b.classList.toggle("on", b.dataset.view === st.view));
   document.body.classList.toggle("today-view", st.view === "today");
   applyQuotes();
@@ -2238,6 +2422,410 @@ function renderSettings() {
   }));
 })();
 
+/* ---------- CARDS: labels, checklists, templates, links, notes log ---------- */
+const labelColors = { orange: "#c9771e", red: "#c0392b", blue: "#3f7cc4", green: "#4f8a6b", purple: "#7d5ab5", grey: "#6f797c" };
+function labelsList() {
+  if (!Array.isArray(data.labels)) data.labels = [
+    { id: "push", name: "Push", color: "orange" },
+    { id: "urgent", name: "Urgent", color: "red" },
+    { id: "client", name: "Waiting on client", color: "blue" },
+    { id: "internal", name: "Internal", color: "green" }
+  ];
+  return data.labels;
+}
+function templatesList() {
+  if (!Array.isArray(data.templates)) data.templates = [{
+    id: "tpl-uae", name: "UAE Company Setup (example)",
+    lists: [{ title: "Introduction", items: ["Confirm if offshore OR onshore/change of status", "Invoice sent", "Payment received", "CFSA sent", "CFSA signed"] }]
+  }];
+  return data.templates;
+}
+const rid = () => Math.random().toString(36).slice(2, 9);
+function stepsOf(item) { return (item.lists || []).flatMap(l => l.items || []); }
+function stepProgress(item) {
+  const today = ymd(new Date()), st = stepsOf(item).filter(x => x.text && x.text.trim());
+  return {
+    done: st.filter(x => x.done).length,
+    total: st.length,
+    late: st.filter(x => !x.done && x.date && x.date < today).length,
+    dueNow: st.filter(x => !x.done && x.date && x.date <= today).length
+  };
+}
+
+let cardRef = null;   // { id, item } of the open card
+
+function openCard(id, index) {
+  const item = data[id] && data[id][index];
+  if (!item) return;
+  uidOf(item);
+  cardRef = { id, item };
+  document.getElementById("cardModal").hidden = false;
+  document.body.classList.add("card-open");
+  renderCard();
+  const t = document.querySelector("#cardSheet .card-title");
+  if (t && !t.value) t.focus();
+}
+
+function closeCard() {
+  if (!cardRef) return;
+  const { id } = cardRef;
+  cardRef = null;
+  document.getElementById("cardModal").hidden = true;
+  document.body.classList.remove("card-open");
+  if (data[id]) data[id] = sortByDate(data[id]);
+  render();
+  save();
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function renderCard() {
+  const sheet = document.getElementById("cardSheet");
+  if (!cardRef) return;
+  const { id, item } = cardRef;
+  // the card was replaced (undo, new day): close it
+  if (!data[id] || !data[id].includes(item)) { cardRef = null; document.getElementById("cardModal").hidden = true; document.body.classList.remove("card-open"); return; }
+  item.lists = Array.isArray(item.lists) ? item.lists : [];
+  item.links = Array.isArray(item.links) ? item.links : [];
+  item.log = Array.isArray(item.log) ? item.log : [];
+  item.labels = Array.isArray(item.labels) ? item.labels : [];
+  const keepScroll = sheet.scrollTop;
+  sheet.innerHTML = "";
+
+  // ---- top bar ----
+  const top = el("div", "card-top");
+  const icons = { finish: "📝", follow: "🔔", waiting: "⏳", recurring: "🔁" };
+  top.append(el("span", "card-list", icons[id] + " " + listNames[id]));
+  const x = el("button", "card-close", "✕ Close");
+  x.type = "button";
+  x.onclick = closeCard;
+  top.append(x);
+  sheet.append(top);
+
+  const body = el("div", "card-body");
+  const main = el("div", "card-main");
+  const side = el("div", "card-side");
+  body.append(main, side);
+  sheet.append(body);
+
+  // ---- title ----
+  const title = el("textarea", "card-title");
+  title.rows = 1;
+  title.value = item.text || "";
+  title.placeholder = "Card name, e.g. Noah - UAE Setup";
+  const growT = () => { title.style.height = "auto"; title.style.height = title.scrollHeight + "px"; };
+  title.addEventListener("input", () => { item.text = title.value.replace(/\n/g, " "); growT(); save(); });
+  title.addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); });
+  main.append(title);
+  requestAnimationFrame(growT);
+
+  // ---- who / date / labels line ----
+  const facts = el("div", "card-facts");
+  if (sections[id].who) {
+    const wb = el("label", "card-fact");
+    wb.append(el("span", "", "Who/What"));
+    const wi = el("input");
+    wi.value = item.who || "";
+    wi.placeholder = "Person or company";
+    wi.addEventListener("input", () => { item.who = wi.value; save(); });
+    wb.append(wi);
+    facts.append(wb);
+  }
+  const db = el("label", "card-fact");
+  db.append(el("span", "", dateLabels[id]));
+  const di = el("input");
+  di.type = "date";
+  di.value = item.date || "";
+  di.addEventListener("change", () => { item.date = di.value; if (sections[id].repeat && di.value) item.mday = parseYmd(di.value).getDate(); save(); });
+  db.append(di);
+  facts.append(db);
+  main.append(facts);
+
+  // ---- labels ----
+  const lab = el("div", "card-labels");
+  item.labels.forEach(lid => {
+    const L = labelsList().find(l => l.id === lid);
+    if (!L) return;
+    const chip = el("span", "label-chip", L.name);
+    chip.style.background = labelColors[L.color] || labelColors.grey;
+    const rm = el("button", "", "×");
+    rm.type = "button";
+    rm.title = "Remove label";
+    rm.onclick = () => { item.labels = item.labels.filter(z => z !== lid); save(); renderCard(); };
+    chip.append(rm);
+    lab.append(chip);
+  });
+  const addL = el("select", "card-add-label");
+  addL.setAttribute("aria-label", "Add a label");
+  const o0 = el("option", "", "＋ Label");
+  o0.value = "";
+  addL.append(o0);
+  labelsList().filter(l => !item.labels.includes(l.id)).forEach(l => { const o = el("option", "", l.name); o.value = l.id; addL.append(o); });
+  const oNew = el("option", "", "＋ New label…");
+  oNew.value = "__new";
+  addL.append(oNew);
+  const newForm = el("span", "card-new-label");
+  newForm.hidden = true;
+  const nl = el("input");
+  nl.placeholder = "Label name";
+  const nc = el("select");
+  Object.keys(labelColors).forEach(c => { const o = el("option", "", c[0].toUpperCase() + c.slice(1)); o.value = c; nc.append(o); });
+  const nAdd = el("button", "set-btn primary", "Add");
+  nAdd.type = "button";
+  nAdd.onclick = () => {
+    const name = nl.value.trim();
+    if (!name) return;
+    const L = { id: rid(), name, color: nc.value };
+    labelsList().push(L);
+    item.labels.push(L.id);
+    save();
+    renderCard();
+  };
+  nl.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); nAdd.click(); } });
+  newForm.append(nl, nc, nAdd);
+  addL.addEventListener("change", () => {
+    if (addL.value === "__new") { newForm.hidden = false; nl.focus(); return; }
+    if (addL.value) { item.labels.push(addL.value); save(); renderCard(); }
+  });
+  lab.append(addL, newForm);
+  main.append(el("h4", "card-h", "Labels"), lab);
+
+  // ---- description ----
+  main.append(el("h4", "card-h", "Description"));
+  const desc = el("textarea", "card-desc");
+  desc.value = item.note || "";
+  desc.placeholder = "Add details: what this is, who it's for, anything to remember…";
+  const growD = () => { desc.style.height = "auto"; desc.style.height = Math.max(90, desc.scrollHeight) + "px"; };
+  desc.addEventListener("input", () => { item.note = desc.value; growD(); save(); });
+  main.append(desc);
+  requestAnimationFrame(growD);
+
+  // ---- checklists ----
+  const clHead = el("div", "card-h-row");
+  clHead.append(el("h4", "card-h", "Checklists"));
+  main.append(clHead);
+
+  item.lists.forEach((list, li) => {
+    const box = el("div", "cl-box");
+    const head = el("div", "cl-head");
+    head.append(el("span", "cl-icon", "☑"));
+    const t = el("input", "cl-title");
+    t.value = list.title || "";
+    t.placeholder = "Checklist name";
+    t.addEventListener("input", () => { list.title = t.value; save(); });
+    const del = el("button", "set-btn", "Delete");
+    del.type = "button";
+    del.onclick = () => {
+      const snap = snapshot();
+      item.lists.splice(li, 1);
+      save();
+      renderCard();
+      toast("Checklist deleted", snap);
+    };
+    head.append(t, del);
+    box.append(head);
+
+    const items = (list.items || []).filter(z => z.text && z.text.trim());
+    const pct = items.length ? Math.round(items.filter(z => z.done).length / items.length * 100) : 0;
+    const bar = el("div", "cl-bar");
+    bar.append(el("span", "cl-pct", pct + "%"));
+    const track = el("div", "cl-track");
+    const fill = el("div", "cl-fill" + (pct === 100 ? " full" : ""));
+    fill.style.width = pct + "%";
+    track.append(fill);
+    bar.append(track);
+    box.append(bar);
+
+    (list.items || []).forEach((st, si) => {
+      const row = el("div", "cl-item" + (st.done ? " done" : ""));
+      const cb = el("input");
+      cb.type = "checkbox";
+      cb.checked = !!st.done;
+      cb.setAttribute("aria-label", "Step done");
+      cb.addEventListener("change", () => { st.done = cb.checked; st.doneOn = cb.checked ? ymd(new Date()) : ""; save(); renderCard(); });
+      const tx = el("input", "cl-text");
+      tx.value = st.text || "";
+      tx.addEventListener("input", () => { st.text = tx.value; save(); });
+      const dt = el("input", "cl-date");
+      dt.type = "date";
+      dt.value = st.date || "";
+      dt.title = "Step date (shows on the calendar, INCOMING and alerts)";
+      dt.addEventListener("change", () => { st.date = dt.value; save(); renderCard(); });
+      const wh = el("input", "cl-who");
+      wh.value = st.who || "";
+      wh.placeholder = "Who";
+      wh.addEventListener("input", () => { st.who = wh.value; save(); });
+      const rm = el("button", "remove", "×");
+      rm.type = "button";
+      rm.title = "Delete step";
+      rm.onclick = () => { list.items.splice(si, 1); save(); renderCard(); };
+      row.append(cb, tx);
+      if (st.date) {
+        const pill = duePill(st.date);
+        if (st.done) { pill.className = "due-pill p-done"; }
+        pill.classList.add("cl-when");
+        row.append(pill);
+      }
+      row.append(dt, wh, rm);
+      box.append(row);
+    });
+
+    const add = el("input", "cl-add");
+    add.placeholder = "＋ Add a step and press Enter";
+    add.dataset.list = list.id;
+    add.addEventListener("keydown", e => {
+      if (e.key !== "Enter" || e.isComposing || !add.value.trim()) return;
+      e.preventDefault();
+      list.items = list.items || [];
+      list.items.push({ id: rid(), text: add.value.trim(), done: false, date: "", who: "" });
+      save();
+      renderCard();
+      const again = document.querySelector('#cardSheet .cl-add[data-list="' + list.id + '"]');
+      if (again) again.focus();
+    });
+    box.append(add);
+    main.append(box);
+  });
+
+  const clTools = el("div", "cl-tools");
+  const addCl = el("button", "set-btn", "＋ Add a checklist");
+  addCl.type = "button";
+  addCl.onclick = () => {
+    const nid = rid();
+    item.lists.push({ id: nid, title: "Checklist", items: [] });
+    save();
+    renderCard();
+    const t = [...document.querySelectorAll("#cardSheet .cl-title")].pop();
+    if (t) { t.focus(); t.select(); }
+  };
+  const useT = el("select", "set-btn");
+  useT.setAttribute("aria-label", "Use a template");
+  const t0 = el("option", "", "＋ Use a template…");
+  t0.value = "";
+  useT.append(t0);
+  templatesList().forEach(tp => { const o = el("option", "", tp.name); o.value = tp.id; useT.append(o); });
+  useT.addEventListener("change", () => {
+    const tp = templatesList().find(z => z.id === useT.value);
+    if (!tp) return;
+    const snap = snapshot();
+    tp.lists.forEach(l => item.lists.push({ id: rid(), title: l.title, items: l.items.map(text => ({ id: rid(), text, done: false, date: "", who: "" })) }));
+    save();
+    renderCard();
+    toast("Added “" + tp.name + "”", snap);
+  });
+  clTools.append(addCl, useT);
+  if (item.lists.length) {
+    const saveT = el("button", "set-btn", "Save checklists as a template");
+    saveT.type = "button";
+    const form = el("span", "tpl-form");
+    form.hidden = true;
+    const nm = el("input");
+    nm.placeholder = "Template name, e.g. UAE Company Setup";
+    const ok = el("button", "set-btn primary", "Save");
+    ok.type = "button";
+    ok.onclick = () => {
+      const name = nm.value.trim();
+      if (!name) { nm.focus(); return; }
+      templatesList().push({ id: rid(), name, lists: item.lists.map(l => ({ title: l.title || "Checklist", items: (l.items || []).filter(z => z.text && z.text.trim()).map(z => z.text.trim()) })) });
+      save();
+      renderCard();
+      toast("Template “" + name + "” saved ✓");
+    };
+    nm.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); ok.click(); } });
+    form.append(nm, ok);
+    saveT.onclick = () => { form.hidden = !form.hidden; if (!form.hidden) nm.focus(); };
+    clTools.append(saveT, form);
+  }
+  main.append(clTools);
+
+  // ---- links ----
+  main.append(el("h4", "card-h", "Links"));
+  const links = el("div", "card-links");
+  item.links.forEach((lk, i) => {
+    const row = el("div", "link-row");
+    const a = el("a", "", lk.title || lk.url);
+    a.href = lk.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    const url = el("span", "link-url", lk.title ? lk.url : "");
+    const rm = el("button", "remove", "×");
+    rm.type = "button";
+    rm.title = "Remove link";
+    rm.onclick = () => { item.links.splice(i, 1); save(); renderCard(); };
+    row.append(el("span", "", "📎"), a, url, rm);
+    links.append(row);
+  });
+  const lf = el("div", "link-form");
+  const lu = el("input");
+  lu.placeholder = "Paste a link (SharePoint, Drive, website…)";
+  const lt = el("input");
+  lt.placeholder = "Name (optional)";
+  const la = el("button", "set-btn primary", "Add link");
+  la.type = "button";
+  la.onclick = () => {
+    let u = lu.value.trim();
+    if (!u) { lu.focus(); return; }
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(u) && /^[\w-]+(\.[\w-]+)+/.test(u)) u = "https://" + u;
+    item.links.push({ id: rid(), url: u, title: lt.value.trim() });
+    save();
+    renderCard();
+  };
+  [lu, lt].forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); la.click(); } }));
+  lf.append(lu, lt, la);
+  links.append(lf);
+  main.append(links);
+
+  // ---- notes log (side) ----
+  side.append(el("h4", "card-h", "Notes log"));
+  const nb = el("textarea", "log-input");
+  nb.placeholder = "Write a note… (it's saved with the date and time)";
+  const nadd = el("button", "set-btn primary", "Add note");
+  nadd.type = "button";
+  nadd.onclick = () => {
+    if (!nb.value.trim()) { nb.focus(); return; }
+    item.log.unshift({ at: new Date().toISOString(), text: nb.value.trim() });
+    save();
+    renderCard();
+  };
+  nb.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); nadd.click(); } });
+  side.append(nb, nadd);
+  item.log.forEach((n, i) => {
+    const entry = el("div", "log-entry");
+    const when = new Date(n.at);
+    const head = el("div", "log-when", dayFirst(when, "short") + ", " + when.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase());
+    const rm = el("button", "", "Delete");
+    rm.type = "button";
+    rm.onclick = () => { item.log.splice(i, 1); save(); renderCard(); };
+    head.append(rm);
+    entry.append(head, el("div", "log-text", n.text));
+    side.append(entry);
+  });
+  if (!item.log.length) side.append(el("div", "dc-help", "No notes yet."));
+
+  sheet.scrollTop = keepScroll;
+}
+
+document.getElementById("cardModal").addEventListener("click", (e) => { if (e.target.id === "cardModal") closeCard(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && cardRef) closeCard(); });
+
+/* ---------- calendar size: side or big ---------- */
+function placeCalendar() {
+  const big = !!S().calBig;
+  const block = document.getElementById("calBlock");
+  const slot = document.getElementById("calBigSlot");
+  const home = document.getElementById("calHome");
+  if (big) { slot.appendChild(block); slot.hidden = false; }
+  else { home.after(block); slot.hidden = true; }
+  document.body.classList.toggle("cal-big", big);
+  document.getElementById("calSizeBtn").textContent = big ? "⤡ Back to the side" : "⤢ Make bigger";
+}
+document.getElementById("calSizeBtn").addEventListener("click", () => { S().calBig = !S().calBig; placeCalendar(); save(); });
+
 /* ---------- ROW TOOLS: shown only on the row you clicked ---------- */
 let activeRowId = null;
 function setActiveRow(row) {
@@ -2261,14 +2849,22 @@ document.addEventListener("focusin", (e) => {
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") setActiveRow(null); });
 
 // put an item into a list (first empty row, else a new row) and show it
-function placeItem(toId, item) {
+function placeItem(toId, item, stayPut) {
   uidOf(item);
   const empty = data[toId].findIndex(i => !i.text || !i.text.trim());
   if (empty >= 0) data[toId][empty] = item; else data[toId].push(item);
   data[toId] = sortByDate(data[toId]);
   render();
   save();
-  jumpToRow(toId, data[toId].indexOf(item), "nearest");
+  if (!stayPut) jumpToRow(toId, data[toId].indexOf(item), "nearest");
+}
+
+// make an item from typed text; "Jane: follow up on KYC" puts Jane in Who/What where the list has one
+function itemFromText(raw, to, extra) {
+  let text = raw.trim(), who = "";
+  const m = text.match(/^([^:]{1,30}):\s*(.+)$/);
+  if (m && sections[to].who) { who = m[1].trim(); text = m[2].trim(); }
+  return { ...blankItem(), text, who, created: ymd(new Date()), ...(extra || {}) };
 }
 
 // after ticking: create the next follow-up (again = chasing the same thing once more)
@@ -2577,6 +3173,40 @@ function buildMeta(id, config, item, onDateChange, opts) {
     meta.append(tag);
   }
 
+  // labels and card summary (always visible)
+  (item.labels || []).forEach(lid => {
+    const L = labelsList().find(l => l.id === lid);
+    if (!L) return;
+    const c = document.createElement("span");
+    c.className = "label-chip";
+    c.textContent = L.name;
+    c.style.background = labelColors[L.color] || labelColors.grey;
+    meta.append(c);
+  });
+  const pr = stepProgress(item);
+  const cardBits = [];
+  if (pr.total) cardBits.push(["☑ " + pr.done + "/" + pr.total + (pr.late ? " · " + pr.late + " late" : ""), pr.late ? " late" : pr.done === pr.total ? " full" : ""]);
+  if ((item.links || []).length) cardBits.push(["📎 " + item.links.length, ""]);
+  if ((item.log || []).length) cardBits.push(["💬 " + item.log.length, ""]);
+  cardBits.forEach(([txt, cls]) => {
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "card-chip" + cls;
+    c.textContent = txt;
+    c.title = "Open card";
+    if (opts.onOpenCard) c.onclick = opts.onOpenCard;
+    meta.append(c);
+  });
+  if (opts.onOpenCard) {
+    const ob = document.createElement("button");
+    ob.type = "button";
+    ob.className = "meta-btn open-card ctl-hide";
+    ob.textContent = "▤ Open card";
+    ob.title = "Checklists, description, labels, links and notes";
+    ob.onclick = opts.onOpenCard;
+    meta.append(ob);
+  }
+
   // how many times this has been chased
   if (id === "follow" && Number(item.chase) >= 2) {
     const cc = document.createElement("span");
@@ -2705,6 +3335,7 @@ function snapshot() {
 }
 
 function restoreSnapshot(s) {
+  if (cardRef) { cardRef = null; document.getElementById("cardModal").hidden = true; document.body.classList.remove("card-open"); }
   undoKeys.forEach(k => {
     try {
       if (s.store[k] === null || s.store[k] === undefined) localStorage.removeItem(k);
@@ -2786,7 +3417,11 @@ function moveItem(fromId, index, toId, opts) {
     chase: Number(item.chase) || 0,
     uid: item.uid || "",
     dep: item.dep || "",
-    warn: Number(item.warn) || 0
+    warn: Number(item.warn) || 0,
+    lists: item.lists || [],
+    links: item.links || [],
+    log: item.log || [],
+    labels: item.labels || []
   };
   if (toId === "recurring") {
     moved.repeat = 7;
@@ -2944,6 +3579,7 @@ function render() {
       };
 
       const metaOpts = {
+        onOpenCard: () => openCard(id, index),
         onChase: () => moveItem("waiting", index, "follow", { prefix: "Chase: ", date: ymd(new Date()) }),
         noteOpen: openNotes.has(item),
         onNoteOpen: () => {
@@ -3202,6 +3838,18 @@ function datedItems() {
       }
     });
   }
+  // dated checklist steps show on the calendar too
+  const todayKey = ymd(new Date());
+  Object.keys(sections).forEach(sid => (data[sid] || []).forEach((it, idx) => {
+    if (!it.text || !it.text.trim()) return;
+    stepsOf(it).forEach(st => {
+      if (!st.date || !st.text || !st.text.trim()) return;
+      (map[st.date] = map[st.date] || []).push({
+        id: "step", text: "☑ " + st.text, who: it.text, checked: !!st.done,
+        overdue: !st.done && st.date < todayKey, parent: { id: sid, index: idx }
+      });
+    });
+  }));
   return map;
 }
 
@@ -3326,13 +3974,17 @@ function renderCalendar() {
 
       const where = document.createElement("span");
       where.className = "where";
-      where.textContent = calSections[it.id] + (it.who ? " · " + it.who : "");
+      where.textContent = (calSections[it.id] || "☑ Step of") + (it.who ? " · " + it.who : "");
       li.appendChild(where);
+      if (it.parent) { li.classList.add("step-li"); li.title = "Open card"; li.onclick = () => openCard(it.parent.id, it.parent.index); }
 
       ul.appendChild(li);
     });
     panel.appendChild(ul);
   }
+
+  const calAdd = document.getElementById("calAddText");
+  if (calAdd) calAdd.placeholder = "＋ Add to " + dayFirst(parseYmd(selectedDate), "short", false);
 
   // notes box: only reset when the selected day (or the saved data) changes
   const noteBox = document.getElementById("dayNote");
@@ -3366,6 +4018,14 @@ function renderIncoming() {
       found.push({ id, index, item });
     });
   });
+  // checklist steps with a date in the next 60 days
+  Object.keys(sections).forEach(sid => (data[sid] || []).forEach((it, idx) => {
+    if (!it.text || !it.text.trim()) return;
+    stepsOf(it).forEach(st => {
+      if (st.done || !st.date || !st.text || !st.text.trim() || st.date < todayKey || st.date > endKey) return;
+      found.push({ id: "step", index: idx, item: { text: st.text, who: it.text, date: st.date }, parent: { id: sid, index: idx } });
+    });
+  }));
 
   found.sort((a, b) =>
     a.item.date < b.item.date ? -1 :
@@ -3384,7 +4044,7 @@ function renderIncoming() {
   }
 
   // one card per day, items with the same date grouped together
-  const icons = { finish: "📝", follow: "🔔", waiting: "⏳", recurring: "🔁" };
+  const icons = { finish: "📝", follow: "🔔", waiting: "⏳", recurring: "🔁", step: "☑" };
   const days = [];
   found.forEach(f => {
     const last = days[days.length - 1];
@@ -3420,11 +4080,11 @@ function renderIncoming() {
     const list = document.createElement("div");
     list.className = "incoming-day-list";
 
-    day.items.forEach(({ id, index, item }, n) => {
+    day.items.forEach(({ id, index, item, parent }, n) => {
       const it = document.createElement("button");
       it.type = "button";
       it.className = "incoming-item" + (n >= SHOW ? " extra" : "");
-      it.title = incomingSources[id] + (id === "recurring" ? " · " + repeatText(item) : "");
+      it.title = id === "step" ? "Checklist step · open card" : incomingSources[id] + (id === "recurring" ? " · " + repeatText(item) : "");
 
       const ic = document.createElement("span");
       ic.className = "incoming-item-icon";
@@ -3450,7 +4110,7 @@ function renderIncoming() {
       it.append(ic, tx);
 
       // jump to the real task (no duplicate is created)
-      it.onclick = () => jumpToRow(id, index);
+      it.onclick = () => parent ? openCard(parent.id, parent.index) : jumpToRow(id, index);
 
       list.appendChild(it);
     });
@@ -3483,7 +4143,7 @@ function renderIncoming() {
 // keep only what History needs for one day: filled rows, short fields, that day's note
 function compactTracker(t, dayKey) {
   const out = {};
-  const keep = ["text", "who", "date", "checked", "received", "repeat", "mday", "created", "doneOn", "note", "hard", "src", "chase"];
+  const keep = ["text", "who", "date", "checked", "received", "repeat", "mday", "created", "doneOn", "note", "hard", "src", "chase", "lists", "links", "log", "labels"];
   ["finish", "follow", "waiting", "recurring", "newtasks", "tomorrow"].forEach(id => {
     if (!Array.isArray(t && t[id])) return;
     const rows = t[id]
@@ -3926,6 +4586,8 @@ document.getElementById("importFile").addEventListener("change", (e) => {
       restored.quote = tracker.quote && typeof tracker.quote === "object" ? { ...tracker.quote } : (data.quote || { mode: "inspiring", own: "", offset: 0 });
       restored.signoff = tracker.signoff && typeof tracker.signoff === "object" ? { ...tracker.signoff } : (data.signoff || {});
       restored.settings = tracker.settings && typeof tracker.settings === "object" ? { ...tracker.settings } : (data.settings || {});
+      restored.labels = Array.isArray(tracker.labels) ? tracker.labels : data.labels;
+      restored.templates = Array.isArray(tracker.templates) ? tracker.templates : data.templates;
 
       data = restored;
       S();
@@ -3983,6 +4645,10 @@ function finishDay(forDay) {
     uid: i.uid || "",
     dep: i.dep || "",
     warn: Number(i.warn) || 0,
+    lists: i.lists || [],
+    links: i.links || [],
+    log: i.log || [],
+    labels: i.labels || [],
     carried: true
   });
 
@@ -3997,7 +4663,9 @@ function finishDay(forDay) {
     greeting: data.greeting || "",
     quote: data.quote || { mode: "inspiring", own: "", offset: 0 },
     signoff: data.signoff || {},
-    settings: data.settings || {}
+    settings: data.settings || {},
+    labels: data.labels,
+    templates: data.templates
   };
 
   sortAll(fresh);
@@ -4070,7 +4738,8 @@ function daySummaryText() {
   ]);
   block("Received", data.waiting.filter(i => has(i) && i.received).map(i => who(i) + i.text.trim()));
   const waitingOn = i => { const t = depTarget(i); return t && !t.received ? " — waiting on " + (t.who ? t.who + ": " : "") + t.text.trim() : ""; };
-  block("Still open", data.finish.filter(i => has(i) && !i.checked).map(i => i.text.trim() + when(i, "due") + waitingOn(i)));
+  const steps = i => { const p = stepProgress(i); return p.total ? " [" + p.done + "/" + p.total + " steps" + (p.late ? ", " + p.late + " late" : "") + "]" : ""; };
+  block("Still open", data.finish.filter(i => has(i) && !i.checked).map(i => i.text.trim() + when(i, "due") + steps(i) + waitingOn(i)));
   block("To follow up", data.follow.filter(i => has(i) && !i.checked).map(i => who(i) + i.text.trim() + when(i, "on")));
   block("Waiting for", data.waiting.filter(i => has(i) && !i.received).map(i => who(i) + i.text.trim() + when(i, "expected")));
 
@@ -4171,7 +4840,7 @@ function renderSearch() {
   if (q.length < 2) { out.hidden = true; return; }
   out.hidden = false;
 
-  const hit = i => [i.text, i.who, i.note].some(v => v && v.toLowerCase().includes(q));
+  const hit = i => [i.text, i.who, i.note, ...stepsOf(i).map(z => z.text), ...(i.log || []).map(z => z.text)].some(v => v && v.toLowerCase().includes(q));
   const has = i => i.text && i.text.trim();
   const icons = { finish: "📝", follow: "🔔", waiting: "⏳", recurring: "🔁", newtasks: "💡", tomorrow: "⭐" };
   const label = i => (i.who ? i.who + ": " : "") + i.text + (i.note && i.note.toLowerCase().includes(q) ? " 🗒 " + i.note : "");
@@ -4241,6 +4910,21 @@ function renderSearch() {
 }
 
 document.getElementById("searchBox").addEventListener("input", renderSearch);
+
+/* ---------- ADD FROM THE CALENDAR ---------- */
+(function setupCalAdd() {
+  const box = document.getElementById("calAddText");
+  const list = document.getElementById("calAddList");
+  box.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.isComposing || !box.value.trim()) return;
+    e.preventDefault();
+    const snap = snapshot();
+    placeItem(list.value, itemFromText(box.value, list.value, { date: selectedDate }), true);
+    box.value = "";
+    box.focus();
+    toast("Added to " + listNames[list.value] + " for " + dayFirst(parseYmd(selectedDate), "short", false), snap);
+  });
+})();
 
 /* ---------- QUICK ADD ---------- */
 (function setupQuickAdd() {
@@ -5480,6 +6164,7 @@ renderHistory();
 renderAutoStatus();
 renderSettings();
 render();
+placeCalendar();
 setTimeout(checkAlerts, 1500);
 </script>
 </body>
