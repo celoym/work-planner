@@ -534,6 +534,33 @@ input[type="checkbox"]:focus-visible {
 .dc-result { margin-top: 10px; font-size: 13px; color: var(--muted); }
 .dc-result strong { display: block; font-size: 16px; color: var(--ink); margin-bottom: 2px; }
 
+/* percent calculator */
+#pcAmount { flex: 1 1 120px; min-width: 0; }
+#pcRate { width: 64px; text-align: right; }
+.pc-results { margin-top: 10px; display: grid; gap: 6px; }
+.pc-line {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+.pc-label { color: var(--muted); }
+.pc-vals { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.pc-num {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.pc-num strong { font-weight: 800; }
+.pc-num:hover { text-decoration: underline; }
+.pc-num small { color: var(--muted); font-size: 11px; }
+.pc-copied { color: var(--accent); font-size: 11px; font-weight: 700; }
+
 /* notes under the calendar */
 .cal-notes { margin-top: 14px; }
 .cal-notes-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
@@ -984,6 +1011,17 @@ input[type="checkbox"]:focus-visible {
         <span class="dc-unit">days</span>
       </div>
       <div class="dc-result" id="dcResult"></div>
+    </div>
+
+    <div class="day-counter pct-calc">
+      <div class="cal-notes-title">Percent calculator</div>
+      <div class="dc-help">Type an amount and a percentage (for example 5 for VAT). Click any answer to copy it.</div>
+      <div class="dc-row">
+        <input type="text" id="pcAmount" inputmode="decimal" placeholder="Amount, e.g. 1,000" aria-label="Amount">
+        <input type="text" id="pcRate" inputmode="decimal" aria-label="Percentage">
+        <span class="dc-unit">%</span>
+      </div>
+      <div class="pc-results" id="pcResults"></div>
     </div>
 
     <div class="cal-notes">
@@ -2479,6 +2517,91 @@ document.getElementById("dcDays").addEventListener("input", updateDayCounter);
 document.getElementById("dcAdd").addEventListener("click", () => setDcSign(1));
 document.getElementById("dcSub").addEventListener("click", () => setDcSign(-1));
 updateDayCounter();
+
+// percent calculator (e.g. VAT)
+const pcKey = "dailyWorkTracker_pctRate";
+
+function pcNumber(v) {
+  const n = parseFloat(String(v).replace(/[^0-9.\-]/g, ""));
+  return isNaN(n) ? null : n;
+}
+
+function money(n) {
+  return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function updatePercent() {
+  const amount = pcNumber(document.getElementById("pcAmount").value);
+  const rate = pcNumber(document.getElementById("pcRate").value);
+  const out = document.getElementById("pcResults");
+  out.innerHTML = "";
+
+  if (amount === null || rate === null) {
+    out.innerHTML = '<div class="dc-help" style="margin:0">Example: 1,000 at 5% → 50.00 VAT, 1,050.00 total.</div>';
+    return;
+  }
+
+  const r = rate / 100;
+  const part = amount * r;
+  const net = amount / (1 + r);
+  const lines = [
+    ["Add " + rate + "%", [[part, "VAT / " + rate + "%"], [amount + part, "total"]]],
+    ["Take off " + rate + "%", [[part, "off"], [amount - part, "left"]]],
+    ["Includes " + rate + "%", [[amount - net, rate + "% inside"], [net, "before " + rate + "%"]]]
+  ];
+
+  lines.forEach(([label, vals]) => {
+    const line = document.createElement("div");
+    line.className = "pc-line";
+    const l = document.createElement("span");
+    l.className = "pc-label";
+    l.textContent = label;
+    const v = document.createElement("span");
+    v.className = "pc-vals";
+
+    vals.forEach(([num, what]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pc-num";
+      b.title = "Click to copy";
+      const strong = document.createElement("strong");
+      strong.textContent = money(num);
+      const small = document.createElement("small");
+      small.textContent = " " + what;
+      b.append(strong, small);
+      b.onclick = () => {
+        const text = num.toFixed(2);
+        const done = () => {
+          const tag = document.createElement("span");
+          tag.className = "pc-copied";
+          tag.textContent = " copied";
+          b.appendChild(tag);
+          setTimeout(() => tag.remove(), 1200);
+        };
+        try {
+          navigator.clipboard.writeText(text).then(done, () => {});
+        } catch {}
+      };
+      v.appendChild(b);
+    });
+
+    line.append(l, v);
+    out.appendChild(line);
+  });
+}
+
+(function setupPercent() {
+  const rateBox = document.getElementById("pcRate");
+  let saved = "5";
+  try { saved = localStorage.getItem(pcKey) || "5"; } catch {}
+  rateBox.value = saved;
+  rateBox.addEventListener("input", () => {
+    try { localStorage.setItem(pcKey, rateBox.value); } catch {}
+    updatePercent();
+  });
+  document.getElementById("pcAmount").addEventListener("input", updatePercent);
+  updatePercent();
+})();
 
 // notes for the selected calendar day
 document.getElementById("dayNote").addEventListener("input", (e) => {
