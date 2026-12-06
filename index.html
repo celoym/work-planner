@@ -82,6 +82,22 @@ header {
   border-left: 3px solid var(--accent);
   padding: 2px 0 2px 12px;
 }
+.personal .quote-text { font-size: 16px; color: var(--ink); }
+.signature { display: grid; justify-items: start; gap: 2px; padding-left: 15px; }
+.signoff {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: left;
+  transition: opacity .2s;
+}
+.signoff:hover { color: var(--ink); }
+.signature .greet-name { font-size: 26px; }
+.signature .greet-name.empty { font-size: 15px; font-weight: 600; color: var(--muted); }
 .quote-text {
   flex: 1 1 auto;
   min-width: 0;
@@ -1156,14 +1172,14 @@ input[type="checkbox"]:focus-visible {
     <div class="tagline">CAPTURE IT. TRACK IT. CLOSE IT.</div>
 
     <div class="personal">
-      <div class="greeting">
-        <button type="button" class="greet-word" id="greetText" title="Click for another greeting"></button>
-        <button type="button" class="greet-name" id="greetName" title="Change your name"></button><span class="greet-bang" id="greetBang">!</span>
-        <input type="text" id="nameInput" class="name-input" placeholder="Your name" aria-label="Your name" hidden>
-      </div>
       <div class="quote">
         <button type="button" class="quote-text" id="quoteText" title="Click for another"></button>
-        <button type="button" class="quote-laugh" id="quoteLaugh" title="Another one" aria-label="Show another quote">😂</button>
+        <button type="button" class="quote-laugh" id="quoteLaugh" title="Another one" aria-label="Show another quote and sign-off">😂</button>
+      </div>
+      <div class="signature">
+        <button type="button" class="signoff" id="signoffText" title="Click for another sign-off"></button>
+        <button type="button" class="greet-name" id="greetName" title="Change your name"></button>
+        <input type="text" id="nameInput" class="name-input" placeholder="Your name" aria-label="Your name" hidden>
       </div>
     </div>
   </div>
@@ -2387,6 +2403,7 @@ document.getElementById("importFile").addEventListener("change", (e) => {
       restored.name = typeof tracker.name === "string" ? tracker.name : (data.name || "");
       restored.greeting = typeof tracker.greeting === "string" ? tracker.greeting : (data.greeting || "");
       restored.quote = tracker.quote && typeof tracker.quote === "object" ? { ...tracker.quote } : (data.quote || { mode: "inspiring", own: "", offset: 0 });
+      restored.signoff = tracker.signoff && typeof tracker.signoff === "object" ? { ...tracker.signoff } : (data.signoff || {});
 
       data = restored;
       sortAll(data);
@@ -2444,7 +2461,8 @@ function finishDay(forDay) {
     notes: data.notes || {},
     name: data.name || "",
     greeting: data.greeting || "",
-    quote: data.quote || { mode: "inspiring", own: "", offset: 0 }
+    quote: data.quote || { mode: "inspiring", own: "", offset: 0 },
+    signoff: data.signoff || {}
   };
 
   sortAll(fresh);
@@ -2774,6 +2792,298 @@ function buildColumnLabels() {
 // ---------- PERSONAL: random greeting + name, random quote ----------
 const quotes = {
   funny: [
+    "Love your hair, hope you win",
+    "It's not my fault that you assumed I got it done",
+    "Alright, alright, alright,",
+    "Allegedly,",
+    "Questionable regards,",
+    "Lukewarm regards,",
+    "Regards, but not too many,",
+    "With limited enthusiasm,",
+    "Respectfully, I suppose,",
+    "Yours, unfortunately,",
+    "Sincerely-ish,",
+    "With cautious optimism,",
+    "Cordially exhausted,",
+    "Best wishes, allegedly,",
+    "With moderate concern,",
+    "Yours in mild disbelief,",
+    "Respectfully questioning everything,",
+    "Please hesitate to reach out,",
+    "With all due hesitation,",
+    "As previously mentioned,",
+    "In case it wasn't clear,",
+    "With the patience of a saint,",
+    "And yet, here we are,",
+    "Awaiting the inevitable,",
+    "With absolutely no surprise,",
+    "Per my last remaining nerve,",
+    "As clearly as possible,",
+    "With renewed disappointment,",
+    "Kindly reconsider your decisions,",
+    "Hoping this finally makes sense,",
+    "With a gentle reminder,",
+    "Until the next misunderstanding,",
+    "Stressed and trying my best,",
+    "Written in utter defeat,",
+    "Stressfully,",
+    "Sincerely confused,",
+    "With ongoing regret,",
+    "With deep resentment,",
+    "Emotionally unavailable,",
+    "Mentally out of office,",
+    "Running on fumes,",
+    "Barely holding it together,",
+    "With diminishing enthusiasm,",
+    "Good God Girl, Get a Grip",
+    "Choices.",
+    "Tired but still employed,",
+    "Exhaustedly yours,",
+    "Professionally overwhelmed,",
+    "Surviving, somehow,",
+    "With profound reluctance,",
+    "In the spirit of survival,",
+    "Until further emotional damage,",
+    "With a heavy heart and a full inbox,",
+    "Yours in administrative despair,",
+    "With theatrical resignation,",
+    "In service of the greater inconvenience,",
+    "I'm not procrastinating, I'm marinating.",
+    "Until the next crisis,",
+    "With reluctant cooperation,",
+    "Yours in operational chaos,",
+    "Against my better judgment,",
+    "With unwavering confusion,",
+    "In the name of productivity,",
+    "May the odds be ever in your favour,",
+    "Per my last brain cell,",
+    "With questionable intentions,",
+    "Yours in questionable decisions,",
+    "Mentally elsewhere,",
+    "With a suspicious amount of optimism,",
+    "Signed, sealed, slightly unstable,",
+    "In a parallel universe,",
+    "With my remaining sanity,",
+    "From the edge of reason,",
+    "Still processing,",
+    "With an unnecessary amount of thought,",
+    "Yours in quiet chaos,",
+    "Until my next existential crisis,",
+    "Confused but committed,",
+    "With a concerning lack of surprise,",
+    "Have a day,",
+    "Enjoy the rest of your days,",
+    "Wishing you the day you deserve,",
+    "Have the day you have earned,",
+    "May your inbox be kinder than mine,",
+    "Best of luck with all that,",
+    "Enjoy your next adventure,",
+    "Wishing you continued experiences,",
+    "Have a wonderfully complicated day,",
+    "May everything work out eventually,",
+    "All the best, whatever that means,",
+    "Enjoy the consequences,",
+    "Wishing you minimal inconvenience,",
+    "May your plans remain theoretical,",
+    "With carefully managed expectations,",
+    "Yours, pending clarification,",
+    "Waiting with bated annoyance,",
+    "With restrained enthusiasm,",
+    "Kindly yours, for now,",
+    "With the appropriate level of concern,",
+    "Respectfully unimpressed,",
+    "In anticipation of further complications,",
+    "With documented patience,",
+    "Yours until further notice,",
+    "With no further comments,",
+    "Consider this my contribution,",
+    "As always, unfortunately,",
+    "With all the enthusiasm I can reasonably provide,",
+    "Hoping for a productive outcome this time,",
+    "Somewhat looking forward to your reply,",
+    "Questioning my life choices,",
+    "Mildly inconvenienced,",
+    "Optimistically pessimistic,",
+    "Cautiously annoyed,",
+    "Functioning within acceptable parameters,",
+    "Mentally calculating my remaining PTO,",
+    "With unresolved concerns,",
+    "Tolerating the process,",
+    "Slightly less than thrilled,",
+    "Confidently uncertain,",
+    "Professionally dissociating,",
+    "With a spreadsheet full of feelings,",
+    "Waiting for the plot to make sense,",
+    "With distinguished exhaustion,",
+    "Yours in perpetual bewilderment,",
+    "In reluctant perpetuity,",
+    "With sincere-ish appreciation,",
+    "In the finest tradition of getting things done,",
+    "With ceremonial disappointment,",
+    "Respectfully yours, against all odds,",
+    "In continued service to the circus,",
+    "With the utmost reluctance,",
+    "Yours in bureaucratic solidarity,",
+    "With measured displeasure,",
+    "In anticipation of the next episode,",
+    "With impeccable restraint,",
+    "Yours in administrative purgatory,",
+    "With professionally concealed frustration,",
+    "That's enough from me,",
+    "Until we do this all again,",
+    "With my last remaining brain cell,",
+    "Still waiting for the part where this gets easier,",
+    "May this email be my last on the matter,",
+    "Signing off before I say something interesting,",
+    "Yours in reluctant compliance,",
+    "I hope that clears up absolutely everything,",
+    "With the enthusiasm of a Monday morning,",
+    "May this be resolved in my lifetime,",
+    "Logging off emotionally,",
+    "Sent with the last ounce of my professionalism,",
+    "I'm not ignoring you. I'm prioritizing my peace.",
+    "Thank you for your input. I'll give it the consideration it deserves.",
+    "I would explain, but I left my crayons at home.",
+    "My silence is a professional courtesy.",
+    "Not every thought needs to become a meeting.",
+    "I'm happy to help, provided we're also happy to use common sense.",
+    "I appreciate your confidence, especially when it's unsupported by facts.",
+    "Let's circle back when we have something useful to discuss.",
+    "I'm choosing my words carefully because HR has a calendar.",
+    "My patience is currently operating on limited resources.",
+    "Thank you for making this more complicated than necessary.",
+    "I'm sure there's a reason. I'm just waiting for it to make sense.",
+    "Let's not confuse activity with productivity.",
+    "I admire your ability to remain confident despite the circumstances.",
+    "Your cooperation would be a refreshing change.",
+    "Another meeting that could have been an email. My favorite waste of oxygen.",
+    "Per my last email, apparently reading is optional.",
+    "Let's align on why we're still discussing something we already decided.",
+    "I'm adding this to the list of things that didn't need to happen.",
+    "If talking were a deliverable, we'd all be overachievers.",
+    "Please find attached the patience I no longer have.",
+    "Just following up on my previous follow-up to my original follow-up.",
+    "I love a good brainstorming session, especially when nobody plans to do anything.",
+    "Let's take this offline and leave it there.",
+    "Some meetings are just group projects for people who dislike working.",
+    "Thank you for the update. I now know what I already knew.",
+    "I see we're scheduling another meeting to discuss scheduling another meeting.",
+    "Let's keep this simple. It's already difficult enough.",
+    "I'm looking forward to the action points nobody will action.",
+    "As discussed, and apparently forgotten.",
+    "Common sense: apparently a premium subscription.",
+    "Some people bring solutions. Others bring new problems with confidence.",
+    "It's impressive how a simple task can become a department-wide crisis.",
+    "If initiative were contagious, we'd still need a vaccine.",
+    "Not everything requires supervision. Some things require thinking.",
+    "I didn't know basic instructions were considered advanced training.",
+    "The bar is on the floor, yet somehow we're limbo dancing.",
+    "Mistakes happen. Repeating them with confidence is a talent.",
+    "Some people don't need more instructions. They need to start paying attention.",
+    "I can't do your thinking and my job simultaneously.",
+    "Apparently, the ability to follow through is an uncommon skill.",
+    "If only effort and results were on speaking terms.",
+    "A little accountability never hurt anyone. Try it sometime.",
+    "I'm not asking for perfection. Just evidence of comprehension.",
+    "The instructions were clear. The execution was creative.",
+    "I'm fluent in professionalism and fluent in recognizing nonsense.",
+    "Some people network. Others just collect witnesses.",
+    "Workplace loyalty seems to have a subscription fee.",
+    "Some people manage impressions better than they manage tasks.",
+    "I don't compete for attention. I compete with yesterday's version of myself.",
+    "Some people mistake access to management for actual influence.",
+    "I prefer receipts over storytelling.",
+    "Not everyone deserves a front-row seat to your plans.",
+    "A little less performance and a little more performance review, please.",
+    "That's certainly one way to do it. Not the right way, but one way.",
+    "Interesting approach. Was there a reason behind it?",
+    "I appreciate the effort. Truly. Let's try again.",
+    "Well, that was certainly unexpected.",
+    "I see we took the scenic route instead of following the instructions.",
+    "No worries. I'll just add it to my growing collection of unfinished business.",
+    "Thank you for reminding me why documentation exists.",
+    "I'm sure you had your reasons. I'd love to hear them.",
+    "How wonderfully ambitious of us to ignore the process.",
+    "It's always fascinating to see how differently people interpret simple instructions.",
+    "I wouldn't say it's wrong. I'd say it's an opportunity for extensive correction.",
+    "Lovely. Another thing to fix.",
+    "I see we're doing things our own way again.",
+    "That's an interesting interpretation of accountability.",
+    "I'm glad we could turn a five-minute task into an experience.",
+    "I'm an employee, not a miracle-working subscription service.",
+    "My job description did not include carrying grown adults.",
+    "I can help you, but I cannot become you.",
+    "Being reliable is not an invitation to become everyone's backup plan.",
+    "My willingness to help should not be mistaken for unlimited availability.",
+    "I'm not difficult to work with. I'm difficult to take advantage of.",
+    "I have responsibilities, not superpowers.",
+    "Your lack of preparation is not automatically my emergency.",
+    "I stopped volunteering for problems I didn't create.",
+    "I can be cooperative without being available for nonsense.",
+    "I don't mind hard work. I mind unnecessary work.",
+    "My boundaries are not a team-building exercise.",
+    "Just because I can fix it doesn't mean I should.",
+    "I'm happy to support the team. I'm not here to become the team.",
+    "Delegation is not the same as dumping.",
+    "A title doesn't automatically come with leadership skills.",
+    "If everything requires your approval, perhaps you're the bottleneck.",
+    "Accountability starts at the top. Funny how often that gets overlooked.",
+    "Micromanagement: because trust apparently costs extra.",
+    "You cannot demand ownership while refusing to give authority.",
+    "Good leadership creates independence, not permanent dependency.",
+    "Some managers manage people. Others manage appearances.",
+    "Being in charge and knowing what you're doing are two different things.",
+    "A team cannot grow if leadership insists on being the answer to everything.",
+    "Recognition is nice. Clear direction is better.",
+    "You cannot build a capable team by rewarding helplessness.",
+    "If you need to be involved in everything, you haven't built a system.",
+    "Leadership is measured by what continues working when you're absent.",
+    "Stop confusing being needed with being effective.",
+    "I hope your day is as organized as your explanations.",
+    "That's a bold choice for someone who hasn't checked the details.",
+    "I love surprises, especially when they're not my responsibility.",
+    "Your urgency is noted. Your planning is not.",
+    "I'm sure this could have been avoided with approximately three seconds of thought.",
+    "Congratulations on creating work for everyone.",
+    "I would be surprised, but we've established a pattern.",
+    "Another day, another episode of Why Is This My Problem?",
+    "I see consistency is important to you, especially in making the same mistake.",
+    "It's the confidence for me.",
+    "Some people are a learning experience. Others are a recurring subscription.",
+    "If confusion were a deliverable, you'd be employee of the month.",
+    "I didn't expect much, and yet here we are.",
+    "The audacity is consistent, I'll give you that.",
+    "I'm not judging. I'm documenting.",
+    "I no longer confuse being busy with being productive.",
+    "My peace has officially become a workplace priority.",
+    "I'm not emotionally invested in every operational disaster.",
+    "Clock in. Do the work. Clock out. Preserve your sanity.",
+    "I have mastered the art of caring appropriately.",
+    "Not every battle deserves a calendar invitation.",
+    "I don't need to win every argument. Sometimes I just need to finish my work.",
+    "My enthusiasm is proportional to the clarity of the instructions.",
+    "I've stopped taking responsibility for other people's repeated decisions.",
+    "I'm here to work, not to participate in unnecessary plot twists.",
+    "My energy is no longer available for organizational confusion.",
+    "I'm not disengaged. I'm selectively engaged.",
+    "I have officially retired from unnecessary explanations.",
+    "Some things are above my pay grade. Others are simply below my interest.",
+    "Peace of mind: the only promotion I'm actively pursuing.",
+    "I would agree with you, but then we'd both be wrong.",
+    "You bring the confusion. I'll bring the documentation.",
+    "I'm surrounded by opportunities to practice patience.",
+    "Some people are proof that attendance is not the same as contribution.",
+    "I don't have an attitude problem. I have an observation problem. I notice everything.",
+    "If incompetence were an Olympic sport, we'd need a bigger trophy cabinet.",
+    "I love teamwork. Especially when everyone does their part.",
+    "I'm not difficult. I'm just not impressed by the bare minimum.",
+    "Please continue. I'm fascinated by how this is going to become my problem.",
+    "You can't spell accountability without asking someone else to do it.",
+    "My expectations are low, but somehow there's still room for disappointment.",
+    "I don't need everyone to like me. I need everyone to do their job.",
+    "Some lessons are learned. Others are repeated until retirement.",
+    "I came, I saw, I documented.",
+    "May your confidence always exceed your competence. It certainly makes things interesting.",
     "Per my last email, which you clearly didn't read.",
     "I'm not saying it's your fault. I'm just saying it's not mine.",
     "Sure, I'll add your 'quick favour' to the list. Right at the bottom.",
@@ -2788,7 +3098,6 @@ const quotes = {
     "Your emergency is not my urgency. Check the colour of the pill.",
     "I'm not ignoring you. I'm prioritising. You lost.",
     "Friendly reminder: this is my third friendly reminder.",
-    "I'd agree with you, but then we'd both be wrong.",
     "Thanks for your feedback. It has been noted. In the bin.",
     "Sorry, I only respond to requests that come with a due date.",
     "Resending in case it got lost in your 'I'll do it later' folder.",
@@ -2814,7 +3123,6 @@ const quotes = {
     "Love that for you. Now please send it.",
     "Bold of you to assume I didn't save the whole email thread.",
     "I'm a delight. It's in writing. Per my last email.",
-    "Love your hair. Hope you win.",
     "Love your email signature. Hope you read the email above it.",
     "Love your confidence. Hope the numbers match it.",
     "Love the enthusiasm. Hope it comes with attachments.",
@@ -2842,32 +3150,20 @@ const quotes = {
   ]
 };
 
-const greetings = [
-  "Hello", "Hi there", "Hey", "Welcome back", "Good to see you", "Look who's here",
-  "Kumusta", "Marhaba", "Hola", "Bonjour", "Ciao", "Namaste", "Konnichiwa", "Annyeong",
-  "Ahoy", "Howdy", "Hey superstar", "Ready when you are", "There you are", "Hiya"
-];
+// lines ending in a comma are email sign-offs ("Lukewarm regards,"); the rest are quotes
+const signoffs = quotes.funny.filter(q => q.trim().endsWith(","));
+const quoteLines = quotes.funny.filter(q => !q.trim().endsWith(","));
 
-function timeGreeting() {
-  const h = new Date().getHours();
-  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-}
-
-// today's pick, then a fresh random one each time it is clicked
-let greetPick = null;
-function todaysGreeting() {
-  const all = [timeGreeting()].concat(greetings);
-  return all[dayNumber() % all.length];
-}
+let greetPick = null; // kept so older code paths stay harmless
+let quotePick = null;
 
 function renderGreeting() {
+  // the name line under the sign-off
   const name = (data.name || "").trim();
   const btn = document.getElementById("greetName");
   if (!document.getElementById("nameInput").hidden) return; // editing the name
-  document.getElementById("greetText").textContent = (greetPick || todaysGreeting()) + (name ? "," : "!");
   btn.textContent = name || "✎ Add your name";
   btn.classList.toggle("empty", !name);
-  document.getElementById("greetBang").hidden = !name;
 }
 
 function dayNumber() {
@@ -2875,39 +3171,54 @@ function dayNumber() {
   return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 }
 
-let quotePick = null;
-let quoteDeck = []; // index picked by clicking; otherwise today's
-// a remembered shuffled deck: every quote shows once before any repeats,
+// a remembered shuffled deck: every item shows once before any repeats,
 // across clicks, days and browser restarts
-function nextQuoteIndex() {
-  const q = data.quote, n = quotes.funny.length;
-  let deck = Array.isArray(q.deck) ? q.deck.filter(i => Number.isInteger(i) && i >= 0 && i < n) : [];
+function nextFromDeck(state, n) {
+  if (state.size !== n) { state.deck = []; state.size = n; state.cur = undefined; state.recent = []; }
+  let deck = Array.isArray(state.deck) ? state.deck.filter(i => Number.isInteger(i) && i >= 0 && i < n) : [];
+  const keep = Math.floor(n / 2); // how many recent ones to hold back after a reshuffle
+  let recent = Array.isArray(state.recent) ? state.recent.filter(i => Number.isInteger(i) && i >= 0 && i < n) : [];
   if (!deck.length) {
-    deck = [...Array(n).keys()].filter(i => i !== q.cur);
+    deck = [...Array(n).keys()];
     for (let i = deck.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [deck[i], deck[j]] = [deck[j], deck[i]];
     }
+    // anything seen recently goes to the back, so a new round never starts with an old favourite
+    const seen = new Set(recent);
+    deck = deck.filter(i => !seen.has(i)).concat(recent.filter(i => deck.includes(i)));
   }
-  q.cur = deck.shift();
-  q.deck = deck;
-  return q.cur;
+  state.cur = deck.shift();
+  state.deck = deck;
+  recent.push(state.cur);
+  if (recent.length > keep) recent = recent.slice(-keep);
+  state.recent = recent;
+  return state.cur;
+}
+
+function nextQuoteIndex() {
+  nextFromDeck(data.quote, quoteLines.length);
+  if (!data.signoff || typeof data.signoff !== "object") data.signoff = {};
+  nextFromDeck(data.signoff, signoffs.length);
 }
 
 function renderQuote() {
   const q = data.quote;
   q.mode = "funny";
-  const list = quotes.funny;
+  if (!data.signoff || typeof data.signoff !== "object") data.signoff = {};
+  const so = data.signoff;
   const today = ymd(new Date());
-  // a fresh quote each new day
-  if (q.day !== today || !Number.isInteger(q.cur) || q.cur >= list.length) {
+  // a fresh quote and sign-off each new day
+  if (q.day !== today || q.size !== quoteLines.length || !Number.isInteger(q.cur) || q.cur >= quoteLines.length
+      || so.size !== signoffs.length || !Number.isInteger(so.cur) || so.cur >= signoffs.length) {
     nextQuoteIndex();
     q.day = today;
     try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch {}
   }
   const text = document.getElementById("quoteText");
-  text.textContent = "“" + list[q.cur] + "”";
+  text.textContent = "“" + quoteLines[q.cur] + "”";
   text.hidden = false;
+  document.getElementById("signoffText").textContent = signoffs[so.cur];
 }
 
 // swap text with a quick fade
@@ -2942,7 +3253,6 @@ function renderPersonal() {
   btn.onclick = () => {
     input.value = data.name || "";
     btn.hidden = true;
-    document.getElementById("greetBang").hidden = true;
     input.hidden = false;
     input.focus();
   };
@@ -2952,23 +3262,28 @@ function renderPersonal() {
   });
   input.addEventListener("blur", () => done(true));
 
-  // greeting: click for another
-  document.getElementById("greetText").onclick = () => {
-    const all = [timeGreeting()].concat(greetings);
-    const cur = all.indexOf(greetPick || todaysGreeting());
-    fadeSwap(document.getElementById("greetText"), () => { greetPick = all[randomOther(all.length, cur)]; renderGreeting(); });
-  };
+  const quoteEl = document.getElementById("quoteText");
+  const signEl = document.getElementById("signoffText");
 
-  // quote: click for another, icons choose the kind
-  document.getElementById("quoteText").onclick = () => {
-    fadeSwap(document.getElementById("quoteText"), () => { nextQuoteIndex(); renderQuote(); save(); });
+  // 😂 or clicking the quote: new quote and new sign-off
+  quoteEl.onclick = () => {
+    fadeSwap(quoteEl, () => {});
+    fadeSwap(signEl, () => { nextQuoteIndex(); renderQuote(); save(); });
   };
   document.getElementById("quoteLaugh").onclick = () => {
-    const btn = document.getElementById("quoteLaugh");
-    btn.classList.remove("spin"); void btn.offsetWidth; btn.classList.add("spin");
-    document.getElementById("quoteText").click();
+    const b = document.getElementById("quoteLaugh");
+    b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin");
+    quoteEl.click();
   };
-
+  // clicking the sign-off: just a new sign-off
+  signEl.onclick = () => {
+    fadeSwap(signEl, () => {
+      if (!data.signoff || typeof data.signoff !== "object") data.signoff = {};
+      nextFromDeck(data.signoff, signoffs.length);
+      renderQuote();
+      save();
+    });
+  };
 })();
 
 // day counter: start date + number of days
