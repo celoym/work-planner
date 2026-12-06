@@ -103,6 +103,33 @@ h1 {
   white-space: nowrap;
 }
 
+.world-clock {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+.wc-globe { font-size: 15px; }
+#wcZone {
+  max-width: 190px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+.wc-time {
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wc-diff { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
 #saved {
   font-size: 12px;
   color: var(--muted);
@@ -481,9 +508,28 @@ input[type="checkbox"]:focus-visible {
   color: var(--ink);
   background: #fff;
 }
-#dcStart { flex: 1 1 140px; min-width: 0; }
+#dcStart { flex: 1 1 100%; min-width: 0; }
 #dcDays { width: 80px; }
-.dc-plus { font-weight: 800; font-size: 16px; color: var(--accent); }
+.dc-sign {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.dc-sign button {
+  width: 32px;
+  height: 30px;
+  border: 0;
+  background: #fff;
+  color: var(--muted);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.dc-sign button + button { border-left: 1px solid var(--line); }
+.dc-sign button.active { background: var(--accent); color: #fff; }
 .dc-unit { font-size: 13px; color: var(--muted); }
 .dc-result { margin-top: 10px; font-size: 13px; color: var(--muted); }
 .dc-result strong { display: block; font-size: 16px; color: var(--ink); margin-bottom: 2px; }
@@ -618,6 +664,79 @@ input[type="checkbox"]:focus-visible {
 /* INCOMING cards: due-date line */
 .incoming-meta { display: block; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
 .incoming-meta.today { color: var(--accent); font-weight: 700; }
+
+/* INCOMING: one card per day */
+.incoming-day {
+  flex: 0 0 230px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+}
+.incoming-day-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 7px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.incoming-day-date { font-size: 14px; font-weight: 800; }
+.incoming-day-when { font-size: 11px; color: var(--muted); }
+.incoming-day-when.today { color: var(--accent); font-weight: 800; }
+.incoming-day-count {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 10px;
+  padding: 0 7px;
+}
+.incoming-day-list { display: grid; gap: 2px; }
+.incoming-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 4px 5px;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+}
+.incoming-item:hover { background: var(--soft); }
+.incoming-item-icon { font-size: 12px; line-height: 1.5; flex-shrink: 0; }
+.incoming-item-text {
+  font-size: 13px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.incoming-item-who { color: var(--muted); }
+.incoming-day .incoming-item.extra { display: none; }
+.incoming-day.open .incoming-item.extra { display: flex; }
+.incoming-more {
+  margin-top: 4px;
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 5px;
+}
 
 /* who box */
 .task-row input[type="text"].who {
@@ -779,6 +898,7 @@ input[type="checkbox"]:focus-visible {
   .date { max-width: none; text-align: left; }
   #today { font-size: 18px; }
   .clock { justify-content: flex-start; margin-top: 6px; }
+  .world-clock { justify-content: flex-start; }
   .clock-face { width: 48px; height: 48px; }
   .clock-digital { font-size: 20px; }
 }
@@ -807,6 +927,12 @@ input[type="checkbox"]:focus-visible {
       </svg>
       <div class="clock-digital" id="clockDigital"></div>
     </div>
+    <div class="world-clock">
+      <span class="wc-globe" aria-hidden="true">🌍</span>
+      <select id="wcZone" aria-label="Country to check the time"></select>
+      <span class="wc-time" id="wcTime"></span>
+    </div>
+    <div class="wc-diff" id="wcDiff"></div>
     <div id="saved"></div>
   </div>
 </header>
@@ -845,10 +971,13 @@ input[type="checkbox"]:focus-visible {
     <div class="cal-day" id="calDay"></div>
     <div class="day-counter">
       <div class="cal-notes-title">Day counter</div>
-      <div class="dc-help">Pick a start date, then type how many days to add. The answer shows below.</div>
+      <div class="dc-help">Pick a start date, choose + to add or − to subtract, then type the number of days.</div>
       <div class="dc-row">
         <input type="date" id="dcStart" aria-label="Start date">
-        <span class="dc-plus">+</span>
+        <span class="dc-sign" role="group" aria-label="Add or subtract">
+          <button type="button" id="dcAdd" class="active" aria-pressed="true" title="Add days">+</button>
+          <button type="button" id="dcSub" aria-pressed="false" title="Subtract days">−</button>
+        </span>
         <input type="number" id="dcDays" min="0" step="1" inputmode="numeric" placeholder="180" aria-label="Number of days">
         <span class="dc-unit">days</span>
       </div>
@@ -1515,46 +1644,105 @@ function renderIncoming() {
     return;
   }
 
-  found.forEach(({ id, index, item }) => {
-    const [y, m, d] = item.date.split("-").map(Number);
+  // one card per day, items with the same date grouped together
+  const icons = { finish: "📝", follow: "🔔", waiting: "⏳", recurring: "🔁" };
+  const days = [];
+  found.forEach(f => {
+    const last = days[days.length - 1];
+    if (last && last.date === f.item.date) last.items.push(f);
+    else days.push({ date: f.item.date, items: [f] });
+  });
 
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "incoming-card";
+  const SHOW = 4; // items shown before "+ more"
 
-    const text = document.createElement("span");
-    text.className = "incoming-text";
-    text.textContent = item.text + (item.who ? " — " + item.who : "");
+  days.forEach(day => {
+    const card = document.createElement("div");
+    card.className = "incoming-day";
 
-    const st = dateStatus(item.date);
-    const meta = document.createElement("span");
-    meta.className = "incoming-meta" + (st.cls ? " " + st.cls : "");
-    meta.textContent = dateLabels[id] + ": "
-      + dayFirst(parseYmd(item.date), "short", parseYmd(item.date).getFullYear() !== new Date().getFullYear())
-      + " · " + st.text;
+    const st = dateStatus(day.date);
+    const head = document.createElement("div");
+    head.className = "incoming-day-head";
 
-    const cat = document.createElement("span");
-    cat.className = "incoming-cat";
-    cat.textContent = id === "recurring"
-      ? "Recurring · every " + (Number(item.repeat) === 1 ? "day" : (Number(item.repeat) || 7) + " days")
-      : incomingSources[id];
+    const dateEl = document.createElement("span");
+    dateEl.className = "incoming-day-date";
+    const dd = parseYmd(day.date);
+    dateEl.textContent = dayFirst(dd, "short", dd.getFullYear() !== new Date().getFullYear());
 
-    card.append(text, meta, cat);
+    const when = document.createElement("span");
+    when.className = "incoming-day-when" + (st.cls ? " " + st.cls : "");
+    when.textContent = st.text;
 
-    // jump to the real task (no duplicate is created)
-    card.onclick = () => {
-      const row = document.getElementById("row-" + id + "-" + index);
-      if (!row) return;
-      row.scrollIntoView({ behavior: "smooth", block: "center" });
-      row.classList.remove("flash");
-      void row.offsetWidth;
-      row.classList.add("flash");
-      const field = row.querySelector("input[type=text]:not(.who)");
-      if (field) field.focus({ preventScroll: true });
-    };
+    const count = document.createElement("span");
+    count.className = "incoming-day-count";
+    count.textContent = day.items.length;
+    count.title = day.items.length + (day.items.length === 1 ? " item" : " items");
+
+    head.append(dateEl, when, count);
+    card.appendChild(head);
+
+    const list = document.createElement("div");
+    list.className = "incoming-day-list";
+
+    day.items.forEach(({ id, index, item }, n) => {
+      const it = document.createElement("button");
+      it.type = "button";
+      it.className = "incoming-item" + (n >= SHOW ? " extra" : "");
+      it.title = incomingSources[id] + (id === "recurring"
+        ? " · every " + (Number(item.repeat) === 1 ? "day" : (Number(item.repeat) || 7) + " days") : "");
+
+      const ic = document.createElement("span");
+      ic.className = "incoming-item-icon";
+      ic.textContent = icons[id];
+      ic.setAttribute("aria-hidden", "true");
+
+      const tx = document.createElement("span");
+      tx.className = "incoming-item-text";
+      tx.textContent = item.text;
+      if (item.who) {
+        const w = document.createElement("span");
+        w.className = "incoming-item-who";
+        w.textContent = " — " + item.who;
+        tx.appendChild(w);
+      }
+
+      it.append(ic, tx);
+
+      // jump to the real task (no duplicate is created)
+      it.onclick = () => {
+        const row = document.getElementById("row-" + id + "-" + index);
+        if (!row) return;
+        row.scrollIntoView({ behavior: "smooth", block: "center" });
+        row.classList.remove("flash");
+        void row.offsetWidth;
+        row.classList.add("flash");
+        const field = row.querySelector("input[type=text]:not(.who)");
+        if (field) field.focus({ preventScroll: true });
+      };
+
+      list.appendChild(it);
+    });
+
+    card.appendChild(list);
+
+    if (day.items.length > SHOW) {
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "incoming-more";
+      more.textContent = "+ " + (day.items.length - SHOW) + " more";
+      more.onclick = () => {
+        const open = card.classList.toggle("open");
+        more.textContent = open ? "Show less" : "+ " + (day.items.length - SHOW) + " more";
+      };
+      card.appendChild(more);
+    }
 
     track.appendChild(card);
   });
+
+  // heading count: "12 items over 5 days"
+  const sub = document.querySelector(".incoming-sub");
+  if (sub) sub.textContent = "Next 60 days · " + found.length + (found.length === 1 ? " item" : " items")
+    + " over " + days.length + (days.length === 1 ? " day" : " days");
 }
 
 /* ---------- HISTORY ---------- */
@@ -1924,6 +2112,200 @@ function dismissSaveReminder() {
 
 let shownDay = ymd(new Date());
 
+/* ---------- WORLD CLOCK (second time) ---------- */
+
+const worldZones = [
+  ["Afghanistan", "Asia/Kabul"],
+  ["Albania", "Europe/Tirane"],
+  ["Algeria", "Africa/Algiers"],
+  ["Argentina", "America/Argentina/Buenos_Aires"],
+  ["Armenia", "Asia/Yerevan"],
+  ["Australia – Adelaide", "Australia/Adelaide"],
+  ["Australia – Brisbane", "Australia/Brisbane"],
+  ["Australia – Melbourne", "Australia/Melbourne"],
+  ["Australia – Perth", "Australia/Perth"],
+  ["Australia – Sydney", "Australia/Sydney"],
+  ["Austria", "Europe/Vienna"],
+  ["Azerbaijan", "Asia/Baku"],
+  ["Bahrain", "Asia/Bahrain"],
+  ["Bangladesh", "Asia/Dhaka"],
+  ["Belarus", "Europe/Minsk"],
+  ["Belgium", "Europe/Brussels"],
+  ["Bolivia", "America/La_Paz"],
+  ["Bosnia and Herzegovina", "Europe/Sarajevo"],
+  ["Brazil – São Paulo", "America/Sao_Paulo"],
+  ["Brunei", "Asia/Brunei"],
+  ["Bulgaria", "Europe/Sofia"],
+  ["Cambodia", "Asia/Phnom_Penh"],
+  ["Cameroon", "Africa/Douala"],
+  ["Canada – Toronto", "America/Toronto"],
+  ["Canada – Vancouver", "America/Vancouver"],
+  ["Canada – Calgary", "America/Edmonton"],
+  ["Chile", "America/Santiago"],
+  ["China", "Asia/Shanghai"],
+  ["Colombia", "America/Bogota"],
+  ["Costa Rica", "America/Costa_Rica"],
+  ["Croatia", "Europe/Zagreb"],
+  ["Cyprus", "Asia/Nicosia"],
+  ["Czech Republic", "Europe/Prague"],
+  ["Denmark", "Europe/Copenhagen"],
+  ["Dominican Republic", "America/Santo_Domingo"],
+  ["Ecuador", "America/Guayaquil"],
+  ["Egypt", "Africa/Cairo"],
+  ["Estonia", "Europe/Tallinn"],
+  ["Ethiopia", "Africa/Addis_Ababa"],
+  ["Fiji", "Pacific/Fiji"],
+  ["Finland", "Europe/Helsinki"],
+  ["France", "Europe/Paris"],
+  ["Georgia", "Asia/Tbilisi"],
+  ["Germany", "Europe/Berlin"],
+  ["Ghana", "Africa/Accra"],
+  ["Greece", "Europe/Athens"],
+  ["Guatemala", "America/Guatemala"],
+  ["Hong Kong", "Asia/Hong_Kong"],
+  ["Hungary", "Europe/Budapest"],
+  ["Iceland", "Atlantic/Reykjavik"],
+  ["India", "Asia/Kolkata"],
+  ["Indonesia – Jakarta", "Asia/Jakarta"],
+  ["Indonesia – Bali", "Asia/Makassar"],
+  ["Iran", "Asia/Tehran"],
+  ["Iraq", "Asia/Baghdad"],
+  ["Ireland", "Europe/Dublin"],
+  ["Israel", "Asia/Jerusalem"],
+  ["Italy", "Europe/Rome"],
+  ["Jamaica", "America/Jamaica"],
+  ["Japan", "Asia/Tokyo"],
+  ["Jordan", "Asia/Amman"],
+  ["Kazakhstan", "Asia/Almaty"],
+  ["Kenya", "Africa/Nairobi"],
+  ["Kuwait", "Asia/Kuwait"],
+  ["Laos", "Asia/Vientiane"],
+  ["Latvia", "Europe/Riga"],
+  ["Lebanon", "Asia/Beirut"],
+  ["Lithuania", "Europe/Vilnius"],
+  ["Luxembourg", "Europe/Luxembourg"],
+  ["Macau", "Asia/Macau"],
+  ["Malaysia", "Asia/Kuala_Lumpur"],
+  ["Maldives", "Indian/Maldives"],
+  ["Malta", "Europe/Malta"],
+  ["Mauritius", "Indian/Mauritius"],
+  ["Mexico – Mexico City", "America/Mexico_City"],
+  ["Mongolia", "Asia/Ulaanbaatar"],
+  ["Morocco", "Africa/Casablanca"],
+  ["Myanmar", "Asia/Yangon"],
+  ["Nepal", "Asia/Kathmandu"],
+  ["Netherlands", "Europe/Amsterdam"],
+  ["New Zealand", "Pacific/Auckland"],
+  ["Nigeria", "Africa/Lagos"],
+  ["North Macedonia", "Europe/Skopje"],
+  ["Norway", "Europe/Oslo"],
+  ["Oman", "Asia/Muscat"],
+  ["Pakistan", "Asia/Karachi"],
+  ["Panama", "America/Panama"],
+  ["Papua New Guinea", "Pacific/Port_Moresby"],
+  ["Paraguay", "America/Asuncion"],
+  ["Peru", "America/Lima"],
+  ["Philippines", "Asia/Manila"],
+  ["Poland", "Europe/Warsaw"],
+  ["Portugal", "Europe/Lisbon"],
+  ["Puerto Rico", "America/Puerto_Rico"],
+  ["Qatar", "Asia/Qatar"],
+  ["Romania", "Europe/Bucharest"],
+  ["Russia – Moscow", "Europe/Moscow"],
+  ["Rwanda", "Africa/Kigali"],
+  ["Saudi Arabia", "Asia/Riyadh"],
+  ["Serbia", "Europe/Belgrade"],
+  ["Singapore", "Asia/Singapore"],
+  ["Slovakia", "Europe/Bratislava"],
+  ["Slovenia", "Europe/Ljubljana"],
+  ["South Africa", "Africa/Johannesburg"],
+  ["South Korea", "Asia/Seoul"],
+  ["Spain", "Europe/Madrid"],
+  ["Sri Lanka", "Asia/Colombo"],
+  ["Sweden", "Europe/Stockholm"],
+  ["Switzerland", "Europe/Zurich"],
+  ["Taiwan", "Asia/Taipei"],
+  ["Tanzania", "Africa/Dar_es_Salaam"],
+  ["Thailand", "Asia/Bangkok"],
+  ["Tunisia", "Africa/Tunis"],
+  ["Turkey", "Europe/Istanbul"],
+  ["Uganda", "Africa/Kampala"],
+  ["Ukraine", "Europe/Kyiv"],
+  ["United Arab Emirates", "Asia/Dubai"],
+  ["United Kingdom", "Europe/London"],
+  ["United States – New York", "America/New_York"],
+  ["United States – Chicago", "America/Chicago"],
+  ["United States – Denver", "America/Denver"],
+  ["United States – Los Angeles", "America/Los_Angeles"],
+  ["United States – Hawaii", "Pacific/Honolulu"],
+  ["Uruguay", "America/Montevideo"],
+  ["Uzbekistan", "Asia/Tashkent"],
+  ["Venezuela", "America/Caracas"],
+  ["Vietnam", "Asia/Ho_Chi_Minh"],
+  ["Zambia", "Africa/Lusaka"],
+  ["Zimbabwe", "Africa/Harare"]
+];
+const wcKey = "dailyWorkTracker_worldZone";
+
+(function buildWorldClock() {
+  const sel = document.getElementById("wcZone");
+  let saved = "Europe/London";
+  try { saved = localStorage.getItem(wcKey) || saved; } catch {}
+
+  worldZones.forEach(([name, zone]) => {
+    try { new Intl.DateTimeFormat("en-GB", { timeZone: zone }); } catch { return; } // skip if the browser lacks it
+    const o = document.createElement("option");
+    o.value = zone;
+    o.textContent = name;
+    if (zone === saved) o.selected = true;
+    sel.appendChild(o);
+  });
+
+  sel.addEventListener("change", () => {
+    try { localStorage.setItem(wcKey, sel.value); } catch {}
+    tickWorld();
+  });
+})();
+
+// wall-clock time in a zone, as a plain number we can compare with local time
+function wallTime(date, zone) {
+  const parts = {};
+  new Intl.DateTimeFormat("en-GB", {
+    timeZone: zone, hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit"
+  }).formatToParts(date).forEach(p => { parts[p.type] = p.value; });
+  return Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute);
+}
+
+function tickWorld() {
+  const zone = document.getElementById("wcZone").value;
+  if (!zone) return;
+  const now = new Date();
+
+  try {
+    document.getElementById("wcTime").textContent =
+      now.toLocaleTimeString("en-GB", { timeZone: zone, hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
+
+    const theirs = wallTime(now, zone);
+    const mine = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes());
+    const hrs = Math.round((theirs - mine) / 900000) / 4; // to the nearest 15 minutes
+    const abs = Math.abs(hrs);
+    const amount = (Number.isInteger(abs) ? abs : abs.toFixed(2).replace(/0$/, "")) + (abs === 1 ? " hour" : " hours");
+
+    const theirDay = new Date(theirs);
+    const weekday = theirDay.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" });
+    const month = theirDay.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" });
+    const dayText = weekday + ", " + theirDay.getUTCDate() + " " + month;
+
+    document.getElementById("wcDiff").textContent =
+      dayText + " · " + (hrs === 0 ? "same time as you" : amount + (hrs > 0 ? " ahead" : " behind"));
+  } catch {
+    document.getElementById("wcTime").textContent = "";
+    document.getElementById("wcDiff").textContent = "";
+  }
+}
+
 function tick() {
   const now = new Date();
   const h = now.getHours(), m = now.getMinutes(), sec = now.getSeconds();
@@ -1933,6 +2315,8 @@ function tick() {
   turn("hHand", (h % 12) * 30 + m * 0.5);
   turn("mHand", m * 6 + sec * 0.1);
   turn("sHand", sec * 6);
+
+  tickWorld();
 
   document.getElementById("clockDigital").textContent =
     now.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
@@ -1973,32 +2357,46 @@ function buildColumnLabels() {
 }
 
 // day counter: start date + number of days
+let dcSign = 1; // 1 = add, -1 = subtract
+
+function setDcSign(sign) {
+  dcSign = sign;
+  const add = document.getElementById("dcAdd"), sub = document.getElementById("dcSub");
+  add.classList.toggle("active", sign === 1);
+  sub.classList.toggle("active", sign === -1);
+  add.setAttribute("aria-pressed", String(sign === 1));
+  sub.setAttribute("aria-pressed", String(sign === -1));
+  updateDayCounter();
+}
+
 function updateDayCounter() {
   const start = document.getElementById("dcStart").value;
   const raw = document.getElementById("dcDays").value;
   const out = document.getElementById("dcResult");
-  const n = parseInt(raw, 10);
+  const n = Math.abs(parseInt(raw, 10));
 
   if (!start || raw === "" || isNaN(n)) {
-    out.textContent = "Example: today + 180 days.";
+    out.textContent = dcSign === 1 ? "Example: today + 180 days." : "Example: today − 30 days.";
     return;
   }
 
   const result = parseYmd(start);
-  result.setDate(result.getDate() + n);
+  result.setDate(result.getDate() + dcSign * n);
 
 
   out.innerHTML = "";
   const strong = document.createElement("strong");
   strong.textContent = dayFirst(result, "long");
   out.appendChild(strong);
-  out.append(n + (Math.abs(n) === 1 ? " day" : " days") + " from "
+  out.append(n + (n === 1 ? " day" : " days") + (dcSign === 1 ? " after " : " before ")
     + dayFirst(parseYmd(start), "short"));
 }
 
 document.getElementById("dcStart").value = ymd(new Date());
 document.getElementById("dcStart").addEventListener("input", updateDayCounter);
 document.getElementById("dcDays").addEventListener("input", updateDayCounter);
+document.getElementById("dcAdd").addEventListener("click", () => setDcSign(1));
+document.getElementById("dcSub").addEventListener("click", () => setDcSign(-1));
 updateDayCounter();
 
 // notes for the selected calendar day
